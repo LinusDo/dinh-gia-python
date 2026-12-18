@@ -1,0 +1,160 @@
+diff --git a/quick_model/engine/assumptions.py b/quick_model/engine/assumptions.py
+index f596c00..f5ddb70 100644
+--- a/quick_model/engine/assumptions.py
++++ b/quick_model/engine/assumptions.py
+@@ -78,2 +78,4 @@ class Scenario:
+ 
++    cash_dividend_amounts: dict[str, float] = field(default_factory=dict)  # chi thêm trong các kỳ dự phóng, VND theo năm
++
+     @property
+diff --git a/quick_model/families/bank/engine.py b/quick_model/families/bank/engine.py
+index df8c0e2..1ee8f1f 100644
+--- a/quick_model/families/bank/engine.py
++++ b/quick_model/families/bank/engine.py
+@@ -75,2 +75,3 @@ class BankEngine(PeriodEngine):
+         a = {k: list(v.values) for k, v in resolved.items()}
++        fixed_dividends = hybrid.cash_dividend_schedule(plan, scenario.cash_dividend_amounts)
+         try:
+@@ -80,2 +81,3 @@ class BankEngine(PeriodEngine):
+                 arrays, qvals = hybrid.period_arrays(plan, tpl, resolved, qdef)
++                arrays["fixed_cash_dividend"] = fixed_dividends
+                 memo = self.quarter_memo(h, scenario, plan)
+@@ -104,2 +106,3 @@ class BankEngine(PeriodEngine):
+             else:
++                a["fixed_cash_dividend"] = fixed_dividends
+                 memo = self.opening_memo(h, scenario)
+diff --git a/quick_model/families/bank/methods.py b/quick_model/families/bank/methods.py
+index 3736cd4..e78fc36 100644
+--- a/quick_model/families/bank/methods.py
++++ b/quick_model/families/bank/methods.py
+@@ -278,5 +278,3 @@ class BankTaxPayout(TaxEquityMethod):
+     def distribute(self, ctx: PeriodContext) -> None:
+-        parent = ctx.v["npat_parent"]
+-        div = -ctx.at["cash_dividend_payout"] * parent if parent > 0 else 0.0
+-        self._equity(ctx, div, 0.0)
++        self._equity(ctx, self._cash_dividend(ctx), 0.0)
+ 
+diff --git a/quick_model/families/nonfinancial/engine.py b/quick_model/families/nonfinancial/engine.py
+index dd6afc6..dd86b3b 100644
+--- a/quick_model/families/nonfinancial/engine.py
++++ b/quick_model/families/nonfinancial/engine.py
+@@ -90,2 +90,3 @@ class NonFinancialEngine(PeriodEngine):
+                         if pd.notna(v)}
++        fixed_dividends = hybrid.cash_dividend_schedule(plan, scenario.cash_dividend_amounts)
+         try:
+@@ -95,2 +96,3 @@ class NonFinancialEngine(PeriodEngine):
+                 arrays, qvals = hybrid.period_arrays(plan, tpl, resolved, qdef)
++                arrays["fixed_cash_dividend"] = fixed_dividends
+                 memo = self.opening_memo(h, plan.q_origin)
+@@ -119,2 +121,3 @@ class NonFinancialEngine(PeriodEngine):
+             else:
++                a["fixed_cash_dividend"] = fixed_dividends
+                 memo = self.opening_memo(h, scenario.origin)
+diff --git a/quick_model/families/nonfinancial/methods.py b/quick_model/families/nonfinancial/methods.py
+index ab88018..2c7e9f8 100644
+--- a/quick_model/families/nonfinancial/methods.py
++++ b/quick_model/families/nonfinancial/methods.py
+@@ -527,2 +527,11 @@ class TaxEquityMethod(Method):
+ 
++    @staticmethod
++    def _cash_dividend(ctx: PeriodContext) -> float:
++        fixed = ctx.at.get("fixed_cash_dividend")
++        if fixed is not None:
++            ctx.trace("dividends_paid", "−Cổ tức tiền theo kế hoạch",
++                      lambda d: -d["amount"], Driver("amount", "Cổ tức tiền theo kế hoạch", "VND", fixed))
++            return -fixed
++        return -ctx.at["cash_dividend_payout"] * max(0.0, ctx.v["npat_parent"])
++
+     @staticmethod
+@@ -546,4 +555,3 @@ class TaxPayoutPolicies(TaxEquityMethod):
+     def distribute(self, ctx: PeriodContext) -> None:
+-        parent = ctx.v["npat_parent"]
+-        div = -ctx.at["cash_dividend_payout"] * parent if parent > 0 else 0.0
++        div = self._cash_dividend(ctx)
+         ctx.new["bonus_welfare_fund"] = ctx.bal["bonus_welfare_fund"]
+diff --git a/quick_model/hybrid.py b/quick_model/hybrid.py
+index d8b00ba..60e26e0 100644
+--- a/quick_model/hybrid.py
++++ b/quick_model/hybrid.py
+@@ -581,2 +581,10 @@ def _amount_split(plan: Plan, target: dict | None, av: AssumptionValue, ytd: dic
+ 
++def cash_dividend_schedule(plan: Plan, amounts: dict[str, float]) -> list[float | None]:
++    """Chia số tiền còn phải chi trong mỗi năm cho các quý dự phóng theo số ngày."""
++    totals = {y: sum(period_days(q) for q in plan.quarters if q[:4] == y) for y in plan.q_years}
++    quarters = [amounts[q[:4]] * period_days(q) / totals[q[:4]] if q[:4] in amounts else None
++                for q in plan.quarters]
++    return quarters + [amounts.get(y) for y in plan.annual]
++
++
+ # ---------------------------------------------------------------- mục tiêu năm khi analyst ghi đè
+diff --git a/quick_model/service.py b/quick_model/service.py
+index 51479d7..9903e34 100644
+--- a/quick_model/service.py
++++ b/quick_model/service.py
+@@ -10,3 +10,3 @@ from __future__ import annotations
+ import math
+-from dataclasses import dataclass, field
++from dataclasses import dataclass, field, replace
+ from pathlib import Path
+@@ -226,3 +226,32 @@ def _one_off_frame(h: History, r: ForecastResult) -> pd.DataFrame:
+ 
+-def forecast(ticker: str, family: str = "nonfinancial", *, frames: dict | None = None,
++def _dividend_amounts(per_share, shares, periods: list[str]) -> dict[str, float]:
++    if per_share is None and shares is None:
++        return {}
++    if per_share is None or shares is None:
++        raise ServiceError("Cần khai cả cổ tức mỗi cổ phiếu và số cổ phiếu lưu hành")
++
++    def number(value, label: str, minimum: float) -> float:
++        try:
++            x = float(value)
++        except (TypeError, ValueError, OverflowError):
++            raise ServiceError(f"{label} phải là số hữu hạn") from None
++        if not math.isfinite(x) or x < minimum:
++            raise ServiceError(f"{label} phải là số hữu hạn từ {minimum:g} trở lên")
++        return x
++
++    shares = number(shares, "Số cổ phiếu lưu hành", 1)
++    given = per_share if isinstance(per_share, dict) else dict.fromkeys(periods, per_share)
++    amounts = {}
++    for p, dps in given.items():
++        year = str(p)
++        if year not in periods:
++            raise ServiceError(f"Kỳ {p!r} không thuộc kỳ dự phóng {periods}")
++        amounts[year] = number(number(dps, "Cổ tức mỗi cổ phiếu", 0) * shares, "Cổ tức tiền", 0)
++    return amounts
++
++
++def forecast(ticker: str, family: str = "nonfinancial", *,
++             cash_dividend_per_share: float | dict[str, float] | None = None,
++             shares_outstanding: float | None = None,
++             frames: dict | None = None,
+              folder: str | Path | None = None, years: int | None = None,
+@@ -235,2 +264,5 @@ def forecast(ticker: str, family: str = "nonfinancial", *, frames: dict | None =
+                là mục tiêu cả năm.
++    cash_dividend_per_share: VND/cổ phiếu, một số cho mọi năm hoặc {năm: số}; chỉ phần còn phải trả trong năm.
++    shares_outstanding: số cổ phiếu thực tế dùng để tính chi trả (không phải triệu cổ phiếu).
++    Có thể đặt tỷ lệ trên LNST mẹ dương qua overrides["cash_dividend_payout"]. Chọn một cách khai cho mỗi lượt chạy.
+     sub_frames: {mã con: frames} cho mã công ty mẹ khai báo trong config/holdings.json (mặc định dùng `frames`).
+@@ -245,4 +277,4 @@ def forecast(ticker: str, family: str = "nonfinancial", *, frames: dict | None =
+         if spec is not None:
+-            if overrides:
+-                raise ServiceError(f"{ticker}: holding v1.0 chưa nhận override; dùng holding=False để chạy L1 trực tiếp")
++            if overrides or cash_dividend_per_share is not None or shares_outstanding is not None:
++                raise ServiceError(f"{ticker}: holding v1.0 chưa nhận giả định riêng; dùng holding=False để chạy L1 trực tiếp")
+             return forecast_holding(spec, frames=frames, sub_frames=sub_frames, folder=folder, years=years,
+@@ -260,2 +292,9 @@ def forecast(ticker: str, family: str = "nonfinancial", *, frames: dict | None =
+     periods = forecast_periods(origin, s.horizon)
++    if callable(cash_dividend_per_share):
++        cash_dividend_per_share = cash_dividend_per_share(h, s)
++    dividends = _dividend_amounts(cash_dividend_per_share, shares_outstanding, periods)
++    if dividends:
++        if "cash_dividend_payout" in (overrides or {}):
++            raise ServiceError("Chỉ khai một trong hai cách: cổ tức mỗi cổ phiếu hoặc tỷ lệ chi trả")
++        s = replace(s, cash_dividend_amounts=dividends)
+     specs = get_template(family).specs
+@@ -286,2 +325,4 @@ def forecast(ticker: str, family: str = "nonfinancial", *, frames: dict | None =
+             "forecast_quarters": r.quarters, "overrides": sorted(overrides or {}), "disclaimer": DISCLAIMER}
++    if dividends:
++        meta["cash_dividend_amounts"] = dividends
+     status = {**r.status, "ok": r.values is not None and errors == 0, "errors": errors,

@@ -1,0 +1,16 @@
+{
+  "q1": {"bat": true},
+  "q2": {"bat": true, "he_so_mad": 1.4826, "nguong_z": 3.5},
+  "q5": {
+    "bat": true,
+    "dem_diem_pct": 2,
+    "su_kien": {
+      "KQKD quý": ["KQQY", "KQKD_QUY"],
+      "ĐHĐCĐ hoặc kế hoạch năm": ["AGME", "EGME", "AGM", "PLAN2", "KE_HOACH_NAM"],
+      "phát hành hoặc M&A": ["ISS", "SISS", "MNA", "ISSUE", "PHAT_HANH"],
+      "thay lãnh đạo chủ chốt": ["KEY_MANAGEMENT", "THAY_LANH_DAO_CHU_CHOT"],
+      "sự kiện pháp lý": ["LEGAL", "PHAP_LY"]
+    }
+  },
+  "q6": {"bat": false}
+}

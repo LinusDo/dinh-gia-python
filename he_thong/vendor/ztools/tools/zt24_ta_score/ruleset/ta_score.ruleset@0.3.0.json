@@ -1,0 +1,1963 @@
+{
+ "schema": "ta_score.ruleset@1",
+ "ruleset_id": "ta_score.ruleset",
+ "version": "0.3.0",
+ "status": "0.2.0 + mục f2 (SPEC-04, việc T09, 30/11/2026; PROVISIONAL): các mục chấm điểm giữ nguyên từng giá trị của 0.2.0; mục f2 thêm số của mẫu F2 (diễn biến giá, 52 tuần, khối lượng 3 tháng, hình 12 tháng, ba kịch bản hành động)",
+ "provenance": {
+  "owner_file": "Bang_cham_diem_phan_tich_ky_thuat_v3.docx",
+  "owner_file_sha256": "eb57d0dfcd14e9f47bc5b4e46c4d640105e47946a088ec8abe0d437f6987cc49",
+  "document_title": "Bộ chấm điểm kỹ thuật",
+  "addressing": "T<n> is the n-th table of the document (0-based, in body order), r the row and c the column (0-based; row 0 is the header). P<n> is the n-th paragraph of the body (0-based; paragraphs inside tables are not counted, empty paragraphs are). A `_src` list on an object names, for each of its fields (`field`: a key, or a path of keys and list indexes separated by /), the place of the document that gives the value: `at`, optionally `find` (a regular expression whose first group is the value; default: the first number of the cell), `scale` (multiplier of a parsed number), `abs` (compare absolute values). `at` may be `*`: then EVERY match of `find` anywhere in the document must give the value (a name that carries a number, such as ATR14). A `_src` list on the root object uses full paths. native/oracle/report2p_ta_score_ruleset_check.py reads the document, checks every `_src` entry, and then counts every number written in the document: each must be reached by a `_src` entry or by an entry of `not_rule_values` (a number that is a name, a section number, a cross-reference, the example of section 12 or the presentation of section 13), else the check fails. It is not a CI test (the owner's file is not in the repository).",
+  "provisional": [
+   {
+    "path": "/data/compare_decimals",
+    "decision": "K-ta_score-6",
+    "why": "derived ratios are rounded to this many decimals before they are compared with a threshold, so that floating-point noise cannot flip a boundary"
+   },
+   {
+    "path": "/data/volume_matched_marker",
+    "decision": "K-ta_score-2",
+    "why": "wording of the bundle manifest that says its volume is matched-order volume"
+   },
+   {
+    "path": "/indicators/wilder_seed",
+    "decision": "K-ta_score-5",
+    "why": "the document says Wilder but not how the first average is seeded"
+   },
+   {
+    "path": "/macd/ema_seed",
+    "decision": "K-ta_score-5",
+    "why": "the document says standard 12-26-9 but not how the EMAs are seeded"
+   },
+   {
+    "path": "/zones/expand_until_found",
+    "decision": "K-ta_score-9",
+    "why": "the document says 'nếu thiếu vùng' without naming the zones whose absence widens the window"
+   },
+   {
+    "path": "/zones/ma_touch_overlap",
+    "decision": "K-ta_score-10",
+    "why": "'trùng với một vùng MA' read as overlap of the closed intervals"
+   },
+   {
+    "path": "/zones/same_type_merge_distance",
+    "decision": "K-ta_score-11",
+    "why": "'cặp gần nhau nhất' read as the gap between the extents of two clusters"
+   },
+   {
+    "path": "/zones/global_merge_order",
+    "decision": "K-ta_score-12",
+    "why": "the order of the global merge is not defined; the closest pair first, then the more recent, as for same-type pivots"
+   },
+   {
+    "path": "/breakout/relative_strength/method",
+    "decision": "K-ta_score-14",
+    "why": "relative strength read as the stock's 20-session return minus the index's"
+   },
+   {
+    "path": "/breakout/outcome/texts/tail_no_kc2",
+    "decision": "K-ta_score-15",
+    "why": "the document gives the tail for KC2 only; the one for HT2 is built the same way"
+   },
+   {
+    "path": "/breakout/outcome/texts/tail_no_ht2",
+    "decision": "K-ta_score-15",
+    "why": "wording of the HT2 tail is not in the document"
+   },
+   {
+    "path": "/rr/target_3m_without_kc2",
+    "decision": "K-ta_score-17",
+    "why": "the 3-month target when there is neither KC2 nor a valid projected zone is not defined; left empty (the document: do not force a target)"
+   },
+   {
+    "path": "/levels/reasons/no_support_structure",
+    "decision": "K-ta_score-19",
+    "why": "no downgrade reason is given for a missing HT1"
+   },
+   {
+    "path": "/s4_basis",
+    "decision": "K-ta_score-3",
+    "why": "S4 is the 1-month total (owner relay, 10/11)"
+   },
+   {
+    "path": "/last_sessions/columns",
+    "decision": "K-ta_score-26",
+    "why": "section 13's 'biểu đồ nến ngày … khối lượng' read as the candle (open, high, low, close) and the volume of each session"
+   },
+   {
+    "path": "/last_sessions/price_change_basis",
+    "decision": "K-ta_score-26",
+    "why": "'5 phiên gần nhất so với 5 phiên trước' for the price read as Close(t) / Close(t-5) - 1 (the move from the last close of the 5 sessions before); alternative: mean close of the last 5 over the mean close of the 5 before"
+   },
+   {
+    "path": "/last_sessions/volume_change_basis",
+    "decision": "K-ta_score-26",
+    "why": "the volume of the last 5 sessions against the 5 before read as the ratio of the two mean volumes (the same as the ratio of the sums)"
+   },
+   {
+    "path": "/last_sessions/missing_text",
+    "decision": "K-ta_score-26",
+    "why": "a column the price file does not give for a session is null and named with this text (THIẾU ĐẦU VÀO); nothing is filled"
+   },
+   {
+    "path": "/last_sessions/volume_undefined_text",
+    "decision": "K-ta_score-26",
+    "why": "the volume change is not defined when the mean volume of the sessions before is 0"
+   }
+  ],
+  "not_rule_values": [
+   {
+    "at": "*",
+    "find": "(?:KC|HT)(\\d)",
+    "why": "zone names KC1, KC2, HT1, HT2"
+   },
+   {
+    "at": "*",
+    "find": "(\\d) tháng",
+    "why": "the names of the two horizons, 1 month and 3 months (ruleset keys 1m and 3m)"
+   },
+   {
+    "at": "*",
+    "find": "[Mm]ục (\\d+)",
+    "why": "cross-reference to a section of the document"
+   },
+   {
+    "at": [
+     "P2",
+     "P4",
+     "P8",
+     "P10",
+     "P14",
+     "P19",
+     "P24",
+     "P25",
+     "P27",
+     "P29",
+     "P33",
+     "P36",
+     "P39",
+     "P45",
+     "P48",
+     "P50"
+    ],
+    "find": "^(\\d+)(?:\\.(\\d+))? ",
+    "why": "section number of a heading"
+   },
+   {
+    "at": "T14",
+    "why": "section 12, the worked examples A and B: illustration, not rule values; the golden tests reproduce them (tests/test_ta_score_tool.py, tests/test_ta_score_rules.py)"
+   },
+   {
+    "at": "T15.r1.c1",
+    "find": "thanh tín hiệu (5) nấc và (4) ô",
+    "why": "section 13, the 5-step bar and the 4 boxes of the client view: presentation, not built (owner relay 10/11: the 2-page report is another team's)"
+   },
+   {
+    "at": "T15.r1.c1",
+    "find": "làm tròn (1) chữ số thập phân \\((2) chữ số với giá dưới (10) nghìn đồng\\)",
+    "why": "section 13, display rounding of zone prices: presentation, not built; the tool returns full values (K-ta_score-20, -26)"
+   },
+   {
+    "at": "T3.r2.c0",
+    "find": "MACD > (0)$",
+    "why": "the zero line of the MACD: a definition, not a tunable threshold"
+   },
+   {
+    "at": "T13.r4.c2",
+    "find": "trên (0)$",
+    "why": "the zero line of the MACD (hurdle 5: macd = above_signal_and_zero)"
+   },
+   {
+    "at": "T4.r1.c0",
+    "find": "trong (1)/(3) phía trên",
+    "why": "names the upper third of the range; the rule is Close >= Low + 2/3 (High - Low), checked at P18"
+   },
+   {
+    "at": "P18",
+    "find": "trong (1)/(3) trên",
+    "why": "names the upper third of the range; the rule that follows in the same sentence is checked"
+   },
+   {
+    "at": "T6.r6.c1",
+    "find": "không dùng MA(20) cho",
+    "why": "names the MA left out of the long set; the long set is checked item by item"
+   },
+   {
+    "at": "T8.r1.c0",
+    "find": "chia (2) nửa",
+    "why": "two halves: the loader requires breakout.structure.window = 2 x half"
+   },
+   {
+    "at": "T9.r3.c0",
+    "find": "Thiếu vùng (2)",
+    "why": "names the second zones (KC2, HT2)"
+   },
+   {
+    "at": "T13.r0.c1",
+    "find": "Mức (4)",
+    "why": "names the hurdle column (ruleset key levels.hurdles.4)"
+   },
+   {
+    "at": "T13.r0.c2",
+    "find": "Mức (5)",
+    "why": "names the hurdle column (ruleset key levels.hurdles.5)"
+   },
+   {
+    "at": "P43",
+    "find": "Xét mức (5) rồi mức (4); không đủ mức (4) thì",
+    "why": "names the two hurdles in the order they are tried, from the top (ruleset keys levels.hurdles.5 and .4)"
+   },
+   {
+    "at": "P23",
+    "find": "không được chấm (0):",
+    "why": "prose: a missing R:R is not scored 0"
+   },
+   {
+    "at": "P51",
+    "find": "thành (0)\\.",
+    "why": "prose: missing data is never turned into 0"
+   },
+   {
+    "at": "P44",
+    "find": "thanh (5) nấc",
+    "why": "presentation (the 5-step bar of section 13): not built"
+   }
+  ]
+ },
+ "data": {
+  "min_sessions": 205,
+  "max_sessions": 750,
+  "compare_decimals": 9,
+  "volume_matched_marker": "chỉ khớp lệnh",
+  "usage_notice_docx": "Kết quả là thông tin tham khảo, không phải khuyến nghị đầu tư; nội dung gửi khách hàng cần được rà soát theo quy định nội bộ.",
+  "_src": [
+   {
+    "field": "min_sessions",
+    "at": "P51",
+    "find": "tối thiểu (\\d+) phiên"
+   },
+   {
+    "field": "max_sessions",
+    "at": "P51",
+    "find": "lưu (\\d+) phiên"
+   },
+   {
+    "field": "max_sessions",
+    "at": "T6.r2.c1",
+    "find": "lưu trữ \\((\\d+) phiên\\)"
+   },
+   {
+    "field": "usage_notice_docx",
+    "at": "P52",
+    "find": "(Kết quả là thông tin tham khảo[^.]*\\.)"
+   }
+  ]
+ },
+ "indicators": {
+  "wilder_seed": "sma",
+  "atr_period": 14,
+  "_src": [
+   {
+    "field": "atr_period",
+    "at": "T6.r3.c1",
+    "find": "ATR(\\d+) Wilder"
+   },
+   {
+    "field": "atr_period",
+    "at": "*",
+    "find": "ATR(\\d+)"
+   }
+  ]
+ },
+ "components": {
+  "ma": {
+   "max": 3.0,
+   "weight_pct": 30,
+   "_src": [
+    {
+     "field": "max",
+     "at": "T0.r1.c1"
+    },
+    {
+     "field": "weight_pct",
+     "at": "T0.r1.c2"
+    },
+    {
+     "field": "max",
+     "at": "P6",
+     "find": "tối đa (\\d+,\\d+)\\."
+    }
+   ]
+  },
+  "rsi": {
+   "max": 1.5,
+   "weight_pct": 15,
+   "_src": [
+    {
+     "field": "max",
+     "at": "T0.r2.c1"
+    },
+    {
+     "field": "weight_pct",
+     "at": "T0.r2.c2"
+    }
+   ]
+  },
+  "macd": {
+   "max": 1.5,
+   "weight_pct": 15,
+   "_src": [
+    {
+     "field": "max",
+     "at": "T0.r3.c1"
+    },
+    {
+     "field": "weight_pct",
+     "at": "T0.r3.c2"
+    },
+    {
+     "field": "max",
+     "at": "P12",
+     "find": "tối đa (\\d+,\\d+)\\."
+    }
+   ]
+  },
+  "volume": {
+   "max": 2.0,
+   "weight_pct": 20,
+   "_src": [
+    {
+     "field": "max",
+     "at": "T0.r4.c1"
+    },
+    {
+     "field": "weight_pct",
+     "at": "T0.r4.c2"
+    }
+   ]
+  },
+  "rr": {
+   "max": 2.0,
+   "weight_pct": 20,
+   "_src": [
+    {
+     "field": "max",
+     "at": "T0.r5.c1"
+    },
+    {
+     "field": "weight_pct",
+     "at": "T0.r5.c2"
+    }
+   ]
+  },
+  "total": {
+   "max": 10.0,
+   "weight_pct": 100,
+   "max_without_rr": 8.0,
+   "insufficient_text_docx": "Chưa đủ cơ sở phân loại",
+   "_src": [
+    {
+     "field": "max",
+     "at": "T0.r6.c1"
+    },
+    {
+     "field": "weight_pct",
+     "at": "T0.r6.c2"
+    },
+    {
+     "field": "max",
+     "at": "P1",
+     "find": "Thang (\\d+) điểm"
+    },
+    {
+     "field": "max",
+     "at": "P22",
+     "find": "\\(tối đa (\\d+)\\)"
+    },
+    {
+     "field": "max",
+     "at": "P23",
+     "find": "để trống tổng (\\d+) điểm"
+    },
+    {
+     "field": "max",
+     "at": "P23",
+     "find": "lên thang (\\d+)\\."
+    },
+    {
+     "field": "max",
+     "at": "T12.r0.c1",
+     "find": "\\(thang (\\d+)\\)"
+    },
+    {
+     "field": "max",
+     "at": "T12.r1.c1",
+     "find": "–(\\d+,\\d+)$"
+    },
+    {
+     "field": "max",
+     "at": "P51",
+     "find": "để trống tổng (\\d+) điểm"
+    },
+    {
+     "field": "max_without_rr",
+     "at": "P23",
+     "find": "tối đa (\\d+),"
+    },
+    {
+     "field": "insufficient_text_docx",
+     "at": "P23",
+     "find": "ghi \"([^\"]+)\""
+    }
+   ]
+  }
+ },
+ "ma": {
+  "slope_sessions": 5,
+  "horizons": {
+   "1m": {
+    "fast": 20,
+    "slow": 50,
+    "ref": 200,
+    "_src": [
+     {
+      "field": "fast",
+      "at": "T1.r1.c0",
+      "find": "Close > MA(\\d+)"
+     },
+     {
+      "field": "slow",
+      "at": "T1.r2.c0",
+      "find": "MA\\d+ > MA(\\d+)"
+     },
+     {
+      "field": "ref",
+      "at": "T1.r4.c0",
+      "find": "Close > MA(\\d+)"
+     },
+     {
+      "field": "fast",
+      "at": "T1.r2.c0",
+      "find": "^MA(\\d+) > MA"
+     },
+     {
+      "field": "fast",
+      "at": "T1.r3.c0",
+      "find": "^MA(\\d+) và"
+     },
+     {
+      "field": "slow",
+      "at": "T1.r3.c0",
+      "find": "và MA(\\d+) cùng"
+     },
+     {
+      "field": "slow",
+      "at": "P7",
+      "find": "\\(MA(\\d+) với 1 tháng"
+     }
+    ]
+   },
+   "3m": {
+    "fast": 50,
+    "slow": 100,
+    "ref": 200,
+    "_src": [
+     {
+      "field": "fast",
+      "at": "T1.r1.c1",
+      "find": "Close > MA(\\d+)"
+     },
+     {
+      "field": "slow",
+      "at": "T1.r2.c1",
+      "find": "MA\\d+ > MA(\\d+)"
+     },
+     {
+      "field": "ref",
+      "at": "T1.r4.c1",
+      "find": "Close > MA(\\d+)"
+     },
+     {
+      "field": "fast",
+      "at": "T1.r2.c1",
+      "find": "^MA(\\d+) > MA"
+     },
+     {
+      "field": "fast",
+      "at": "T1.r3.c1",
+      "find": "^MA(\\d+) và"
+     },
+     {
+      "field": "slow",
+      "at": "T1.r3.c1",
+      "find": "và MA(\\d+) cùng"
+     },
+     {
+      "field": "slow",
+      "at": "P7",
+      "find": ", MA(\\d+) với 3 tháng\\)"
+     }
+    ]
+   }
+  },
+  "points": {
+   "close_over_fast": 0.9,
+   "fast_over_slow": 0.9,
+   "slopes_up": 0.6,
+   "close_over_ref": 0.6,
+   "_src": [
+    {
+     "field": "close_over_fast",
+     "at": "T1.r1.c2"
+    },
+    {
+     "field": "fast_over_slow",
+     "at": "T1.r2.c2"
+    },
+    {
+     "field": "slopes_up",
+     "at": "T1.r3.c2"
+    },
+    {
+     "field": "close_over_ref",
+     "at": "T1.r4.c2"
+    }
+   ]
+  },
+  "trend": {
+   "up_min": 2.1,
+   "down_max": 0.6,
+   "labels": {
+    "up": "Tăng",
+    "down": "Giảm",
+    "flat": "Ngang"
+   },
+   "_src": [
+    {
+     "field": "up_min",
+     "at": "P7",
+     "find": "điểm MA ≥ (\\d+,\\d+);"
+    },
+    {
+     "field": "down_max",
+     "at": "P7",
+     "find": "điểm MA ≤ (\\d+,\\d+) hoặc"
+    },
+    {
+     "field": "labels/up",
+     "at": "P7",
+     "find": "(Tăng) khi"
+    },
+    {
+     "field": "labels/down",
+     "at": "P7",
+     "find": "(Giảm) khi"
+    },
+    {
+     "field": "labels/flat",
+     "at": "P7",
+     "find": "còn lại là (Ngang)"
+    }
+   ]
+  },
+  "_src": [
+   {
+    "field": "slope_sessions",
+    "at": "P6",
+    "find": "cao hơn (\\d+) phiên trước"
+   }
+  ]
+ },
+ "rsi": {
+  "period": 14,
+  "bands": [
+   {
+    "upper": 40,
+    "points": 0.0
+   },
+   {
+    "upper": 50,
+    "points": 0.6
+   },
+   {
+    "upper": 55,
+    "points": 0.9
+   },
+   {
+    "upper": null,
+    "points": 1.5
+   }
+  ],
+  "_src": [
+   {
+    "field": "period",
+    "at": "T2.r0.c0",
+    "find": "RSI(\\d+) theo Wilder"
+   },
+   {
+    "field": "bands/0/upper",
+    "at": "T2.r1.c0",
+    "find": "RSI < (\\d+)"
+   },
+   {
+    "field": "bands/0/points",
+    "at": "T2.r1.c1"
+   },
+   {
+    "field": "bands/1/upper",
+    "at": "T2.r2.c0",
+    "find": "RSI < (\\d+)"
+   },
+   {
+    "field": "bands/1/points",
+    "at": "T2.r2.c1"
+   },
+   {
+    "field": "bands/2/upper",
+    "at": "T2.r3.c0",
+    "find": "RSI < (\\d+)"
+   },
+   {
+    "field": "bands/2/points",
+    "at": "T2.r3.c1"
+   },
+   {
+    "field": "bands/3/points",
+    "at": "T2.r4.c1"
+   },
+   {
+    "field": "bands/0/upper",
+    "at": "T2.r2.c0",
+    "find": "^(\\d+) ≤ RSI"
+   },
+   {
+    "field": "bands/1/upper",
+    "at": "T2.r3.c0",
+    "find": "^(\\d+) ≤ RSI"
+   },
+   {
+    "field": "bands/2/upper",
+    "at": "T2.r4.c0",
+    "find": "^RSI ≥ (\\d+)$"
+   },
+   {
+    "field": "period",
+    "at": "*",
+    "find": "RSI(\\d+)"
+   }
+  ]
+ },
+ "macd": {
+  "fast": 12,
+  "slow": 26,
+  "signal": 9,
+  "ema_seed": "sma",
+  "hist_lookback": 3,
+  "points": {
+   "line_above_signal": 0.6,
+   "line_above_zero": 0.6,
+   "hist_rising": 0.3,
+   "_src": [
+    {
+     "field": "line_above_signal",
+     "at": "T3.r1.c1"
+    },
+    {
+     "field": "line_above_zero",
+     "at": "T3.r2.c1"
+    },
+    {
+     "field": "hist_rising",
+     "at": "T3.r3.c1"
+    }
+   ]
+  },
+  "_src": [
+   {
+    "field": "fast",
+    "at": "T3.r0.c0",
+    "find": "(\\d+)–\\d+–\\d+"
+   },
+   {
+    "field": "slow",
+    "at": "T3.r0.c0",
+    "find": "\\d+–(\\d+)–\\d+"
+   },
+   {
+    "field": "signal",
+    "at": "T3.r0.c0",
+    "find": "\\d+–\\d+–(\\d+)"
+   },
+   {
+    "field": "hist_lookback",
+    "at": "T3.r3.c0",
+    "find": "của (\\d+) phiên trước"
+   },
+   {
+    "field": "hist_lookback",
+    "at": "P13",
+    "find": "histogram cao hơn (\\d+) phiên trước"
+   }
+  ]
+ },
+ "momentum": {
+  "positive_min": 2.1,
+  "neutral_min": 0.9,
+  "overheated_rsi_min": 70,
+  "labels": {
+   "positive": "Tích cực",
+   "neutral": "Trung tính",
+   "negative": "Tiêu cực"
+  },
+  "notes": {
+   "improving": "Động lượng đang cải thiện",
+   "weakening": "đang suy yếu",
+   "overheated": "đà tăng đã nóng"
+  },
+  "_src": [
+   {
+    "field": "positive_min",
+    "at": "P13",
+    "find": "RSI14 \\+ MACD ≥ (\\d+,\\d+) là Tích cực"
+   },
+   {
+    "field": "neutral_min",
+    "at": "P13",
+    "find": "từ (\\d+,\\d+) đến dưới"
+   },
+   {
+    "field": "positive_min",
+    "at": "P13",
+    "find": "đến dưới (\\d+,\\d+) là Trung tính"
+   },
+   {
+    "field": "neutral_min",
+    "at": "P13",
+    "find": "; dưới (\\d+,\\d+) là Tiêu cực"
+   },
+   {
+    "field": "overheated_rsi_min",
+    "at": "P13",
+    "find": "RSI14 ≥ (\\d+) \\(chỉ là cảnh báo"
+   },
+   {
+    "field": "labels/positive",
+    "at": "P13",
+    "find": "là (Tích cực);"
+   },
+   {
+    "field": "labels/neutral",
+    "at": "P13",
+    "find": "là (Trung tính);"
+   },
+   {
+    "field": "labels/negative",
+    "at": "P13",
+    "find": "là (Tiêu cực)\\."
+   },
+   {
+    "field": "notes/improving",
+    "at": "P13",
+    "find": "\"(Động lượng đang cải thiện)\""
+   },
+   {
+    "field": "notes/weakening",
+    "at": "P13",
+    "find": "ngược lại \"(đang suy yếu)\""
+   },
+   {
+    "field": "notes/overheated",
+    "at": "P13",
+    "find": "thêm \"(đà tăng đã nóng)\""
+   }
+  ]
+ },
+ "volume": {
+  "short_ma": 3,
+  "long_ma": 20,
+  "top_third": {
+   "numerator": 2,
+   "denominator": 3
+  },
+  "rows": [
+   {
+    "id": "up_strong_top_third",
+    "price": "up",
+    "v_min": 1.5,
+    "v_max": null,
+    "top_third": true,
+    "points": 2.0
+   },
+   {
+    "id": "up_normal",
+    "price": "up",
+    "v_min": 1.0,
+    "v_max": null,
+    "top_third": false,
+    "points": 1.5
+   },
+   {
+    "id": "up_weak",
+    "price": "up",
+    "v_min": null,
+    "v_max": 1.0,
+    "top_third": false,
+    "points": 1.0
+   },
+   {
+    "id": "down_weak",
+    "price": "down",
+    "v_min": null,
+    "v_max": 1.0,
+    "top_third": false,
+    "points": 1.0
+   },
+   {
+    "id": "flat_any",
+    "price": "flat",
+    "v_min": null,
+    "v_max": null,
+    "top_third": false,
+    "points": 0.5
+   },
+   {
+    "id": "down_mid",
+    "price": "down",
+    "v_min": 1.0,
+    "v_max": 1.5,
+    "top_third": false,
+    "points": 0.5
+   },
+   {
+    "id": "down_strong",
+    "price": "down",
+    "v_min": 1.5,
+    "v_max": null,
+    "top_third": false,
+    "points": 0.0
+   }
+  ],
+  "_src": [
+   {
+    "field": "short_ma",
+    "at": "P15",
+    "find": "MA(\\d+)\\(Volume\\) /"
+   },
+   {
+    "field": "long_ma",
+    "at": "P15",
+    "find": "/ MA(\\d+)\\(Volume\\)"
+   },
+   {
+    "field": "top_third/numerator",
+    "at": "P18",
+    "find": "Low \\+ (\\d+)/\\d+ ×"
+   },
+   {
+    "field": "top_third/denominator",
+    "at": "P18",
+    "find": "Low \\+ \\d+/(\\d+) ×"
+   },
+   {
+    "field": "rows/0/v_min",
+    "at": "T4.r1.c0",
+    "find": "V ≥ (\\d+,\\d+);"
+   },
+   {
+    "field": "rows/0/points",
+    "at": "T4.r1.c1"
+   },
+   {
+    "field": "rows/1/v_min",
+    "at": "T4.r2.c0",
+    "find": "V ≥ (\\d+,\\d+) nhưng"
+   },
+   {
+    "field": "rows/1/points",
+    "at": "T4.r2.c1"
+   },
+   {
+    "field": "rows/2/v_max",
+    "at": "T4.r3.c0",
+    "find": "V < (\\d+,\\d+)"
+   },
+   {
+    "field": "rows/2/points",
+    "at": "T4.r3.c1"
+   },
+   {
+    "field": "rows/3/v_max",
+    "at": "T4.r4.c0",
+    "find": "V < (\\d+,\\d+)"
+   },
+   {
+    "field": "rows/3/points",
+    "at": "T4.r4.c1"
+   },
+   {
+    "field": "rows/4/points",
+    "at": "T4.r5.c1"
+   },
+   {
+    "field": "rows/5/v_min",
+    "at": "T4.r5.c0",
+    "find": "(\\d+,\\d+) ≤ V < \\d+,\\d+"
+   },
+   {
+    "field": "rows/5/v_max",
+    "at": "T4.r5.c0",
+    "find": "≤ V < (\\d+,\\d+)"
+   },
+   {
+    "field": "rows/5/points",
+    "at": "T4.r5.c1"
+   },
+   {
+    "field": "rows/6/v_min",
+    "at": "T4.r6.c0",
+    "find": "V ≥ (\\d+,\\d+)"
+   },
+   {
+    "field": "rows/6/points",
+    "at": "T4.r6.c1"
+   }
+  ]
+ },
+ "rr_score": {
+  "bands": [
+   {
+    "upper": 1.0,
+    "points": 0.0
+   },
+   {
+    "upper": 1.5,
+    "points": 0.5
+   },
+   {
+    "upper": 2.0,
+    "points": 1.0
+   },
+   {
+    "upper": 2.5,
+    "points": 1.5
+   },
+   {
+    "upper": null,
+    "points": 2.0
+   }
+  ],
+  "no_support_points": 0.0,
+  "no_support_text_docx": "Cấu trúc đáy bị phá",
+  "_src": [
+   {
+    "field": "bands/0/upper",
+    "at": "T5.r1.c0",
+    "find": "R:R < (\\d+,\\d+)"
+   },
+   {
+    "field": "bands/0/points",
+    "at": "T5.r1.c1"
+   },
+   {
+    "field": "bands/1/upper",
+    "at": "T5.r2.c0",
+    "find": "R:R < (\\d+,\\d+)"
+   },
+   {
+    "field": "bands/1/points",
+    "at": "T5.r2.c1"
+   },
+   {
+    "field": "bands/2/upper",
+    "at": "T5.r3.c0",
+    "find": "R:R < (\\d+,\\d+)"
+   },
+   {
+    "field": "bands/2/points",
+    "at": "T5.r3.c1"
+   },
+   {
+    "field": "bands/3/upper",
+    "at": "T5.r4.c0",
+    "find": "R:R < (\\d+,\\d+)"
+   },
+   {
+    "field": "bands/3/points",
+    "at": "T5.r4.c1"
+   },
+   {
+    "field": "bands/4/points",
+    "at": "T5.r5.c1"
+   },
+   {
+    "field": "bands/0/upper",
+    "at": "T5.r2.c0",
+    "find": "^(\\d+,\\d+) ≤ R:R"
+   },
+   {
+    "field": "bands/1/upper",
+    "at": "T5.r3.c0",
+    "find": "^(\\d+,\\d+) ≤ R:R"
+   },
+   {
+    "field": "bands/2/upper",
+    "at": "T5.r4.c0",
+    "find": "^(\\d+,\\d+) ≤ R:R"
+   },
+   {
+    "field": "bands/3/upper",
+    "at": "T5.r5.c0",
+    "find": "^R:R ≥ (\\d+,\\d+)$"
+   },
+   {
+    "field": "no_support_points",
+    "at": "T10.r6.c1",
+    "find": "điểm R:R = (\\d+)"
+   },
+   {
+    "field": "no_support_text_docx",
+    "at": "T10.r6.c1",
+    "find": "\"([^\"]+)\""
+   }
+  ]
+ },
+ "zones": {
+  "pivot": {
+   "left": 2,
+   "right": 2,
+   "left_inclusive": true,
+   "right_inclusive": false,
+   "confirmation_sessions": 2
+  },
+  "windows": [
+   20,
+   60,
+   120,
+   250,
+   null
+  ],
+  "expand_until_found": [
+   "kc1",
+   "ht1",
+   "kc2",
+   "ht2"
+  ],
+  "half_width_atr": 0.25,
+  "same_type_merge_max_span_atr": 0.5,
+  "same_type_merge_distance": "gap_between_extents",
+  "weak_min_touches": 2,
+  "ma_touch_overlap": "closed_interval_overlap",
+  "ma_half_width_atr": 0.25,
+  "ma_sets": {
+   "short": [
+    20,
+    50,
+    100,
+    200
+   ],
+   "long": [
+    50,
+    100,
+    200
+   ]
+  },
+  "global_merge": {
+   "max_gap_atr": 0.5,
+   "max_width_atr": 1.0
+  },
+  "global_merge_order": "closest_pair_then_more_recent",
+  "selection": {
+   "current_window": 20,
+   "kc2_min_gap_atr": 1.0,
+   "ht2_min_gap_atr": 1.0
+  },
+  "no_ht1_text_docx": "Cấu trúc đáy bị phá",
+  "_src": [
+   {
+    "field": "pivot/left",
+    "at": "T6.r1.c1",
+    "find": "High của (\\d+) phiên trước"
+   },
+   {
+    "field": "pivot/right",
+    "at": "T6.r1.c1",
+    "find": "High của (\\d+) phiên sau"
+   },
+   {
+    "field": "pivot/confirmation_sessions",
+    "at": "T6.r1.c1",
+    "find": "sau khi đủ (\\d+) phiên xác nhận"
+   },
+   {
+    "field": "pivot/left",
+    "at": "T6.r1.c0",
+    "find": "(\\d+)–\\d+$"
+   },
+   {
+    "field": "pivot/right",
+    "at": "T6.r1.c0",
+    "find": "\\d+–(\\d+)$"
+   },
+   {
+    "field": "pivot/left",
+    "at": "T6.r1.c1",
+    "find": "Low của (\\d+) phiên trước"
+   },
+   {
+    "field": "pivot/right",
+    "at": "T6.r1.c1",
+    "find": "Low của (\\d+) phiên sau"
+   },
+   {
+    "field": "windows/0",
+    "at": "T6.r2.c1",
+    "find": "^(\\d+) phiên liền trước"
+   },
+   {
+    "field": "windows/1",
+    "at": "T6.r2.c1",
+    "find": "lần lượt (\\d+), \\d+, \\d+ phiên"
+   },
+   {
+    "field": "windows/2",
+    "at": "T6.r2.c1",
+    "find": "lần lượt \\d+, (\\d+), \\d+ phiên"
+   },
+   {
+    "field": "windows/3",
+    "at": "T6.r2.c1",
+    "find": "lần lượt \\d+, \\d+, (\\d+) phiên"
+   },
+   {
+    "field": "half_width_atr",
+    "at": "T6.r3.c1",
+    "find": "P − (\\d+,\\d+) ATR14"
+   },
+   {
+    "field": "half_width_atr",
+    "at": "T6.r3.c1",
+    "find": "P \\+ (\\d+,\\d+) ATR14"
+   },
+   {
+    "field": "half_width_atr",
+    "at": "T6.r4.c1",
+    "find": "cụm − (\\d+,\\d+) ATR14"
+   },
+   {
+    "field": "half_width_atr",
+    "at": "T6.r4.c1",
+    "find": "cụm \\+ (\\d+,\\d+) ATR14"
+   },
+   {
+    "field": "same_type_merge_max_span_atr",
+    "at": "T6.r4.c1",
+    "find": "≤ (\\d+,\\d+) ATR14;"
+   },
+   {
+    "field": "weak_min_touches",
+    "at": "T6.r5.c1",
+    "find": "ít nhất (\\d+) lần chạm"
+   },
+   {
+    "field": "weak_min_touches",
+    "at": "T6.r5.c1",
+    "find": "\\((\\d+) đỉnh/đáy\\)"
+   },
+   {
+    "field": "ma_half_width_atr",
+    "at": "T6.r6.c1",
+    "find": "MA ± (\\d+,\\d+) ATR14"
+   },
+   {
+    "field": "ma_sets/short/0",
+    "at": "T6.r6.c1",
+    "find": "KC1/HT1 xét MA(\\d+), MA\\d+, MA\\d+, MA\\d+;"
+   },
+   {
+    "field": "ma_sets/short/1",
+    "at": "T6.r6.c1",
+    "find": "KC1/HT1 xét MA\\d+, MA(\\d+), MA\\d+, MA\\d+;"
+   },
+   {
+    "field": "ma_sets/short/2",
+    "at": "T6.r6.c1",
+    "find": "KC1/HT1 xét MA\\d+, MA\\d+, MA(\\d+), MA\\d+;"
+   },
+   {
+    "field": "ma_sets/short/3",
+    "at": "T6.r6.c1",
+    "find": "KC1/HT1 xét MA\\d+, MA\\d+, MA\\d+, MA(\\d+);"
+   },
+   {
+    "field": "ma_sets/long/0",
+    "at": "T6.r6.c1",
+    "find": "chỉ xét MA(\\d+), MA\\d+, MA\\d+ \\("
+   },
+   {
+    "field": "ma_sets/long/1",
+    "at": "T6.r6.c1",
+    "find": "chỉ xét MA\\d+, MA(\\d+), MA\\d+ \\("
+   },
+   {
+    "field": "ma_sets/long/2",
+    "at": "T6.r6.c1",
+    "find": "chỉ xét MA\\d+, MA\\d+, MA(\\d+) \\("
+   },
+   {
+    "field": "global_merge/max_gap_atr",
+    "at": "T6.r7.c1",
+    "find": "dưới (\\d+,\\d+) ATR14"
+   },
+   {
+    "field": "global_merge/max_width_atr",
+    "at": "T6.r7.c1",
+    "find": "không quá (\\d+) ATR14"
+   },
+   {
+    "field": "selection/current_window",
+    "at": "T7.r1.c1",
+    "find": "cửa sổ (\\d+) phiên"
+   },
+   {
+    "field": "selection/kc2_min_gap_atr",
+    "at": "T7.r4.c1",
+    "find": "KC1 \\+ (\\d+) ATR14"
+   },
+   {
+    "field": "selection/ht2_min_gap_atr",
+    "at": "T7.r5.c1",
+    "find": "HT1 − (\\d+) ATR14"
+   },
+   {
+    "field": "no_ht1_text_docx",
+    "at": "T7.r6.c1",
+    "find": "\"([^\"]+)\""
+   }
+  ]
+ },
+ "breakout": {
+  "vote_values": {
+   "support": 1,
+   "against": -1,
+   "none": 0,
+   "_src": [
+    {
+     "field": "support",
+     "at": "P30",
+     "find": "cho (\\+\\d+) \\(ủng hộ vượt"
+    },
+    {
+     "field": "against",
+     "at": "P30",
+     "find": ", (−\\d+) \\(ủng hộ thủng"
+    },
+    {
+     "field": "none",
+     "at": "P30",
+     "find": "hoặc (\\d+);"
+    },
+    {
+     "field": "none",
+     "at": "P30",
+     "find": "thiếu dữ liệu tính (\\d+)\\."
+    },
+    {
+     "field": "support",
+     "at": "T8.r0.c1",
+     "find": "^(\\+\\d+) khi"
+    },
+    {
+     "field": "against",
+     "at": "T8.r0.c2",
+     "find": "^(−\\d+) khi"
+    }
+   ]
+  },
+  "structure": {
+   "window": 20,
+   "half": 10,
+   "atr_tolerance": 0.25,
+   "_src": [
+    {
+     "field": "window",
+     "at": "T8.r1.c0",
+     "find": "\\((\\d+) phiên, chia"
+    },
+    {
+     "field": "half",
+     "at": "T8.r1.c0",
+     "find": "nửa (\\d+) phiên\\)"
+    },
+    {
+     "field": "atr_tolerance",
+     "at": "T8.r1.c1",
+     "find": "\\+ (\\d+,\\d+) ATR và"
+    },
+    {
+     "field": "atr_tolerance",
+     "at": "T8.r1.c1",
+     "find": "trước − (\\d+,\\d+) ATR$"
+    },
+    {
+     "field": "atr_tolerance",
+     "at": "T8.r1.c2",
+     "find": "trước − (\\d+,\\d+) ATR và"
+    },
+    {
+     "field": "atr_tolerance",
+     "at": "T8.r1.c2",
+     "find": "trước \\+ (\\d+,\\d+) ATR$"
+    }
+   ]
+  },
+  "net_volume": {
+   "window": 20,
+   "threshold": 0.1,
+   "_src": [
+    {
+     "field": "window",
+     "at": "T8.r2.c0",
+     "find": "ròng (\\d+) phiên"
+    },
+    {
+     "field": "threshold",
+     "at": "T8.r2.c1",
+     "find": "(\\d+,\\d+)"
+    },
+    {
+     "field": "threshold",
+     "at": "T8.r2.c2",
+     "find": "(\\d+,\\d+)"
+    }
+   ]
+  },
+  "relative_strength": {
+   "window": 20,
+   "threshold": 0.02,
+   "method": "difference_of_returns",
+   "_src": [
+    {
+     "field": "window",
+     "at": "T8.r3.c0",
+     "find": "tương đối (\\d+) phiên"
+    },
+    {
+     "field": "threshold",
+     "at": "T8.r3.c1",
+     "find": "(\\d+)%",
+     "scale": 0.01
+    },
+    {
+     "field": "threshold",
+     "at": "T8.r3.c2",
+     "find": "(\\d+)%",
+     "scale": 0.01
+    }
+   ]
+  },
+  "dmi": {
+   "period": 14,
+   "threshold": 5,
+   "_src": [
+    {
+     "field": "period",
+     "at": "T8.r4.c0",
+     "find": "DMI\\((\\d+)\\)"
+    },
+    {
+     "field": "threshold",
+     "at": "T8.r4.c1",
+     "find": "≥ (\\d+)$"
+    },
+    {
+     "field": "threshold",
+     "at": "T8.r4.c2",
+     "find": "≤ −(\\d+)$"
+    }
+   ]
+  },
+  "clv": {
+   "window": 5,
+   "min_sessions": 3,
+   "high": {
+    "numerator": 2,
+    "denominator": 3
+   },
+   "low": {
+    "numerator": 1,
+    "denominator": 3
+   },
+   "_src": [
+    {
+     "field": "window",
+     "at": "T8.r5.c0",
+     "find": "đóng cửa (\\d+) phiên"
+    },
+    {
+     "field": "min_sessions",
+     "at": "T8.r5.c1",
+     "find": "≥ (\\d+) phiên CLV"
+    },
+    {
+     "field": "min_sessions",
+     "at": "T8.r5.c2",
+     "find": "≥ (\\d+) phiên CLV"
+    },
+    {
+     "field": "high/numerator",
+     "at": "T8.r5.c1",
+     "find": "CLV ≥ (\\d+)/\\d+"
+    },
+    {
+     "field": "high/denominator",
+     "at": "T8.r5.c1",
+     "find": "CLV ≥ \\d+/(\\d+)"
+    },
+    {
+     "field": "low/numerator",
+     "at": "T8.r5.c2",
+     "find": "CLV ≤ (\\d+)/\\d+"
+    },
+    {
+     "field": "low/denominator",
+     "at": "T8.r5.c2",
+     "find": "CLV ≤ \\d+/(\\d+)"
+    }
+   ]
+  },
+  "outcome": {
+   "votes_min": 3,
+   "distance_atr_max": 1.5,
+   "texts": {
+    "support_kc1_docx": "Tín hiệu ủng hộ {Mã} vượt KC1, mục tiêu KC2",
+    "warn_ht1_docx": "Tín hiệu cảnh báo {Mã} thủng HT1, dừng lỗ dưới HT2",
+    "support_kc1_prefix": "Tín hiệu ủng hộ {Mã} vượt KC1",
+    "warn_ht1_prefix": "Tín hiệu cảnh báo {Mã} thủng HT1",
+    "tail_no_kc2": ", nhưng chưa có KC2; giữ mục tiêu KC1",
+    "tail_no_ht2": ", nhưng chưa có HT2; giữ dừng lỗ HT1"
+   },
+   "_src": [
+    {
+     "field": "votes_min",
+     "at": "T9.r1.c1",
+     "find": "Tổng phiếu ≥ \\+(\\d+) và"
+    },
+    {
+     "field": "votes_min",
+     "at": "T9.r2.c1",
+     "find": "Tổng phiếu ≤ −(\\d+) và"
+    },
+    {
+     "field": "distance_atr_max",
+     "at": "T9.r1.c1",
+     "find": "ATR14 ≤ (\\d+,\\d+) →"
+    },
+    {
+     "field": "distance_atr_max",
+     "at": "T9.r2.c1",
+     "find": "ATR14 ≤ (\\d+,\\d+) →"
+    },
+    {
+     "field": "texts/support_kc1_docx",
+     "at": "T9.r1.c1",
+     "find": "Ghi chú: \"([^\"]+)\""
+    },
+    {
+     "field": "texts/warn_ht1_docx",
+     "at": "T9.r2.c1",
+     "find": "Ghi chú: \"([^\"]+)\""
+    },
+    {
+     "field": "texts/tail_no_kc2",
+     "at": "T9.r3.c1",
+     "find": "\"…(, nhưng chưa có KC2; giữ mục tiêu KC1)\""
+    }
+   ]
+  }
+ },
+ "rr": {
+  "min_risk_atr": 0.5,
+  "costs": {
+   "at_target": 0.0,
+   "at_stop": 0.0,
+   "assumption_docx": "không chi phí"
+  },
+  "target_3m_without_kc2": "missing",
+  "_src": [
+   {
+    "field": "min_risk_atr",
+    "at": "T10.r5.c1",
+    "find": "max\\(E − S; (\\d+,\\d+) ATR14\\)"
+   },
+   {
+    "field": "costs/assumption_docx",
+    "at": "P35",
+    "find": "tạm giả định giao dịch (không chi phí)"
+   }
+  ]
+ },
+ "projection": {
+  "lookback_sessions": 60,
+  "base_sessions": 20,
+  "half_width_atr": 0.25,
+  "min_gap_to_kc1_atr": 1.0,
+  "label_docx": "dự phóng",
+  "fibonacci": {
+   "applied": false,
+   "k": [
+    1.272,
+    1.618
+   ]
+  },
+  "_src": [
+   {
+    "field": "lookback_sessions",
+    "at": "T11.r1.c1",
+    "find": "trong (\\d+) phiên có Close"
+   },
+   {
+    "field": "base_sessions",
+    "at": "T11.r1.c1",
+    "find": "của (\\d+) phiên trước đó"
+   },
+   {
+    "field": "base_sessions",
+    "at": "T11.r1.c1",
+    "find": "thấp nhất của (\\d+) phiên đó"
+   },
+   {
+    "field": "half_width_atr",
+    "at": "T11.r2.c1",
+    "find": "± (\\d+,\\d+) ATR14"
+   },
+   {
+    "field": "min_gap_to_kc1_atr",
+    "at": "T11.r3.c1",
+    "find": "cách KC1 ≥ (\\d+) ATR14"
+   },
+   {
+    "field": "label_docx",
+    "at": "T11.r3.c1",
+    "find": "\"([^\"]+)\""
+   },
+   {
+    "field": "fibonacci/k/0",
+    "at": "T11.r4.c1",
+    "find": "k = (\\d+,\\d+) hoặc"
+   },
+   {
+    "field": "fibonacci/k/1",
+    "at": "T11.r4.c1",
+    "find": "hoặc (\\d+,\\d+)\\)"
+   }
+  ]
+ },
+ "levels": {
+  "prelim": [
+   {
+    "level": 5,
+    "min_total": 8.0,
+    "label_key": "level_5",
+    "label_docx": "ƯU TIÊN MUA"
+   },
+   {
+    "level": 4,
+    "min_total": 6.5,
+    "label_key": "level_4",
+    "label_docx": "MUA CÓ ĐIỀU KIỆN"
+   },
+   {
+    "level": 3,
+    "min_total": 4.5,
+    "label_key": "level_3",
+    "label_docx": "THEO DÕI"
+   },
+   {
+    "level": 2,
+    "min_total": 2.5,
+    "label_key": "level_2",
+    "label_docx": "HẠN CHẾ NẮM GIỮ"
+   },
+   {
+    "level": 1,
+    "min_total": 0.0,
+    "label_key": "level_1",
+    "label_docx": "ƯU TIÊN THOÁT VỊ THẾ"
+   }
+  ],
+  "hurdles": {
+   "4": {
+    "total_min": 6.5,
+    "ma_min": 2.1,
+    "rsi_min": 50,
+    "macd": "above_signal",
+    "volume_min": 1.0,
+    "rr_min": 1.5
+   },
+   "5": {
+    "total_min": 8.0,
+    "ma_min": 3.0,
+    "rsi_min": 55,
+    "macd": "above_signal_and_zero",
+    "volume_min": 1.5,
+    "rr_min": 2.0
+   }
+  },
+  "fallback_level": 3,
+  "trend_cap": {
+   "level": 2,
+   "ma": 50,
+   "sentence_docx": "Xếp tối đa mức Hạn chế nắm giữ vì giá đang nằm dưới xu hướng trung hạn đi xuống."
+  },
+  "downgrade_template_docx": "Tín hiệu nghiêng về mức \"{mức sơ bộ}\", nhưng chưa xếp vì …",
+  "reasons": {
+   "trend_not_clear": {
+    "docx": "xu hướng tăng chưa đủ rõ",
+    "condition": "ma"
+   },
+   "momentum_weak": {
+    "docx": "động lượng tăng còn yếu",
+    "condition": "rsi"
+   },
+   "momentum_unconfirmed": {
+    "docx": "đà tăng chưa được xác nhận",
+    "condition": "macd"
+   },
+   "volume_not_supportive": {
+    "docx": "dòng tiền chưa ủng hộ",
+    "condition": "volume"
+   },
+   "reward_risk_too_low": {
+    "docx": "lợi nhuận kỳ vọng chưa đủ lớn so với rủi ro (x,xx : 1)",
+    "condition": "rr"
+   },
+   "no_support_structure": {
+    "docx": "",
+    "condition": "rr"
+   }
+  },
+  "_src": [
+   {
+    "field": "prelim/0/min_total",
+    "at": "T12.r1.c1",
+    "find": "^(\\d+,\\d+)"
+   },
+   {
+    "field": "prelim/0/label_docx",
+    "at": "T12.r1.c2"
+   },
+   {
+    "field": "prelim/1/min_total",
+    "at": "T12.r2.c1",
+    "find": "^(\\d+,\\d+) đến"
+   },
+   {
+    "field": "prelim/1/label_docx",
+    "at": "T12.r2.c2"
+   },
+   {
+    "field": "prelim/2/min_total",
+    "at": "T12.r3.c1",
+    "find": "^(\\d+,\\d+) đến"
+   },
+   {
+    "field": "prelim/2/label_docx",
+    "at": "T12.r3.c2"
+   },
+   {
+    "field": "prelim/3/min_total",
+    "at": "T12.r4.c1",
+    "find": "^(\\d+,\\d+) đến"
+   },
+   {
+    "field": "prelim/3/label_docx",
+    "at": "T12.r4.c2"
+   },
+   {
+    "field": "prelim/4/min_total",
+    "at": "T12.r5.c1",
+    "find": "^(\\d+) đến"
+   },
+   {
+    "field": "prelim/4/label_docx",
+    "at": "T12.r5.c2"
+   },
+   {
+    "field": "prelim/0/level",
+    "at": "T12.r1.c0"
+   },
+   {
+    "field": "prelim/1/level",
+    "at": "T12.r2.c0"
+   },
+   {
+    "field": "prelim/2/level",
+    "at": "T12.r3.c0"
+   },
+   {
+    "field": "prelim/3/level",
+    "at": "T12.r4.c0"
+   },
+   {
+    "field": "prelim/4/level",
+    "at": "T12.r5.c0"
+   },
+   {
+    "field": "prelim/0/min_total",
+    "at": "T12.r2.c1",
+    "find": "đến dưới (\\d+,\\d+)$"
+   },
+   {
+    "field": "prelim/1/min_total",
+    "at": "T12.r3.c1",
+    "find": "đến dưới (\\d+,\\d+)$"
+   },
+   {
+    "field": "prelim/2/min_total",
+    "at": "T12.r4.c1",
+    "find": "đến dưới (\\d+,\\d+)$"
+   },
+   {
+    "field": "prelim/3/min_total",
+    "at": "T12.r5.c1",
+    "find": "đến dưới (\\d+,\\d+)$"
+   },
+   {
+    "field": "prelim/0/level",
+    "at": "P1",
+    "find": "theo (\\d+) mức tín hiệu"
+   },
+   {
+    "field": "prelim/0/level",
+    "at": "P39",
+    "find": "thang (\\d+) mức"
+   },
+   {
+    "field": "prelim/4/level",
+    "at": "P51",
+    "find": "không coi là mức (\\d)\\."
+   },
+   {
+    "field": "hurdles/4/total_min",
+    "at": "T13.r1.c1"
+   },
+   {
+    "field": "hurdles/5/total_min",
+    "at": "T13.r1.c2"
+   },
+   {
+    "field": "hurdles/4/ma_min",
+    "at": "T13.r2.c1"
+   },
+   {
+    "field": "hurdles/5/ma_min",
+    "at": "T13.r2.c2",
+    "find": "Đủ (\\d+,\\d+)"
+   },
+   {
+    "field": "hurdles/4/rsi_min",
+    "at": "T13.r3.c1"
+   },
+   {
+    "field": "hurdles/5/rsi_min",
+    "at": "T13.r3.c2"
+   },
+   {
+    "field": "hurdles/4/volume_min",
+    "at": "T13.r5.c1"
+   },
+   {
+    "field": "hurdles/5/volume_min",
+    "at": "T13.r5.c2"
+   },
+   {
+    "field": "hurdles/4/rr_min",
+    "at": "T13.r6.c1"
+   },
+   {
+    "field": "hurdles/5/rr_min",
+    "at": "T13.r6.c2"
+   },
+   {
+    "field": "fallback_level",
+    "at": "P43",
+    "find": "không đủ mức 4 thì trần mức (\\d)"
+   },
+   {
+    "field": "trend_cap/level",
+    "at": "P43",
+    "find": "đang dốc xuống: trần mức (\\d)"
+   },
+   {
+    "field": "trend_cap/ma",
+    "at": "P43",
+    "find": "Close < MA(\\d+) đang dốc"
+   },
+   {
+    "field": "trend_cap/sentence_docx",
+    "at": "P44",
+    "find": "Trần mức 2: \"([^\"]+)\""
+   },
+   {
+    "field": "trend_cap/level",
+    "at": "P44",
+    "find": "Trần mức (\\d): "
+   },
+   {
+    "field": "downgrade_template_docx",
+    "at": "P44",
+    "find": "ngưỡng: \"(Tín hiệu nghiêng về mức \"\\{mức sơ bộ\\}\", nhưng chưa xếp vì …)\" với"
+   },
+   {
+    "field": "reasons/trend_not_clear/docx",
+    "at": "P44",
+    "find": "với các lý do: (xu hướng tăng chưa đủ rõ);"
+   },
+   {
+    "field": "reasons/momentum_weak/docx",
+    "at": "P44",
+    "find": "; (động lượng tăng còn yếu);"
+   },
+   {
+    "field": "reasons/momentum_unconfirmed/docx",
+    "at": "P44",
+    "find": "; (đà tăng chưa được xác nhận);"
+   },
+   {
+    "field": "reasons/volume_not_supportive/docx",
+    "at": "P44",
+    "find": "; (dòng tiền chưa ủng hộ);"
+   },
+   {
+    "field": "reasons/reward_risk_too_low/docx",
+    "at": "P44",
+    "find": "; (lợi nhuận kỳ vọng chưa đủ lớn so với rủi ro \\(x,xx : 1\\))\\."
+   }
+  ]
+ },
+ "s4_basis": "1m",
+ "last_sessions": {
+  "sessions": 5,
+  "previous_sessions": 5,
+  "columns": [
+   "open",
+   "high",
+   "low",
+   "close",
+   "volume"
+  ],
+  "ma_periods": [
+   20,
+   50
+  ],
+  "price_change_basis": "close_vs_last_close_before",
+  "volume_change_basis": "mean_vs_mean_before",
+  "price_flat_below": 0.01,
+  "volume_unchanged_below": 0.1,
+  "labels_docx": {
+   "flat": "đi ngang",
+   "unchanged": "không đổi"
+  },
+  "missing_text": "THIẾU ĐẦU VÀO: {column} — the price file gives no {column} for {n} of the last sessions; nothing is filled",
+  "volume_undefined_text": "the mean volume of the sessions before is 0: the volume change is not defined",
+  "_src": [
+   {
+    "field": "sessions",
+    "at": "T15.r1.c1",
+    "find": "nhận xét (\\d+) phiên gần nhất"
+   },
+   {
+    "field": "previous_sessions",
+    "at": "T15.r1.c1",
+    "find": "so với (\\d+) phiên trước"
+   },
+   {
+    "field": "ma_periods/0",
+    "at": "T15.r1.c1",
+    "find": "MA(\\d+)/MA\\d+"
+   },
+   {
+    "field": "ma_periods/1",
+    "at": "T15.r1.c1",
+    "find": "MA\\d+/MA(\\d+)"
+   },
+   {
+    "field": "price_flat_below",
+    "at": "T15.r1.c1",
+    "find": "giá thay đổi dưới ±(\\d+)%",
+    "scale": 0.01
+   },
+   {
+    "field": "volume_unchanged_below",
+    "at": "T15.r1.c1",
+    "find": "khối lượng dưới ±(\\d+)%",
+    "scale": 0.01
+   },
+   {
+    "field": "labels_docx/flat",
+    "at": "T15.r1.c1",
+    "find": "±1% là (đi ngang);"
+   },
+   {
+    "field": "labels_docx/unchanged",
+    "at": "T15.r1.c1",
+    "find": "±10% là (không đổi)\\)"
+   }
+  ]
+ },
+ "f2": {
+  "status": "PROVISIONAL (SPEC-04, T09, 30/11/2026): số của mẫu F2 cho vai PTKT; định nghĩa diễn biến giá theo engine khoá 0.6.4 (tools/fullreport/facts/price.py); kịch bản theo bộ quy tắc PTKT hiện tại (D12 đã chốt 30/11)",
+  "performance": {
+   "basis": "close_adjusted",
+   "approx_days": 5,
+   "index_max_gap_days": 7,
+   "_src": "engine 0.6.4 facts/price.py: perf_block (gốc k tháng = phiên cuối ≤ ngày cuối − k tháng; chuỗi bắt đầu sau mốc ≤ 5 ngày thì lấy phiên đầu; YTD = phiên cuối ≤ 31/12 năm trước), index_block (VN-Index lệch tối đa 7 ngày)"
+  },
+  "range_52w": {
+   "weeks": 52,
+   "basis": "high_low",
+   "_src": "mẫu F2 VCB 12/11/2026 trang 1: cao 52 tuần 78.350 đ là giá cao nhất trong phiên (giá đóng cửa cao nhất 75.550 đ); basis close là cách của engine (max/min giá đóng cửa)"
+  },
+  "adtv": {
+   "months": 3,
+   "_src": "mẫu F2 trang 1: KLGD bình quân 3 tháng (cp)"
+  },
+  "chart": {
+   "base": 100,
+   "frequency": "weekly",
+   "_src": "SPEC-04: chuỗi gốc 100 tại 12 tháng trước; theo tuần cho gọn (lời giao việc 30/11)"
+  },
+  "scenarios": {
+   "d5": {
+    "enabled": true,
+    "status": "PROVISIONAL · chờ chốt D5 (docs/03-quyet-dinh.md): đặt enabled false để giữ hành vi cũ (không có hỗ trợ khi cấu trúc đáy bị phá)",
+    "atr_period": 20,
+    "atr_multiple": 2,
+    "second_level": true,
+    "_src": "D5, phương án Đề xuất: đáy 52 tuần hoặc giá trừ 2 lần ATR 20 phiên, chọn mức gần hơn; second_level là cách đọc của vai P (PROVISIONAL): hỗ trợ 2 tạm theo cùng luật từ biên dưới hỗ trợ 1 tạm, để kịch bản giảm có vùng hỗ trợ"
+   },
+   "_src": "SPEC-04 Quy tắc: ngưỡng trên = biên trên kháng cự gần nhất; vùng mục tiêu = kháng cự kế tiếp; mẫu F2 trang 3 (cơ sở: vùng giá; tăng: khi nào, hướng tới, cắt lỗ; giảm: khi nào, hướng tới)"
+  },
+  "texts": {
+   "perf_short": "chuỗi giá của bộ chấm không có phiên nào đến ngày gốc {target}",
+   "index_absent": "lần chạy không có chuỗi VN-Index",
+   "index_gap": "chuỗi VN-Index không có phiên trong vòng {days} ngày trước ngày gốc hoặc ngày chốt",
+   "range_short": "chuỗi giá của bộ chấm bắt đầu {first}, ngắn hơn {weeks} tuần",
+   "adtv_short": "chuỗi giá của bộ chấm bắt đầu {first}, ngắn hơn ba tháng",
+   "adtv_gap": "tệp giá thiếu khối lượng ở {n} phiên trong cửa sổ ba tháng (từ {first} đến {last}); không lấp",
+   "chart_no_base": "không có phiên gốc mười hai tháng",
+   "no_ht1": "cấu trúc đáy bị phá, không có vùng hỗ trợ",
+   "no_ht1_d5": "cấu trúc đáy bị phá và không tính được vùng hỗ trợ tạm",
+   "no_kc1": "không có vùng kháng cự gần nhất",
+   "no_kc2": "không có vùng kháng cự kế tiếp",
+   "no_ht2": "không có vùng hỗ trợ kế tiếp",
+   "d5_no_atr": "không đủ phiên để tính biên độ dao động bình quân cho vùng hỗ trợ tạm",
+   "active_reasons": {
+    "BREAKOUT_SUPPORTS_KC1": "tín hiệu của bộ chấm ủng hộ giá vượt kháng cự gần nhất",
+    "BREAKOUT_WARNS_HT1": "tín hiệu của bộ chấm cảnh báo giá thủng hỗ trợ gần nhất",
+    "NO_HT1_VOTES_AGAINST": "cấu trúc đáy bị phá và các tín hiệu bứt phá của bộ chấm nghiêng về giảm",
+    "DEFAULT_BASE": "chưa có tín hiệu vượt kháng cự hay thủng hỗ trợ"
+   }
+  }
+ }
+}

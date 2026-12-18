@@ -1,0 +1,312 @@
+{
+  "schema_version": "1.1",
+  "template_id": "real_estate",
+  "version": "1.3.0",
+  "extends": "nonfinancial",
+  "family": "real_estate",
+  "base_family": "nonfinancial",
+  "ticker_family": {
+    "VIC": "nonfinancial"
+  },
+  "label_vn": "Bất động sản (L1)",
+  "description_vn": "L1 BĐS v1.3 (v1.0 thư viện v2.7.2, owner 2026-12-02; v1.1 thư viện v2.7.3: VHM, VIC chạy L1 phi tài chính qua ticker_family, owner 2026-12-02; v1.3 thư viện v2.7.6, owner 2026-12-03: VHM về L1 BĐS, VIC chạy holding (config/holdings.json), L1 trực tiếp của VIC vẫn là phi tài chính): một mô hình cho mọi DN ngành BĐS (phát triển dự án, KCN / cho thuê). Kế thừa toàn bộ L1 phi tài chính (dòng, method, cân vay), chỉ đổi: doanh thu (hệ số nhân mức = ½ mô hình log + ½ mô hình theo mức trên tín hiệu người mua trả trước, tồn kho, hồi về trung bình), biên gộp (bình quân theo trọng số doanh thu), lãi suất vay quý (bỏ quan sát cũ hơn 4 quý). Spec: docs/L1_bat_dong_san.md.",
+  "assumptions": [
+    {
+      "assumption_id": "revenue_yoy_growth",
+      "method_id": "revenue.L1.yoy_growth",
+      "label_vn": "Tăng trưởng doanh thu YoY",
+      "description_vn": "So với doanh thu kỳ tương ứng năm trước (thực tế hoặc dự phóng).",
+      "unit": "ratio",
+      "valid_range": [
+        -1.0,
+        null
+      ],
+      "default_policy": "L1 BĐS v1.0 (owner 2026-12-02): mức doanh thu năm tới = TTM × m, m = ½ × exp(hằng số + Σ hệ số × yếu tố) (fit log, dự phóng trung vị) + ½ × (hằng số + Σ hệ số × yếu tố) (fit theo mức, giá trị kỳ vọng); yếu tố: Δ người mua trả trước / doanh thu, log tăng tồn kho gộp, log(doanh thu / bình quân 3 năm), cắt p5–p95 / p2–p98. Năm sau: hồi về trung bình (log). Quý: mức 4 quý tới chia theo ngày, không mùa vụ, không neo năm trước.",
+      "default": {
+        "type": "history",
+        "metric": "revenue_yoy",
+        "stat": "signal_growth",
+        "form": "blend",
+        "weights": [
+          0.5,
+          0.5
+        ],
+        "components": [
+          {
+            "form": "log",
+            "const": -0.0321,
+            "signals": {
+              "re_adv_change": {
+                "coef": 0.4937,
+                "clip": [
+                  -0.549,
+                  0.8942
+                ]
+              },
+              "re_inventory_growth": {
+                "coef": 0.2376,
+                "clip": [
+                  -1.0022,
+                  1.054
+                ]
+              },
+              "re_revenue_vs_mean3": {
+                "coef": -0.241,
+                "clip": [
+                  -1.0721,
+                  0.6472
+                ]
+              }
+            },
+            "clip_growth": [
+              -1.1801,
+              1.2108
+            ]
+          },
+          {
+            "form": "ratio",
+            "const": 1.2073,
+            "signals": {
+              "re_adv_change": {
+                "coef": 0.6748,
+                "clip": [
+                  -0.8219,
+                  2.3057
+                ]
+              },
+              "re_inventory_growth": {
+                "coef": 0.1453,
+                "clip": [
+                  -1.613,
+                  1.8867
+                ]
+              },
+              "re_revenue_vs_mean3": {
+                "coef": -0.485,
+                "clip": [
+                  -1.636,
+                  0.7865
+                ]
+              }
+            },
+            "clip_growth": [
+              0.136,
+              6.6309
+            ]
+          }
+        ],
+        "later": {
+          "form": "log",
+          "const": -0.0097,
+          "signals": {
+            "re_revenue_vs_mean3": {
+              "coef": -0.281,
+              "clip": [
+                -1.6015,
+                0.7877
+              ]
+            }
+          },
+          "clip_growth": [
+            -1.8011,
+            1.8937
+          ]
+        },
+        "fit": {
+          "log": {
+            "n": 2577,
+            "tickers": 78,
+            "last_origin": "2025Q3",
+            "target": "log(Σ doanh thu 4 quý tới / TTM)",
+            "script": "research/real_estate/fit_signals.py"
+          },
+          "ratio": {
+            "n": 2768,
+            "tickers": 79,
+            "last_origin": "2025Q3",
+            "target": "Σ doanh thu 4 quý tới / TTM",
+            "script": "research/real_estate/fit_level.py",
+            "sample": "79 mã ngành BĐS (corp_list.csv), mọi quý gốc có 12 quý liên tục"
+          }
+        }
+      }
+    },
+    {
+      "assumption_id": "gross_margin",
+      "method_id": "cogs.L1.gross_margin",
+      "label_vn": "Biên lợi nhuận gộp",
+      "description_vn": "Lợi nhuận gộp / doanh thu thuần. Giá vốn = −(1 − biên) × doanh thu.",
+      "unit": "ratio",
+      "valid_range": [
+        null,
+        1.0
+      ],
+      "default_policy": "BĐS (thử nghiệm 2026-12-02): năm k = neo + (năm gần nhất − neo) × 0,5^k, neo = bình quân theo trọng số doanh thu 5 năm (Σ lợi nhuận gộp / Σ doanh thu). Quý: Σ lợi nhuận gộp / Σ doanh thu 12 quý gần nhất, không quán tính, không neo năm trước.",
+      "default": {
+        "type": "history",
+        "metric": "gross_margin",
+        "stat": "wavg_decay",
+        "window_years": 5,
+        "decay": 0.5
+      }
+    }
+  ],
+  "quarterly_engine": {
+    "revenue_components": {
+      "description_vn": "L1 BĐS: builder ttm_signal (quick_model/families/real_estate/revenue.py).",
+      "builder": "ttm_signal",
+      "assumption": "revenue_yoy_growth",
+      "code": "ISA3",
+      "form": "blend",
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "components": [
+        {
+          "form": "log",
+          "const": -0.0321,
+          "signals": {
+            "re_adv_change": {
+              "coef": 0.4937,
+              "clip": [
+                -0.549,
+                0.8942
+              ]
+            },
+            "re_inventory_growth": {
+              "coef": 0.2376,
+              "clip": [
+                -1.0022,
+                1.054
+              ]
+            },
+            "re_revenue_vs_mean3": {
+              "coef": -0.241,
+              "clip": [
+                -1.0721,
+                0.6472
+              ]
+            }
+          },
+          "clip_growth": [
+            -1.1801,
+            1.2108
+          ]
+        },
+        {
+          "form": "ratio",
+          "const": 1.2073,
+          "signals": {
+            "re_adv_change": {
+              "coef": 0.6748,
+              "clip": [
+                -0.8219,
+                2.3057
+              ]
+            },
+            "re_inventory_growth": {
+              "coef": 0.1453,
+              "clip": [
+                -1.613,
+                1.8867
+              ]
+            },
+            "re_revenue_vs_mean3": {
+              "coef": -0.485,
+              "clip": [
+                -1.636,
+                0.7865
+              ]
+            }
+          },
+          "clip_growth": [
+            0.136,
+            6.6309
+          ]
+        }
+      ],
+      "later": {
+        "form": "log",
+        "const": -0.0097,
+        "signals": {
+          "re_revenue_vs_mean3": {
+            "coef": -0.281,
+            "clip": [
+              -1.6015,
+              0.7877
+            ]
+          }
+        },
+        "clip_growth": [
+          -1.8011,
+          1.8937
+        ]
+      },
+      "fit": {
+        "log": {
+          "n": 2577,
+          "tickers": 78,
+          "last_origin": "2025Q3",
+          "target": "log(Σ doanh thu 4 quý tới / TTM)",
+          "script": "research/real_estate/fit_signals.py"
+        },
+        "ratio": {
+          "n": 2768,
+          "tickers": 79,
+          "last_origin": "2025Q3",
+          "target": "Σ doanh thu 4 quý tới / TTM",
+          "script": "research/real_estate/fit_level.py",
+          "sample": "79 mã ngành BĐS (corp_list.csv), mọi quý gốc có 12 quý liên tục"
+        }
+      }
+    },
+    "quarter_stats": {
+      "interest_rate": {
+        "stat": "mean",
+        "window": 1,
+        "lambda": 1.0,
+        "max_age_quarters": 4
+      },
+      "gross_margin": {
+        "stat": "ttm_momentum",
+        "window": 12,
+        "phi": 0.0,
+        "lambda": 1.0
+      },
+      "financial_income_run_rate": {
+        "stat": "mean",
+        "window": 4
+      },
+      "jv_associates_run_rate": {
+        "stat": "mean",
+        "window": 4
+      },
+      "minority_share": {
+        "stat": "ttm_momentum",
+        "window": 4,
+        "phi": 0.0,
+        "lambda": 1.0,
+        "pair": "minority_profit"
+      }
+    },
+    "anchor": {
+      "description_vn": "L1 v2.6 (owner 2026-11-19): default quý = (1 − w) × default + w × giá trị cùng quý năm trước (thực tế nếu đã công bố, ngược lại giá trị đã neo); tăng trưởng doanh thu so cùng kỳ neo về 0. w = weight × số quý còn phải dự phóng của năm đang chạy / 4; năm +1, +2 trở đi: weight × year_decay. Phần chạy theo năm neo về bình quân 4 quý cuối. Chỉ áp cho default. L1 v2.6.1 (owner 2026-11-20): weight_by = horizon — năm đang chạy w = weight × min(số quý tới, 4) / 4 (quý gần neo ít). L1 v2.6.3 (owner 2026-11-20): den_weighted — với tỷ lệ trên doanh thu, w × min(1, doanh thu quý năm trước / doanh thu bình quân 4 quý gần nhất). BĐS: bỏ neo cho doanh thu và biên gộp (doanh thu theo đợt bàn giao, mùa vụ không ổn định).",
+      "weight": 0.75,
+      "year_decay": [
+        1.0,
+        0.5,
+        0.25
+      ],
+      "assumptions": {
+        "selling_expense_ratio": "same_quarter",
+        "admin_expense_ratio": "same_quarter",
+        "other_financial_expense_ratio": "same_quarter",
+        "financial_income_run_rate": "same_quarter",
+        "jv_associates_run_rate": "same_quarter"
+      },
+      "weight_by": "horizon",
+      "den_weighted": true
+    }
+  }
+}

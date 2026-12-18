@@ -1,0 +1,150 @@
+diff --git a/quick_model/families/base.py b/quick_model/families/base.py
+--- a/quick_model/families/base.py
++++ b/quick_model/families/base.py
+@@ -324,5 +324,5 @@
+         else:
+             qs = [q for q in h.periods_by(FREQ_QUARTER) if fiscal_year(q) == fiscal_year(s.origin) and q <= s.origin]
+-        hist, cur = oneoff.scan(h, self.template, self.one_off_year(s), qs)
++        hist, cur = oneoff.scan(h, self.template, self.one_off_year(s), qs, s.one_offs)
+         return cur + hist
+ 
+diff --git a/quick_model/oneoff.py b/quick_model/oneoff.py
+--- a/quick_model/oneoff.py
++++ b/quick_model/oneoff.py
+@@ -212,4 +212,6 @@
+             continue
+         v = float(v)
++        # Dung sai gần ranh giới, giới hạn theo quy mô để không nới mạnh các dòng nhỏ.
++        tolerance = min(200_000_000.0, 0.01 * m)
+         nxt = s.iloc[pos[q] + 1] if pos[q] + 1 < len(all_q) else float("nan")
+         expected, rule = None, "isolated_spike"
+@@ -219,7 +221,7 @@
+             elif v < m / kc:
+                 expected, rule = m / kc, "latest_cap"
+-        elif v >= ks * m and float(nxt) <= kr * m:
++        elif v >= ks * m and float(nxt) <= kr * m + tolerance:
+             expected = m
+-        elif v <= m / ks and float(nxt) >= m / kr:
++        elif v <= m / ks and float(nxt) >= m / kr - tolerance:
+             expected = m
+         if expected is None:
+@@ -267,5 +269,6 @@
+ 
+ 
+-def scan(h: History, tpl, current_year: int, current_quarters: list[str]) -> tuple[list, list]:
++def scan(h: History, tpl, current_year: int, current_quarters: list[str],
++         decisions: tuple[OneOff, ...] = ()) -> tuple[list, list]:
+     """Quét tuần tự: các năm lịch sử (history_years năm trước current_year, từ cũ đến mới) rồi các quý đã công bố
+     của năm hiện tại. Mỗi quý bị cờ được thay bằng trend trong chuỗi dùng để quét các năm sau, để một khoản bất
+@@ -279,4 +282,6 @@
+     specs = line_specs(tpl)
+     cleaned = {line: quarter_series(h, spec.get("codes", ())).reindex(all_q).copy() for line, spec in specs.items()}
++    decided = {(o.line, o.quarter): o for o in decisions}
++    annual = {(o.line, o.quarter) for o in decisions if "Q" not in o.quarter and o.status == "confirmed"}
+     hist: list[OneOffCandidate] = []
+     for y in range(current_year - policy.history_years, current_year):
+@@ -286,7 +291,11 @@
+         for line, s in cleaned.items():
+             found = _detect(line, specs[line], s, all_q, qs, policy, revenue)
++            found = [c for c in found if (line, c.quarter[:4]) not in annual]
+             if policy.sequential:
+-                for c in found:
+-                    s[c.quarter] = c.expected
++                replacements = {c.quarter: c.expected for c in found if (line, c.quarter) not in decided}
++                replacements.update({q: decided[line, q].expected for q in qs
++                                     if (line, q) in decided and decided[line, q].status == "confirmed"})
++                for q, expected in replacements.items():
++                    s[q] = expected
+             hist += found
+     cur = []
+@@ -324,4 +333,42 @@
+ 
+ 
++def apply_manual_decisions(h: History, tpl, scenario, decisions: list[dict]):
++    """Chuyển khai báo của bên gọi thành quyết định trên dòng và quý thực tế."""
++    specs = line_specs(tpl)
++    for item in decisions:
++        if not isinstance(item, dict):
++            raise ValueError("Mỗi quyết định về khoản bất thường phải là một đối tượng")
++        line, quarter = item.get("line"), item.get("quarter")
++        status = item.get("status", "confirmed")
++        if not isinstance(line, str) or line not in specs:
++            raise ValueError(f"Dòng {line!r} chưa hỗ trợ xử lý khoản bất thường")
++        if not isinstance(quarter, str):
++            raise ValueError(f"Kỳ {quarter!r} chưa có số thực tế")
++        if quarter in h.periods_by(FREQ_QUARTER):
++            actual = quarter_series(h, specs[line]["codes"]).get(quarter)
++        elif line == "other_profit" and quarter in h.periods_by(FREQ_ANNUAL):
++            # Khoản thu nhập khác đã xác minh giảm lợi nhuận khác ròng cùng năm.
++            actual = h.flows_by("IS", FREQ_ANNUAL).get("ISA14", {}).get(quarter)
++        else:
++            raise ValueError(f"Kỳ {quarter!r} chưa có số thực tế")
++        if actual is None or not np.isfinite(actual):
++            raise ValueError(f"{line} {quarter}: thiếu số thực tế")
++        amount = 0.0
++        if status == "confirmed":
++            try:
++                amount = float(item["amount"])
++            except (KeyError, TypeError, ValueError, OverflowError):
++                raise ValueError("Cần nhập số tiền của khoản bất thường bằng VND") from None
++            if not np.isfinite(amount) or not np.isfinite(actual - amount):
++                raise ValueError("Số tiền của khoản bất thường phải hữu hạn")
++        decision = OneOff(line, quarter, amount, status, float(actual), actual - amount, 0.0, 0.0,
++                          reason=str(item.get("reason", "")), method="manual", basis={"rule": "manual"})
++        scenario = scenario.with_one_off(decision)
++    confirmed_keys = {(o.line, o.quarter) for o in scenario.one_offs if o.status == "confirmed"}
++    if any("Q" in period and (line, period[:4]) in confirmed_keys for line, period in confirmed_keys):
++        raise ValueError("Khoản theo năm trùng dòng và năm với khoản theo quý")
++    return scenario
++
++
+ def confirmed(one_offs) -> list[OneOff]:
+     return [o for o in (one_offs or ()) if o.status == "confirmed"]
+@@ -372,4 +419,9 @@
+     name = (labels or {}).get(o.line, o.line)
+     rule = rule_of(o)
++    if rule == "manual":
++        if o.status == "dismissed":
++            return f"{name} {o.quarter}: bỏ qua theo khai báo"
++        amount = f"{o.amount / 1e9:+,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
++        return f"{name} {o.quarter}: khoản bất thường do bên gọi khai {amount} tỷ đồng"
+     if rule in ("isolated_spike", "latest_cap"):
+         what = ("đột biến cô lập (quý sau đã quay về), thay bằng trung vị" if rule == "isolated_spike"
+diff --git a/quick_model/service.py b/quick_model/service.py
+--- a/quick_model/service.py
++++ b/quick_model/service.py
+@@ -227,5 +227,6 @@
+ def forecast(ticker: str, family: str = "nonfinancial", *, frames: dict | None = None,
+              folder: str | Path | None = None, years: int | None = None,
+-             overrides: dict | None = None, sub_frames: dict | None = None, holding: bool = True) -> ForecastOutput:
++             overrides: dict | None = None, sub_frames: dict | None = None, holding: bool = True,
++             one_offs: list[dict] | None = None) -> ForecastOutput:
+     """Dự phóng một mã bằng L1: giả định tự tính từ lịch sử, khoản bất thường tự loại.
+ 
+@@ -237,4 +238,6 @@
+     holding: False = chạy L1 trực tiếp kể cả với mã công ty mẹ (so sánh, backtest). Mã công ty mẹ (holding v1.0,
+              docs/thiet_ke_cong_ty_me.md) trả quick_model.holding.HoldingOutput, chỉ KQKD.
++    one_offs: quyết định cho khoản bất thường ở kỳ thực tế. Mỗi quyết định có line, quarter và amount (VND có dấu),
++              hoặc status="dismissed" để bỏ qua phát hiện tự động. Có thể kèm reason.
+     """
+     _check_family(family)
+@@ -243,4 +246,6 @@
+         from quick_model.holding import forecast_holding, holding_spec
+         spec = holding_spec(ticker)
++        if spec is not None and one_offs:
++            raise ServiceError(f"{ticker}: cần holding=False để khai khoản bất thường cho L1 trực tiếp")
+         if spec is not None:
+             if overrides:
+@@ -257,4 +262,12 @@
+         raise ServiceError(f"{ticker}: chưa có báo cáo cả năm để làm năm gốc")
+     s = new_scenario(ticker, "service", origin, years or DEFAULT_ANNUAL_HORIZON, family)
++    if one_offs is not None:
++        from quick_model import oneoff
++        if not isinstance(one_offs, list):
++            raise ServiceError("one_offs phải là danh sách quyết định về khoản bất thường")
++        try:
++            s = oneoff.apply_manual_decisions(h, get_template(family), s, one_offs)
++        except ValueError as e:
++            raise ServiceError(str(e)) from None
+     defaults = defaults_for_scenario(h, s)
+     periods = forecast_periods(origin, s.horizon)

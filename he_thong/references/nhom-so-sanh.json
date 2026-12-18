@@ -1,0 +1,12 @@
+{
+  "so_huu_gian_tiep": {"MSN": ["MCH", "MML"]},
+  "industrial_park": {"them": ["SIP"]},
+  "residential": {"bo": ["SIP", "VRE"]},
+  "bang_11": {
+    "industrial_park": ["IDC", "SZC", "BCM", "PHR", "LHG", "SIP", "VGC", "KBC"],
+    "residential": ["KDH", "DXG", "PDR", "DIG", "KHG", "NVL", "VHM", "NLG", "HDG"],
+    "pipes": null,
+    "2773": null,
+    "power_construction": null
+  }
+}

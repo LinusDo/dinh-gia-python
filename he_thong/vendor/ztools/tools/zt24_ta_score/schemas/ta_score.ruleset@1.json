@@ -1,0 +1,189 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "ta_score.ruleset@1",
+ "title": "ta_score ruleset: every threshold, weight, window and label of the technical scoring document (v3)",
+ "description": "Versioned configuration of ZT-24 ta_score. Nothing the document fixes is hard-coded in the tool: it is read from here. Provenance: the owner's file name and sha256, and a `_src` list on every object that holds a value taken from the document (see provenance.addressing).",
+ "type": "object",
+ "required": ["schema", "ruleset_id", "version", "provenance", "data", "indicators", "components", "ma", "rsi", "macd", "momentum", "volume",
+              "rr_score", "zones", "breakout", "rr", "projection", "levels", "s4_basis", "last_sessions"],
+ "properties": {
+  "schema": {"const": "ta_score.ruleset@1"},
+  "ruleset_id": {"const": "ta_score.ruleset"},
+  "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+  "status": {"type": "string"},
+  "provenance": {
+   "type": "object",
+   "required": ["owner_file", "owner_file_sha256", "addressing", "provisional"],
+   "properties": {
+    "owner_file": {"type": "string"},
+    "owner_file_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "document_title": {"type": "string"},
+    "addressing": {"type": "string"},
+    "provisional": {"type": "array", "items": {"type": "object", "required": ["path", "decision", "why"],
+                                                 "properties": {"path": {"type": "string"}, "decision": {"type": "string", "pattern": "^K-ta_score-[0-9]+$"}, "why": {"type": "string"}}}},
+    "not_rule_values": {"type": "array", "description": "Numbers written in the document that are not rule values (names, section numbers, cross-references, the example of section 12, the presentation of section 13), each with the reason. `at`: a place, a list of places, a table (T14) or * (everywhere); `find`: a regular expression whose groups are the numbers meant (default: every number of the place). The ruleset check fails on a number of the document that neither a `_src` entry nor one of these reaches.",
+                        "items": {"type": "object", "required": ["at", "why"], "additionalProperties": false,
+                                  "properties": {"at": {"type": ["string", "array"], "items": {"type": "string"}}, "find": {"type": "string"}, "why": {"type": "string", "minLength": 1}}}}
+   }
+  },
+  "data": {
+   "type": "object",
+   "required": ["min_sessions", "max_sessions", "compare_decimals", "volume_matched_marker", "usage_notice_docx"],
+   "properties": {
+    "min_sessions": {"type": "integer", "minimum": 1}, "max_sessions": {"type": "integer", "minimum": 1},
+    "compare_decimals": {"type": "integer", "minimum": 0, "maximum": 15}, "volume_matched_marker": {"type": "string"}, "usage_notice_docx": {"type": "string"}
+   }
+  },
+  "indicators": {
+   "type": "object", "required": ["wilder_seed", "atr_period"],
+   "properties": {"wilder_seed": {"enum": ["sma"]}, "atr_period": {"type": "integer", "minimum": 2}}
+  },
+  "components": {
+   "type": "object",
+   "required": ["ma", "rsi", "macd", "volume", "rr", "total"],
+   "properties": {
+    "ma": {"$ref": "#/$defs/component"}, "rsi": {"$ref": "#/$defs/component"}, "macd": {"$ref": "#/$defs/component"},
+    "volume": {"$ref": "#/$defs/component"}, "rr": {"$ref": "#/$defs/component"},
+    "total": {"type": "object", "required": ["max", "weight_pct", "max_without_rr", "insufficient_text_docx"],
+              "properties": {"max": {"type": "number"}, "weight_pct": {"type": "number"}, "max_without_rr": {"type": "number"}, "insufficient_text_docx": {"type": "string"}}}
+   }
+  },
+  "ma": {
+   "type": "object", "required": ["slope_sessions", "horizons", "points", "trend"],
+   "properties": {
+    "slope_sessions": {"type": "integer", "minimum": 1},
+    "horizons": {"type": "object", "required": ["1m", "3m"], "properties": {"1m": {"$ref": "#/$defs/ma_horizon"}, "3m": {"$ref": "#/$defs/ma_horizon"}}},
+    "points": {"type": "object", "required": ["close_over_fast", "fast_over_slow", "slopes_up", "close_over_ref"],
+              "properties": {"close_over_fast": {"type": "number"}, "fast_over_slow": {"type": "number"}, "slopes_up": {"type": "number"}, "close_over_ref": {"type": "number"}}},
+    "trend": {"type": "object", "required": ["up_min", "down_max", "labels"],
+              "properties": {"up_min": {"type": "number"}, "down_max": {"type": "number"},
+                             "labels": {"type": "object", "required": ["up", "down", "flat"], "additionalProperties": {"type": "string"}}}}
+   }
+  },
+  "rsi": {"type": "object", "required": ["period", "bands"], "properties": {"period": {"type": "integer", "minimum": 2}, "bands": {"$ref": "#/$defs/bands"}}},
+  "macd": {
+   "type": "object", "required": ["fast", "slow", "signal", "ema_seed", "hist_lookback", "points"],
+   "properties": {
+    "fast": {"type": "integer", "minimum": 1}, "slow": {"type": "integer", "minimum": 2}, "signal": {"type": "integer", "minimum": 1},
+    "ema_seed": {"enum": ["sma"]}, "hist_lookback": {"type": "integer", "minimum": 1},
+    "points": {"type": "object", "required": ["line_above_signal", "line_above_zero", "hist_rising"],
+               "properties": {"line_above_signal": {"type": "number"}, "line_above_zero": {"type": "number"}, "hist_rising": {"type": "number"}}}
+   }
+  },
+  "momentum": {
+   "type": "object", "required": ["positive_min", "neutral_min", "overheated_rsi_min", "labels", "notes"],
+   "properties": {"positive_min": {"type": "number"}, "neutral_min": {"type": "number"}, "overheated_rsi_min": {"type": "number"},
+                  "labels": {"type": "object", "required": ["positive", "neutral", "negative"]}, "notes": {"type": "object", "required": ["improving", "weakening", "overheated"]}}
+  },
+  "volume": {
+   "type": "object", "required": ["short_ma", "long_ma", "top_third", "rows"],
+   "properties": {
+    "short_ma": {"type": "integer", "minimum": 1}, "long_ma": {"type": "integer", "minimum": 2},
+    "top_third": {"type": "object", "required": ["numerator", "denominator"], "properties": {"numerator": {"type": "integer", "minimum": 1}, "denominator": {"type": "integer", "minimum": 1}}},
+    "rows": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["id", "price", "v_min", "v_max", "top_third", "points"],
+              "properties": {"id": {"type": "string"}, "price": {"enum": ["up", "down", "flat"]}, "v_min": {"type": ["number", "null"]}, "v_max": {"type": ["number", "null"]},
+                             "top_third": {"type": "boolean"}, "points": {"type": "number"}}}}
+   }
+  },
+  "rr_score": {
+   "type": "object", "required": ["bands", "no_support_points", "no_support_text_docx"],
+   "properties": {"bands": {"$ref": "#/$defs/bands"}, "no_support_points": {"type": "number"}, "no_support_text_docx": {"type": "string"}}
+  },
+  "zones": {
+   "type": "object",
+   "required": ["pivot", "windows", "expand_until_found", "half_width_atr", "same_type_merge_max_span_atr", "weak_min_touches", "ma_half_width_atr", "ma_sets", "global_merge", "selection"],
+   "properties": {
+    "pivot": {"type": "object", "required": ["left", "right", "left_inclusive", "right_inclusive", "confirmation_sessions"],
+              "properties": {"left": {"type": "integer", "minimum": 1}, "right": {"type": "integer", "minimum": 1}, "left_inclusive": {"type": "boolean"},
+                             "right_inclusive": {"type": "boolean"}, "confirmation_sessions": {"type": "integer", "minimum": 0}}},
+    "windows": {"type": "array", "minItems": 1, "items": {"type": ["integer", "null"], "minimum": 1}},
+    "expand_until_found": {"type": "array", "items": {"enum": ["kc1", "ht1", "kc2", "ht2"]}},
+    "half_width_atr": {"type": "number", "exclusiveMinimum": 0}, "same_type_merge_max_span_atr": {"type": "number", "minimum": 0},
+    "same_type_merge_distance": {"enum": ["gap_between_extents"]}, "weak_min_touches": {"type": "integer", "minimum": 1},
+    "ma_touch_overlap": {"enum": ["closed_interval_overlap"]}, "ma_half_width_atr": {"type": "number", "exclusiveMinimum": 0},
+    "ma_sets": {"type": "object", "required": ["short", "long"],
+                "properties": {"short": {"type": "array", "items": {"type": "integer", "minimum": 2}}, "long": {"type": "array", "items": {"type": "integer", "minimum": 2}}}},
+    "global_merge": {"type": "object", "required": ["max_gap_atr", "max_width_atr"], "properties": {"max_gap_atr": {"type": "number", "minimum": 0}, "max_width_atr": {"type": "number", "exclusiveMinimum": 0}}},
+    "global_merge_order": {"enum": ["closest_pair_then_more_recent"]},
+    "selection": {"type": "object", "required": ["current_window", "kc2_min_gap_atr", "ht2_min_gap_atr"],
+                  "properties": {"current_window": {"type": "integer", "minimum": 1}, "kc2_min_gap_atr": {"type": "number", "minimum": 0}, "ht2_min_gap_atr": {"type": "number", "minimum": 0}}},
+    "no_ht1_text_docx": {"type": "string"}
+   }
+  },
+  "breakout": {
+   "type": "object", "required": ["vote_values", "structure", "net_volume", "relative_strength", "dmi", "clv", "outcome"],
+   "properties": {
+    "vote_values": {"type": "object", "required": ["support", "against", "none"], "description": "What one signal adds to the vote total: for a break above KC1, for a break below HT1, otherwise (missing data included).",
+                    "properties": {"support": {"type": "integer", "minimum": 1}, "against": {"type": "integer", "maximum": -1}, "none": {"const": 0}}},
+    "structure": {"type": "object", "required": ["window", "half", "atr_tolerance"],
+                  "properties": {"window": {"type": "integer", "minimum": 2}, "half": {"type": "integer", "minimum": 1}, "atr_tolerance": {"type": "number", "minimum": 0}}},
+    "net_volume": {"type": "object", "required": ["window", "threshold"], "properties": {"window": {"type": "integer", "minimum": 1}, "threshold": {"type": "number", "exclusiveMinimum": 0}}},
+    "relative_strength": {"type": "object", "required": ["window", "threshold", "method"],
+                          "properties": {"window": {"type": "integer", "minimum": 1}, "threshold": {"type": "number", "exclusiveMinimum": 0}, "method": {"enum": ["difference_of_returns"]}}},
+    "dmi": {"type": "object", "required": ["period", "threshold"], "properties": {"period": {"type": "integer", "minimum": 2}, "threshold": {"type": "number", "exclusiveMinimum": 0}}},
+    "clv": {"type": "object", "required": ["window", "min_sessions", "high", "low"],
+            "properties": {"window": {"type": "integer", "minimum": 1}, "min_sessions": {"type": "integer", "minimum": 1}, "high": {"$ref": "#/$defs/fraction"}, "low": {"$ref": "#/$defs/fraction"}}},
+    "outcome": {"type": "object", "required": ["votes_min", "distance_atr_max", "texts"],
+                "properties": {"votes_min": {"type": "integer", "minimum": 1}, "distance_atr_max": {"type": "number", "minimum": 0},
+                               "texts": {"type": "object", "required": ["support_kc1_docx", "warn_ht1_docx", "support_kc1_prefix", "warn_ht1_prefix", "tail_no_kc2", "tail_no_ht2"]}}}
+   }
+  },
+  "rr": {
+   "type": "object", "required": ["min_risk_atr", "costs", "target_3m_without_kc2"],
+   "properties": {
+    "min_risk_atr": {"type": "number", "exclusiveMinimum": 0},
+    "costs": {"type": "object", "required": ["at_target", "at_stop"], "properties": {"at_target": {"type": "number", "minimum": 0}, "at_stop": {"type": "number", "minimum": 0}, "assumption_docx": {"type": "string"}}},
+    "target_3m_without_kc2": {"enum": ["missing", "kc1"]}
+   }
+  },
+  "projection": {
+   "type": "object", "required": ["lookback_sessions", "base_sessions", "half_width_atr", "min_gap_to_kc1_atr", "label_docx", "fibonacci"],
+   "properties": {"lookback_sessions": {"type": "integer", "minimum": 1}, "base_sessions": {"type": "integer", "minimum": 1}, "half_width_atr": {"type": "number", "exclusiveMinimum": 0},
+                  "min_gap_to_kc1_atr": {"type": "number", "minimum": 0}, "label_docx": {"type": "string"},
+                  "fibonacci": {"type": "object", "required": ["applied", "k"], "properties": {"applied": {"const": false}, "k": {"type": "array", "items": {"type": "number"}}}}}
+  },
+  "levels": {
+   "type": "object", "required": ["prelim", "hurdles", "fallback_level", "trend_cap", "reasons"],
+   "properties": {
+    "prelim": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["level", "min_total", "label_key", "label_docx"],
+               "properties": {"level": {"type": "integer", "minimum": 1}, "min_total": {"type": "number", "minimum": 0}, "label_key": {"type": "string"}, "label_docx": {"type": "string"}}}},
+    "hurdles": {"type": "object", "required": ["4", "5"], "additionalProperties": {"$ref": "#/$defs/hurdle"}},
+    "fallback_level": {"type": "integer", "minimum": 1},
+    "trend_cap": {"type": "object", "required": ["level", "ma", "sentence_docx"], "properties": {"level": {"type": "integer", "minimum": 1}, "ma": {"type": "integer", "minimum": 2}, "sentence_docx": {"type": "string"}}},
+    "downgrade_template_docx": {"type": "string"},
+    "reasons": {"type": "object", "required": ["trend_not_clear", "momentum_weak", "momentum_unconfirmed", "volume_not_supportive", "reward_risk_too_low", "no_support_structure"],
+                "additionalProperties": {"type": "object", "required": ["docx", "condition"], "properties": {"docx": {"type": "string"}, "condition": {"enum": ["ma", "rsi", "macd", "volume", "rr"]}}}}
+   }
+  },
+  "s4_basis": {"enum": ["1m", "3m"]},
+  "last_sessions": {
+   "type": "object",
+   "description": "Section 13, the numeric part of the 5-session comment (H1, ruleset 0.2.0): the last `sessions` sessions with their columns and MAs, and the change of the last `sessions` against the `previous_sessions` before them.",
+   "required": ["sessions", "previous_sessions", "columns", "ma_periods", "price_change_basis", "volume_change_basis", "price_flat_below",
+                "volume_unchanged_below", "labels_docx", "missing_text", "volume_undefined_text"],
+   "properties": {
+    "sessions": {"type": "integer", "minimum": 1},
+    "previous_sessions": {"type": "integer", "minimum": 1},
+    "columns": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["open", "high", "low", "close", "volume"]}},
+    "ma_periods": {"type": "array", "uniqueItems": true, "items": {"type": "integer", "minimum": 2}},
+    "price_change_basis": {"enum": ["close_vs_last_close_before", "mean_close_vs_mean_close_before"]},
+    "volume_change_basis": {"enum": ["mean_vs_mean_before"]},
+    "price_flat_below": {"type": "number", "minimum": 0},
+    "volume_unchanged_below": {"type": "number", "minimum": 0},
+    "labels_docx": {"type": "object", "additionalProperties": {"type": "string"}, "propertyNames": {"enum": ["up", "down", "flat", "unchanged"]}},
+    "missing_text": {"type": "string", "minLength": 1},
+    "volume_undefined_text": {"type": "string", "minLength": 1}
+   }
+  }
+ },
+ "$defs": {
+  "component": {"type": "object", "required": ["max", "weight_pct"], "properties": {"max": {"type": "number", "minimum": 0}, "weight_pct": {"type": "number", "minimum": 0}}},
+  "ma_horizon": {"type": "object", "required": ["fast", "slow", "ref"],
+                 "properties": {"fast": {"type": "integer", "minimum": 2}, "slow": {"type": "integer", "minimum": 2}, "ref": {"type": "integer", "minimum": 2}}},
+  "bands": {"type": "array", "minItems": 2, "items": {"type": "object", "required": ["upper", "points"], "properties": {"upper": {"type": ["number", "null"]}, "points": {"type": "number"}}}},
+  "fraction": {"type": "object", "required": ["numerator", "denominator"], "properties": {"numerator": {"type": "integer", "minimum": 1}, "denominator": {"type": "integer", "minimum": 1}}},
+  "hurdle": {"type": "object", "required": ["total_min", "ma_min", "rsi_min", "macd", "volume_min", "rr_min"],
+             "properties": {"total_min": {"type": "number"}, "ma_min": {"type": "number"}, "rsi_min": {"type": "number"}, "macd": {"enum": ["above_signal", "above_signal_and_zero"]},
+                            "volume_min": {"type": "number"}, "rr_min": {"type": "number"}}}
+ }
+}

@@ -1,0 +1,18 @@
+ma,sector_key,peers_extra,analyst_price,analyst_date,analyst_method,nguon,gom_nganh,nhom_so_sanh,bo_ma
+FPT,retail,CMG,75700,2026-11-13,SOTP,bảng tham số lượt 18 của [an] (ket-qua-chay/18-fpt-sonnet-neo-moi-20261117-1408),,,
+CMG,retail,FPT,,,,quyết định của chủ dự án ngày 09/12/2026: khoá định giá như FPT (thẻ bối cảnh giữ nhóm công nghệ theo ICB4),,,
+ELC,retail,"FPT,CMG",,,,quyết định của chủ dự án ngày 09/12/2026: khoá định giá như FPT (thẻ bối cảnh giữ nhóm công nghệ theo ICB4),,,
+VJC,retail,HVN,,,,quyết định của chủ dự án ngày 09/12/2026: khoá định giá như FPT (thẻ bối cảnh không lấy bán lẻ),,,
+VPL,realestate,"VIC,VHM,VRE",,,,"quyết định của chủ dự án ngày 09/12/2026: mã họ Vin gom về Bất động sản như VIC, VHM, VRE (gom_nganh: thẻ bối cảnh theo khoá, giá trị theo nhánh bất động sản khi đủ phiên P/B)",realestate,,
+KBC,,,,,,,,industrial_park,"VIC,VHM,VRE"
+BCM,,,,,,,,industrial_park,
+IDC,,,,,,,,industrial_park,
+NLG,,,,,,,,residential,
+VHM,,,,,,,,residential,VIC
+VIC,,,,,,,,residential,"VHM,VPL,VEF,VNB"
+HAH,,,,,,,,2773,ACV
+GMD,,,,,,,,"ports:CDN,CLL,DVP,PDN,PHP,SGP,VSC",ACV
+BMP,,,,,,,,pipes:NTP,
+PC1,,,,,,,,power_construction:VNE,
+SSI,,,,,,,,"securities_large:TCX,VCK,VPX,MBS",
+HCM,,,,,,,,"securities_large:TCX,VCK,VPX,MBS",

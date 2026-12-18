@@ -1,0 +1,2024 @@
+{
+ "_doc": "Khóa thẻ lịch sử, ngành, nguồn tin và liên kết khoản mục. Dùng dong-luc.json để đo, đặt ngưỡng và lấy tên in.",
+ "phien_ban": "0.2.1-nhap-23-nhom",
+ "ngay": "2026-12-04",
+ "tu_khoa_tin_vi_mo": "lãi suất|tỷ giá|lạm phát|cpi|tín dụng|đầu tư công|giải ngân|ngân hàng nhà nước|nhnn|fed|gdp|xuất khẩu|pmi|tổng mức bán lẻ",
+ "vi_mo": [
+  {
+   "id": "vm.lai_suat_cho_vay",
+   "ap_cho": ["chi_phi_von"],
+   "ten": "Lãi suất cho vay VND trung, dài hạn bình quân",
+   "nganh": {
+    "*": {
+     "bien_l1": [
+      "interest_rate_on_debt"
+     ],
+     "chieu": "+",
+     "y": "lãi suất vay của doanh nghiệp đi theo"
+    },
+    "xay_dung": {
+     "bien_l1": [
+      "interest_rate_on_debt",
+      "net_revenue"
+     ],
+     "chieu": "+/−",
+     "y": "chi phí vốn của nhà thầu và chủ đầu tư"
+    }
+   }
+  },
+  {
+   "id": "vm.lai_suat_huy_dong",
+   "ap_cho": ["chi_phi_von"],
+   "ten": "Lãi suất huy động trên 12 tháng bình quân",
+   "nganh": {
+    "ban_le": {
+     "bien_l1": [
+      "revenue_per_store"
+     ],
+     "chieu": "−",
+     "y": "lãi suất tiết kiệm cao làm chậm chi tiêu hàng bền"
+    }
+   }
+  },
+  {
+   "id": "vm.ty_gia_usd",
+   "ap_cho": ["doanh_thu", "bien_gop", "chi_phi_von"],
+   "ten": "Tỷ giá USD/VND (giá bán Vietcombank)",
+   "nganh": {
+    "thep": {
+     "bien_l1": [
+      "variable_cost_per_tonne",
+      "asp",
+      "financial_expense"
+     ],
+     "chieu": "+",
+     "y": "quặng, than nhập bằng USD; lỗ tỷ giá trên nợ USD"
+    },
+    "ban_le": {
+     "bien_l1": [
+      "gross_margin"
+     ],
+     "chieu": "−",
+     "y": "hàng điện máy nhập khẩu"
+    },
+    "cong_nghe": {
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "doanh thu xuất khẩu phần mềm tính bằng USD; VND lên giá thì doanh thu quy đổi giảm"
+    }
+   },
+   "nguon_spec": [{"loai": "ty_gia_cong_khai", "nguon": "Vietcombank"}]
+  },
+  {
+   "id": "vm.tin_dung",
+   "ap_cho": ["doanh_thu", "chi_phi_von"],
+   "ten": "Tăng trưởng tín dụng toàn hệ thống từ đầu năm",
+   "nganh": {
+    "*": {
+     "bien_l1": [
+      "revenue_growth"
+     ],
+     "chieu": "+",
+     "y": "vốn cho đầu tư và tiêu dùng"
+    }
+   }
+  },
+  {
+   "id": "vm.tin_dung_xay_dung",
+   "ap_cho": ["chi_phi_von"],
+   "ten": "Tăng trưởng tín dụng ngành xây dựng từ đầu năm",
+   "nganh": {
+    "xay_dung": {
+     "bien_l1": [
+      "new_contracts",
+      "receivable_days"
+     ],
+     "chieu": "+",
+     "y": "vốn lưu động của nhà thầu"
+    }
+   }
+  },
+  {
+   "id": "vm.cpi",
+   "ap_cho": ["doanh_thu", "bien_gop", "dinh_gia"],
+   "ten": "CPI so với cùng kỳ",
+   "nganh": {
+    "ban_le": {
+     "bien_l1": [
+      "revenue_per_store"
+     ],
+     "chieu": "+/−",
+     "y": "giá bán tăng nhưng sức mua thực giảm"
+    },
+    "*": {
+     "bien_l1": [
+      "interest_rate_on_debt"
+     ],
+     "chieu": "+",
+     "y": "lạm phát cao giữ lãi suất cao"
+    }
+   }
+  },
+  {
+   "id": "vm.pmi",
+   "ap_cho": ["doanh_thu"],
+   "ten": "PMI sản xuất",
+   "nganh": {
+    "thep": {
+     "bien_l1": [
+      "sales_volume"
+     ],
+     "chieu": "+",
+     "y": "nhu cầu thép công nghiệp"
+    }
+   }
+  },
+  {
+   "id": "vm.ban_le",
+   "ap_cho": ["doanh_thu"],
+   "ten": "Tổng mức bán lẻ hàng hóa và doanh thu dịch vụ tiêu dùng, lũy kế so cùng kỳ",
+   "nganh": {
+    "ban_le": {
+     "bien_l1": [
+      "revenue_per_store"
+     ],
+     "chieu": "+",
+     "y": "sức mua chung"
+    }
+   }
+  },
+  {
+   "id": "vm.dau_tu_cong",
+   "ap_cho": ["doanh_thu"],
+   "ten": "Giải ngân vốn đầu tư công so với kế hoạch Thủ tướng giao",
+   "nganh": {
+    "xay_dung": {
+     "bien_l1": [
+      "new_contracts",
+      "backlog_burn_rate"
+     ],
+     "chieu": "+",
+     "y": "khối lượng thi công hạ tầng"
+    },
+    "thep": {
+     "bien_l1": [
+      "sales_volume"
+     ],
+     "chieu": "+",
+     "y": "thép xây dựng cho hạ tầng"
+    }
+   },
+   "nguon_spec": [{"loai": "gbq_tin", "tu_khoa": "giải ngân.*(đầu tư công|vốn đầu tư công)"}]
+  },
+  {
+   "id": "vm.dau_brent",
+   "ap_cho": ["bien_gop"],
+   "ten": "Giá dầu Brent",
+   "nganh": {
+    "*": {
+     "bien_l1": [
+      "gross_margin"
+     ],
+     "chieu": "−",
+     "y": "chi phí vận chuyển, năng lượng"
+    },
+    "xay_dung": {
+     "bien_l1": [
+      "gross_margin"
+     ],
+     "chieu": "−",
+     "y": "nhựa đường, nhiên liệu máy thi công"
+    }
+   },
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "vi_mo_hang_hoa",
+     "truong": "OilBrent"
+    }
+   ]
+  },
+  {
+   "id": "vm.vnindex",
+   "ap_cho": ["dinh_gia"],
+   "ten": "VN-Index",
+   "nganh": {
+    "*": {
+     "bien_l1": [],
+     "chieu": "thị trường",
+     "y": "mặt bằng giá chung; dùng cho phần thị trường của thẻ"
+    }
+   },
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "vi_mo_chi_so",
+     "truong": "VNINDEX"
+    }
+   ]
+  },
+  {
+   "id": "vm.fed",
+   "ap_cho": ["chi_phi_von"],
+   "ten": "Lãi suất điều hành của Fed (hướng đi)",
+   "nganh": {
+    "*": {
+     "bien_l1": [
+      "interest_rate_on_debt"
+     ],
+     "chieu": "+",
+     "y": "sức ép tỷ giá và lãi suất trong nước"
+    }
+   },
+   "nguon_spec": [{"loai": "gbq_tin", "tu_khoa": "fed|cục dự trữ liên bang"}]
+  },
+  {
+   "id": "vm.dau_wti",
+   "ap_cho": ["doanh_thu", "bien_gop"],
+   "ten": "Giá dầu WTI",
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "vi_mo_hang_hoa",
+     "truong": "OilWTI"
+    }
+   ],
+   "bien_l1": [],
+   "chieu": "+/−",
+   "y": "chi phí nhiên liệu, giá bán sản phẩm dầu"
+  },
+  {
+   "id": "vm.vang",
+   "ap_cho": ["dinh_gia"],
+   "ten": "Giá vàng thế giới",
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "vi_mo_hang_hoa",
+     "truong": "GoldS"
+    }
+   ],
+   "bien_l1": [],
+   "chieu": "+/−",
+   "y": "kênh trú ẩn; giá vàng trang sức trong nước"
+  },
+  {
+   "id": "vm.thanh_khoan",
+   "ap_cho": ["dinh_gia"],
+   "ten": "Giá trị giao dịch bình quân phiên của HOSE (3 tháng)",
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "vi_mo_chi_so",
+     "truong": "thanh_khoan"
+    }
+   ],
+   "bien_l1": [],
+   "chieu": "+",
+   "y": "sức nóng thị trường cổ phiếu"
+  },
+  {
+   "id": "vm.khoi_ngoai",
+   "ap_cho": ["dinh_gia"],
+   "ten": "Khối ngoại mua ròng trên toàn thị trường (3 tháng)",
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "vi_mo_chi_so",
+     "truong": "khoi_ngoai"
+    }
+   ],
+   "bien_l1": [],
+   "chieu": "+",
+   "y": "dòng vốn ngoại"
+  },
+  {
+   "id": "vm.lai_suat_dieu_hanh",
+   "ap_cho": ["chi_phi_von"],
+   "ten": "Lãi suất tái cấp vốn của NHNN",
+   "bien_l1": [
+    "interest_rate",
+    "cost_of_funds"
+   ],
+   "chieu": "+",
+   "y": "mặt bằng lãi suất"
+  },
+  {
+   "id": "vm.iip",
+   "ap_cho": ["doanh_thu"],
+   "ten": "Chỉ số sản xuất công nghiệp (IIP) so cùng kỳ",
+   "bien_l1": [
+    "revenue_yoy_growth"
+   ],
+   "chieu": "+",
+   "y": "nhu cầu sản xuất"
+  },
+  {
+   "id": "vm.xuat_khau",
+   "ap_cho": ["doanh_thu"],
+   "ten": "Kim ngạch xuất khẩu lũy kế so cùng kỳ",
+   "bien_l1": [
+    "revenue_yoy_growth"
+   ],
+   "chieu": "+",
+   "y": "nhu cầu bên ngoài; logistics, dệt may, thủy sản"
+  },
+  {
+   "id": "vm.fdi",
+   "ap_cho": ["doanh_thu"],
+   "ten": "Vốn FDI giải ngân lũy kế so cùng kỳ",
+   "bien_l1": [],
+   "chieu": "+",
+   "y": "nhu cầu thuê đất khu công nghiệp, xây dựng nhà xưởng"
+  },
+  {
+   "id": "vm.gdp",
+   "ap_cho": ["doanh_thu"],
+   "ten": "Tăng trưởng GDP quý so cùng kỳ",
+   "bien_l1": [
+    "revenue_yoy_growth"
+   ],
+   "chieu": "+",
+   "y": "nền kinh tế chung"
+  }
+ ],
+ "nganh_chung": [
+  {
+   "id": "ng.dt_yoy",
+   "ap_cho": ["doanh_thu"],
+   "ten": "Doanh thu quý gần nhất của các mã cùng ngành so cùng kỳ (cùng mẫu mã)",
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "nganh_bctc",
+     "truong": "dt_yoy"
+    }
+   ],
+   "bien_l1": [
+    "revenue_yoy_growth",
+    "loan_growth"
+   ],
+   "chieu": "+",
+   "y": "nhu cầu chung của ngành"
+  },
+  {
+   "id": "ng.lnst_yoy",
+   "ap_cho": ["doanh_thu", "bien_gop"],
+   "ten": "LNST công ty mẹ quý gần nhất của các mã cùng ngành so cùng kỳ (cùng mẫu mã)",
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "nganh_bctc",
+     "truong": "lnst_yoy"
+    }
+   ],
+   "bien_l1": [],
+   "chieu": "+",
+   "y": "chu kỳ lợi nhuận của ngành"
+  },
+  {
+   "id": "ng.bien_gop",
+   "ap_cho": ["bien_gop"],
+   "ten": "Biên lợi nhuận gộp tổng của ngành (công ty), quý gần nhất và cùng kỳ",
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "nganh_bctc",
+     "truong": "bien_gop"
+    }
+   ],
+   "bien_l1": [
+    "gross_margin"
+   ],
+   "chieu": "+",
+   "y": "chênh lệch giá bán và chi phí của ngành"
+  },
+  {
+   "id": "ng.pe_tv",
+   "ap_cho": ["dinh_gia"],
+   "ten": "P/E trung vị của các mã cùng ngành (giá trị giao dịch từ 1 tỷ đồng/phiên)",
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "nganh_dinh_gia",
+     "truong": "pe"
+    }
+   ],
+   "bien_l1": [],
+   "chieu": "đối chiếu",
+   "y": "thị trường đang định giá ngành ra sao"
+  },
+  {
+   "id": "ng.pb_tv",
+   "ap_cho": ["dinh_gia"],
+   "ten": "P/B trung vị của các mã cùng ngành (giá trị giao dịch từ 1 tỷ đồng/phiên)",
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "nganh_dinh_gia",
+     "truong": "pb"
+    }
+   ],
+   "bien_l1": [],
+   "chieu": "đối chiếu",
+   "y": "thị trường đang định giá ngành ra sao"
+  }
+ ],
+ "nganh": {
+  "thep": {
+   "sector_key": "metals",
+   "ten": "Thép, kim loại",
+   "khuon_l1": "manufacturing",
+   "tu_khoa_tin": "thép|quặng|hrc|than cốc|chống bán phá giá|phòng vệ thương mại|tôn mạ",
+   "bien": [
+    {
+     "id": "th.gia_hrc",
+     "ap_cho": ["doanh_thu", "bien_gop"],
+     "ten": "Giá thép cuộn cán nóng (HRC) Trung Quốc xuất khẩu và giá chào HPG",
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "+",
+     "y": ""
+    },
+    {
+     "id": "th.gia_quang",
+     "ap_cho": ["bien_gop"],
+     "ten": "Giá quặng sắt 62% Fe CFR Trung Quốc",
+     "bien_l1": [
+      "variable_cost_per_tonne"
+     ],
+     "chieu": "+",
+     "y": ""
+    },
+    {
+     "id": "th.gia_than_coc",
+     "ap_cho": ["bien_gop"],
+     "ten": "Giá than cốc",
+     "bien_l1": [
+      "variable_cost_per_tonne"
+     ],
+     "chieu": "+",
+     "y": ""
+    },
+    {
+     "id": "th.tieu_thu_xd_nganh",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Tiêu thụ thép xây dựng toàn ngành (VSA), lũy kế so cùng kỳ",
+     "bien_l1": [
+      "sales_volume"
+     ],
+     "chieu": "+",
+     "y": ""
+    },
+    {
+     "id": "th.tieu_thu_hpg",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Tiêu thụ thép xây dựng của HPG (VSA)",
+     "bien_l1": [
+      "sales_volume"
+     ],
+     "chieu": "+",
+     "ben_ngoai": false,
+     "y": ""
+    },
+    {
+     "id": "th.san_luong_ban_hpg",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Tổng sản lượng bán thép của HPG (HRC, thép xây dựng, phôi)",
+     "bien_l1": [
+      "sales_volume"
+     ],
+     "chieu": "+",
+     "ben_ngoai": false,
+     "y": ""
+    },
+    {
+     "id": "th.phong_ve",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Phòng vệ thương mại (trong nước bảo vệ HRC; nước ngoài đánh thuế thép Việt Nam)",
+     "bien_l1": [
+      "sales_volume",
+      "asp"
+     ],
+     "chieu": "+/−",
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "chống bán phá giá|phòng vệ thương mại|chống lẩn tránh"
+      }
+     ],
+     "y": ""
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Thép, kim loại"
+  },
+  "ban_le": {
+   "sector_key": "retail",
+   "ten": "Bán lẻ",
+   "khuon_l1": "retail",
+   "tu_khoa_tin": "bán lẻ|sức mua|tiêu dùng|điện máy|bách hóa|thương mại điện tử|chuỗi cửa hàng",
+   "bien": [
+    {
+     "id": "bl.so_cua_hang",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Số cửa hàng theo chuỗi (TGDĐ, ĐMX, BHX)",
+     "bien_l1": [
+      "stores_opening",
+      "stores_new"
+     ],
+     "chieu": "+",
+     "ben_ngoai": false,
+     "y": ""
+    },
+    {
+     "id": "bl.dt_moi_cua_hang",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Doanh thu bình quân mỗi cửa hàng (cửa hàng hiện hữu)",
+     "bien_l1": [
+      "revenue_per_store"
+     ],
+     "chieu": "+",
+     "ben_ngoai": false,
+     "y": ""
+    },
+    {
+     "id": "bl.tong_muc_ban_le",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Tổng mức bán lẻ (vĩ mô)",
+     "bien_l1": [
+      "revenue_per_store"
+     ],
+     "chieu": "+",
+     "y": ""
+    },
+    {
+     "id": "bl.bien_gop",
+     "ap_cho": ["bien_gop"],
+     "ten": "Biên lợi nhuận gộp chuỗi điện máy",
+     "bien_l1": [
+      "gross_margin"
+     ],
+     "chieu": "+",
+     "ben_ngoai": false,
+     "y": ""
+    },
+    {
+     "id": "bl.ty_trong_tra_cham",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Tỷ trọng doanh thu trả chậm",
+     "bien_l1": [
+      "revenue_per_store"
+     ],
+     "chieu": "+",
+     "ben_ngoai": false,
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "trả chậm|trả góp"
+      }
+     ],
+     "y": ""
+    },
+    {
+     "id": "bl.gia_vang_trong_nuoc",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giá vàng nhẫn, vàng miếng trong nước so thế giới",
+     "bien_l1": [
+      "revenue_per_store",
+      "gross_margin"
+     ],
+     "chieu": "+/−",
+     "y": "giá vàng lên làm tăng doanh thu bán vàng nhưng giảm sức mua trang sức"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Bán lẻ"
+  },
+  "xay_dung": {
+   "sector_key": "construction",
+   "ten": "Xây dựng và vật liệu",
+   "khuon_l1": "construction",
+   "tu_khoa_tin": "đầu tư công|giải ngân|cao tốc|xây dựng|nhà thầu|vật liệu xây dựng|vành đai|sân bay",
+   "bien": [
+    {
+     "id": "xd.giai_ngan_dtc",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giải ngân đầu tư công so với kế hoạch",
+     "bien_l1": [
+      "new_contracts",
+      "backlog_burn_rate"
+     ],
+     "chieu": "+",
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "giải ngân.*(đầu tư công|vốn đầu tư công)"
+      }
+     ],
+     "y": ""
+    },
+    {
+     "id": "xd.backlog",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giá trị hợp đồng chưa thực hiện (backlog)",
+     "bien_l1": [
+      "backlog_opening"
+     ],
+     "chieu": "+",
+     "ben_ngoai": false,
+     "y": ""
+    },
+    {
+     "id": "xd.hd_moi",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giá trị hợp đồng ký mới",
+     "bien_l1": [
+      "new_contracts"
+     ],
+     "chieu": "+",
+     "ben_ngoai": false,
+     "y": ""
+    },
+    {
+     "id": "xd.ty_le_ghi_nhan",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Tỷ lệ ghi nhận backlog mỗi năm",
+     "bien_l1": [
+      "backlog_burn_rate"
+     ],
+     "chieu": "+",
+     "ben_ngoai": false,
+     "y": ""
+    },
+    {
+     "id": "xd.gia_vat_lieu",
+     "ap_cho": ["bien_gop"],
+     "ten": "Giá vật liệu xây dựng (thép, cát, đá, nhựa đường)",
+     "bien_l1": [
+      "gross_margin"
+     ],
+     "chieu": "−",
+     "nguon_spec": [{"loai": "gbq_tin", "tu_khoa": "giá vật liệu"}],
+     "y": ""
+    },
+    {
+     "id": "xd.tin_dung_nganh",
+     "ap_cho": ["chi_phi_von"],
+     "ten": "Tín dụng ngành xây dựng",
+     "bien_l1": [
+      "new_contracts"
+     ],
+     "chieu": "+",
+     "y": ""
+    },
+    {
+     "id": "xd.tieu_thu_xi_mang",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Tiêu thụ xi măng, clinker lũy kế so cùng kỳ",
+     "bien_l1": [
+      "sales_volume",
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "nhu cầu vật liệu của công trình"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Xây dựng và vật liệu"
+  },
+  "ngan_hang": {
+   "sector_key": "bank",
+   "ten": "Ngân hàng",
+   "khuon_l1": "bank",
+   "tu_khoa_tin": "ngân hàng|tín dụng|lãi suất|nợ xấu|huy động|room tín dụng|nhnn|trái phiếu doanh nghiệp",
+   "bien": [
+    {
+     "id": "nh.tin_dung",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Tăng trưởng tín dụng toàn hệ thống từ đầu năm",
+     "bien_l1": [
+      "loan_growth"
+     ],
+     "chieu": "+",
+     "y": "quy mô cho vay đi theo hạn mức tín dụng toàn ngành"
+    },
+    {
+     "id": "nh.lai_suat_huy_dong",
+     "ap_cho": ["chi_phi_von"],
+     "ten": "Lãi suất huy động 12 tháng bình quân của NHTM",
+     "bien_l1": [
+      "cost_of_funds"
+     ],
+     "chieu": "−",
+     "y": "chi phí vốn tăng bào mòn NIM"
+    },
+    {
+     "id": "nh.lai_suat_cho_vay",
+     "ap_cho": ["doanh_thu", "bien_gop"],
+     "ten": "Lãi suất cho vay bình quân",
+     "bien_l1": [
+      "yield_iea"
+     ],
+     "chieu": "+",
+     "y": "lợi suất tài sản sinh lãi"
+    },
+    {
+     "id": "nh.no_xau",
+     "ap_cho": ["chi_phi_von"],
+     "ten": "Trung vị tỷ lệ nợ xấu theo bảng ngành",
+     "bien_l1": [
+      "credit_cost"
+     ],
+     "chieu": "−",
+     "y": "chi phí dự phòng"
+    },
+    {
+     "id": "nh.tin_dung_bds",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Dư nợ tín dụng bất động sản so cùng kỳ",
+     "bien_l1": [
+      "credit_cost",
+      "loan_growth"
+     ],
+     "chieu": "+/−",
+     "y": "rủi ro tập trung và động lực tín dụng"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Ngân hàng"
+  },
+  "chung_khoan": {
+   "sector_key": "securities",
+   "ten": "Chứng khoán",
+   "khuon_l1": "general",
+   "tu_khoa_tin": "chứng khoán|thanh khoản|margin|cho vay ký quỹ|nâng hạng|tài khoản mới|môi giới",
+   "bien": [
+    {
+     "id": "ck.thanh_khoan",
+     "ap_cho": ["doanh_thu", "dinh_gia"],
+     "ten": "Giá trị giao dịch bình quân phiên của HOSE (3 tháng) so cùng kỳ",
+     "nguon_spec": [
+      {
+       "loai": "gbq",
+       "khoi": "vi_mo_chi_so",
+       "truong": "thanh_khoan"
+      }
+     ],
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "doanh thu môi giới đi theo thanh khoản"
+    },
+    {
+     "id": "ck.du_no_margin",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Dư nợ cho vay ký quỹ toàn thị trường",
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "thu lãi cho vay ký quỹ"
+    },
+    {
+     "id": "ck.vnindex",
+     "ap_cho": ["doanh_thu", "dinh_gia"],
+     "ten": "VN-Index (biến động 3, 6, 12 tháng)",
+     "nguon_spec": [
+      {
+       "loai": "gbq",
+       "khoi": "vi_mo_chi_so",
+       "truong": "VNINDEX"
+      }
+     ],
+     "bien_l1": [],
+     "chieu": "+",
+     "y": "lãi tự doanh và tâm lý nhà đầu tư"
+    },
+    {
+     "id": "ck.tai_khoan_moi",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Số tài khoản chứng khoán mở mới trong tháng",
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "dòng tiền nhà đầu tư cá nhân"
+    },
+    {
+     "id": "ck.nang_hang",
+     "ap_cho": ["doanh_thu", "dinh_gia"],
+     "ten": "Nâng hạng thị trường (FTSE, MSCI)",
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "nâng hạng|ftse|msci"
+      }
+     ],
+     "bien_l1": [],
+     "chieu": "+",
+     "y": "dòng vốn ngoại thụ động"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Chứng khoán"
+  },
+  "bao_hiem": {
+   "sector_key": "insurance",
+   "ten": "Bảo hiểm",
+   "khuon_l1": "general",
+   "tu_khoa_tin": "bảo hiểm|phí bảo hiểm|bồi thường|bancassurance|tái bảo hiểm",
+   "bien": [
+    {
+     "id": "bh.doanh_thu_phi",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Doanh thu phí bảo hiểm toàn thị trường lũy kế so cùng kỳ",
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "quy mô phí"
+    },
+    {
+     "id": "bh.lai_suat_tien_gui",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Lãi suất tiền gửi 12 tháng",
+     "bien_l1": [
+      "financial_income_run_rate"
+     ],
+     "chieu": "+",
+     "y": "thu nhập đầu tư từ danh mục tiền gửi, trái phiếu"
+    },
+    {
+     "id": "bh.ty_le_boi_thuong",
+     "ap_cho": ["bien_gop"],
+     "ten": "Tỷ lệ bồi thường ngành (chi bồi thường / phí thuần), quý gần nhất",
+     "nguon_spec": [
+      {
+       "loai": "gbq",
+       "khoi": "nganh_bctc",
+       "truong": "ty_le_boi_thuong"
+      }
+     ],
+     "bien_l1": [
+      "gross_margin"
+     ],
+     "chieu": "−",
+     "y": "biên kỹ thuật"
+    },
+    {
+     "id": "bh.thien_tai",
+     "ap_cho": ["bien_gop"],
+     "ten": "Thiên tai, sự kiện bồi thường lớn",
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "bão|lũ|thiên tai|bồi thường"
+      }
+     ],
+     "bien_l1": [
+      "gross_margin"
+     ],
+     "chieu": "−",
+     "y": "chi bồi thường đột biến"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Bảo hiểm"
+  },
+  "bat_dong_san": {
+   "sector_key": "realestate",
+   "ten": "Bất động sản",
+   "khuon_l1": "realestate",
+   "tu_khoa_tin": "bất động sản|căn hộ|mở bán|nhà ở xã hội|khu công nghiệp|sổ hồng|luật đất đai|pháp lý dự án",
+   "bien": [
+    {
+     "id": "bds.mo_ban",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Nguồn cung căn hộ mở bán mới và tỷ lệ hấp thụ (TP.HCM, Hà Nội)",
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "sản lượng bán"
+    },
+    {
+     "id": "bds.gia_ban",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giá bán sơ cấp căn hộ bình quân so cùng kỳ",
+     "bien_l1": [
+      "gross_margin"
+     ],
+     "chieu": "+",
+     "y": "biên lợi nhuận dự án"
+    },
+    {
+     "id": "bds.lai_suat_vay_mua_nha",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Lãi suất cho vay mua nhà sau ưu đãi",
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "−",
+     "y": "sức mua"
+    },
+    {
+     "id": "bds.fdi_kcn",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Vốn FDI đăng ký mới (nhu cầu thuê đất khu công nghiệp)",
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "khu công nghiệp: diện tích cho thuê"
+    },
+    {
+     "id": "bds.phap_ly",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Tháo gỡ pháp lý dự án, chính sách đất đai",
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "pháp lý|tháo gỡ|luật đất đai|bảng giá đất|nghị quyết 171"
+      }
+     ],
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "tiến độ bàn giao"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Bất động sản"
+  },
+  "dau_khi": {
+   "sector_key": "oilgas",
+   "ten": "Dầu khí",
+   "khuon_l1": "general",
+   "tu_khoa_tin": "dầu khí|giá dầu|xăng dầu|lọc dầu|khí đốt|lng|giàn khoan|lô b|opec",
+   "bien": [
+    {
+     "id": "dk.dau_brent",
+     "ap_cho": ["doanh_thu", "bien_gop"],
+     "ten": "Giá dầu Brent",
+     "nguon_spec": [
+      {
+       "loai": "gbq",
+       "khoi": "vi_mo_hang_hoa",
+       "truong": "OilBrent"
+      }
+     ],
+     "bien_l1": [
+      "asp",
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "giá bán sản phẩm dầu khí, hoạt động thượng nguồn"
+    },
+    {
+     "id": "dk.crack_spread",
+     "ap_cho": ["bien_gop"],
+     "ten": "Chênh lệch giá sản phẩm lọc dầu và dầu thô (crack spread Singapore)",
+     "bien_l1": [
+      "gross_margin"
+     ],
+     "chieu": "+",
+     "y": "biên lọc dầu (BSR)"
+    },
+    {
+     "id": "dk.gia_thue_gian",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giá thuê giàn khoan tự nâng Đông Nam Á",
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "+",
+     "y": "doanh thu khoan (PVD)"
+    },
+    {
+     "id": "dk.cuoc_tau_dau",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Cước vận tải tàu dầu, tàu hóa chất",
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "+",
+     "y": "doanh thu vận tải (PVT)"
+    },
+    {
+     "id": "dk.du_an",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Tiến độ dự án Lô B – Ô Môn, LNG, điện khí",
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "lô b|ô môn|lng|điện khí"
+      }
+     ],
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "khối lượng công việc dịch vụ dầu khí"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Dầu khí"
+  },
+  "thuc_pham": {
+   "sector_key": "fnb",
+   "ten": "Thực phẩm và đồ uống",
+   "khuon_l1": "general",
+   "tu_khoa_tin": "thực phẩm|sữa|bia|đồ uống|nước giải khát|chăn nuôi|giá heo|thức ăn chăn nuôi",
+   "bien": [
+    {
+     "id": "tp.ban_le",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Tổng mức bán lẻ hàng hóa lũy kế so cùng kỳ",
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "sức mua hàng tiêu dùng"
+    },
+    {
+     "id": "tp.gia_sua_bot",
+     "ap_cho": ["bien_gop"],
+     "ten": "Giá sữa bột nguyên kem (đấu giá GDT)",
+     "bien_l1": [
+      "gross_margin"
+     ],
+     "chieu": "−",
+     "y": "chi phí nguyên liệu sữa"
+    },
+    {
+     "id": "tp.gia_heo_hoi",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giá heo hơi bình quân cả nước",
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "+",
+     "y": "doanh thu chăn nuôi (DBC, MSN)"
+    },
+    {
+     "id": "tp.gia_ngo_dau_tuong",
+     "ap_cho": ["bien_gop"],
+     "ten": "Giá ngô, khô đậu tương (nguyên liệu thức ăn chăn nuôi)",
+     "bien_l1": [
+      "gross_margin"
+     ],
+     "chieu": "−",
+     "y": "chi phí thức ăn chăn nuôi"
+    },
+    {
+     "id": "tp.chinh_sach",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Thuế tiêu thụ đặc biệt, quy định nồng độ cồn",
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "thuế tiêu thụ đặc biệt|nồng độ cồn|đồ uống có đường"
+      }
+     ],
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "−",
+     "y": "sản lượng bia, nước ngọt"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Thực phẩm và đồ uống"
+  },
+  "phan_bon": {
+   "sector_key": "fertilizer",
+   "ten": "Phân bón và hóa chất",
+   "khuon_l1": "manufacturing",
+   "tu_khoa_tin": "phân bón|urê|ure|đạm|dap|lân|hóa chất|xút|vat phân bón",
+   "bien": [
+    {
+     "id": "pb.gia_ure",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giá urê thế giới (Trung Đông, FOB) và trong nước",
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "+",
+     "y": "giá bán đạm (DCM, DPM)"
+    },
+    {
+     "id": "pb.gia_khi",
+     "ap_cho": ["bien_gop"],
+     "ten": "Giá khí đầu vào cho sản xuất đạm",
+     "bien_l1": [
+      "variable_cost_per_tonne"
+     ],
+     "chieu": "−",
+     "y": "chi phí biến đổi mỗi tấn"
+    },
+    {
+     "id": "pb.gia_lua",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giá lúa gạo trong nước",
+     "bien_l1": [
+      "sales_volume"
+     ],
+     "chieu": "+",
+     "y": "thu nhập nông dân, nhu cầu phân bón"
+    },
+    {
+     "id": "pb.thue_vat",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Thuế giá trị gia tăng với phân bón",
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "vat phân bón|thuế giá trị gia tăng.*phân bón"
+      }
+     ],
+     "bien_l1": [
+      "gross_margin"
+     ],
+     "chieu": "+",
+     "y": "khấu trừ thuế đầu vào"
+    },
+    {
+     "id": "pb.gia_photpho",
+     "ap_cho": ["doanh_thu", "bien_gop"],
+     "ten": "Giá phốt pho vàng, axit sulfuric (hóa chất)",
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "+",
+     "y": "giá bán hóa chất (CSV, DGC)"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Phân bón và hóa chất"
+  },
+  "dien": {
+   "sector_key": "electric",
+   "ten": "Điện",
+   "khuon_l1": "general",
+   "tu_khoa_tin": "giá điện|thủy điện|nhiệt điện|điện gió|điện mặt trời|năng lượng tái tạo|evn|quy hoạch điện|la nina|el nino",
+   "bien": [
+    {
+     "id": "dien.thuy_van",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Hiện tượng thời tiết ENSO (La Niña, El Niño) và lưu lượng nước về hồ",
+     "bien_l1": [
+      "sales_volume"
+     ],
+     "chieu": "+/−",
+     "y": "sản lượng thủy điện; ngược chiều với nhiệt điện"
+    },
+    {
+     "id": "dien.phu_tai",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Tăng trưởng phụ tải, sản lượng điện toàn hệ thống so cùng kỳ",
+     "bien_l1": [
+      "sales_volume"
+     ],
+     "chieu": "+",
+     "y": "nhu cầu điện"
+    },
+    {
+     "id": "dien.gia_than",
+     "ap_cho": ["bien_gop"],
+     "ten": "Giá than nhiệt Newcastle",
+     "bien_l1": [
+      "variable_cost_per_tonne"
+     ],
+     "chieu": "−",
+     "y": "chi phí nhiệt điện than"
+    },
+    {
+     "id": "dien.gia_thi_truong",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giá điện thị trường bình quân (FMP)",
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "+",
+     "y": "doanh thu phần bán trên thị trường"
+    },
+    {
+     "id": "dien.chinh_sach",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giá điện bán lẻ, cơ chế DPPA, quy hoạch điện VIII",
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "giá điện|dppa|quy hoạch điện|điện mặt trời mái nhà"
+      }
+     ],
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "+",
+     "y": "giá bán, dự án mới"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Điện"
+  },
+  "logistics": {
+   "sector_key": "logistics",
+   "ten": "Logistics, cảng, vận tải",
+   "khuon_l1": "general",
+   "tu_khoa_tin": "cảng|logistics|vận tải biển|container|cước|xuất nhập khẩu|chuyển phát|thuế đối ứng",
+   "bien": [
+    {
+     "id": "lg.cuoc_container",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Chỉ số cước container (Drewry WCI, SCFI)",
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "+",
+     "y": "doanh thu vận tải biển (HAH, VOS)"
+    },
+    {
+     "id": "lg.xuat_nhap_khau",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Kim ngạch xuất nhập khẩu lũy kế so cùng kỳ",
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "sản lượng hàng qua cảng"
+    },
+    {
+     "id": "lg.san_luong_cang",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Sản lượng container qua cảng biển so cùng kỳ",
+     "bien_l1": [
+      "sales_volume"
+     ],
+     "chieu": "+",
+     "y": "doanh thu cảng (GMD, VSC)"
+    },
+    {
+     "id": "lg.gia_dau",
+     "ap_cho": ["bien_gop"],
+     "ten": "Giá dầu Brent (chi phí nhiên liệu)",
+     "nguon_spec": [
+      {
+       "loai": "gbq",
+       "khoi": "vi_mo_hang_hoa",
+       "truong": "OilBrent"
+      }
+     ],
+     "bien_l1": [
+      "gross_margin"
+     ],
+     "chieu": "−",
+     "y": "chi phí nhiên liệu tàu, xe"
+    },
+    {
+     "id": "lg.thue_quan",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Thuế đối ứng của Mỹ và đàm phán thương mại",
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "thuế đối ứng|thuế quan|đàm phán thương mại"
+      }
+     ],
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "−",
+     "y": "sản lượng xuất khẩu"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Logistics, cảng, vận tải"
+  },
+  "nhua": {
+   "sector_key": "plastics",
+   "ten": "Nhựa",
+   "khuon_l1": "manufacturing",
+   "tu_khoa_tin": "nhựa|hạt nhựa|pvc|ống nhựa|bao bì",
+   "bien": [
+    {
+     "id": "nhua.gia_pvc",
+     "ap_cho": ["bien_gop"],
+     "ten": "Giá hạt nhựa PVC, PP châu Á",
+     "bien_l1": [
+      "variable_cost_per_tonne"
+     ],
+     "chieu": "−",
+     "y": "chi phí nguyên liệu chiếm phần lớn giá vốn"
+    },
+    {
+     "id": "nhua.nhu_cau_xd",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Nhu cầu xây dựng dân dụng và hạ tầng (đầu tư công)",
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "giải ngân.*(đầu tư công|vốn đầu tư công)"
+      }
+     ],
+     "bien_l1": [
+      "sales_volume"
+     ],
+     "chieu": "+",
+     "y": "sản lượng ống nhựa"
+    },
+    {
+     "id": "nhua.gia_dau",
+     "ap_cho": ["bien_gop"],
+     "ten": "Giá dầu Brent (đầu vào hóa dầu)",
+     "nguon_spec": [
+      {
+       "loai": "gbq",
+       "khoi": "vi_mo_hang_hoa",
+       "truong": "OilBrent"
+      }
+     ],
+     "bien_l1": [
+      "variable_cost_per_tonne"
+     ],
+     "chieu": "−",
+     "y": "giá hạt nhựa đi theo dầu"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Nhựa"
+  },
+  "cao_su": {
+   "sector_key": "rubber",
+   "ten": "Cao su",
+   "khuon_l1": "manufacturing",
+   "tu_khoa_tin": "cao su|mủ cao su|khu công nghiệp|chuyển đổi đất|eudr",
+   "bien": [
+    {
+     "id": "cs.gia_cao_su",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giá cao su tự nhiên (SGX TSR20, Osaka RSS3)",
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "+",
+     "y": "giá bán mủ"
+    },
+    {
+     "id": "cs.xuat_khau_cao_su",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Xuất khẩu cao su lũy kế (lượng, giá)",
+     "bien_l1": [
+      "sales_volume"
+     ],
+     "chieu": "+",
+     "y": "nhu cầu xuất khẩu"
+    },
+    {
+     "id": "cs.chuyen_doi_dat",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Chuyển đổi đất cao su sang khu công nghiệp, đền bù",
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "đền bù|chuyển đổi.*cao su|khu công nghiệp"
+      }
+     ],
+     "bien_l1": [
+      "other_profit"
+     ],
+     "chieu": "+",
+     "y": "lợi nhuận khác một lần"
+    },
+    {
+     "id": "cs.fdi",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Vốn FDI đăng ký mới (nhu cầu đất khu công nghiệp)",
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "mảng khu công nghiệp (PHR, GVR)"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Cao su"
+  },
+  "det_may": {
+   "sector_key": "textile",
+   "ten": "Dệt may",
+   "khuon_l1": "general",
+   "tu_khoa_tin": "dệt may|xuất khẩu dệt|sợi|bông|may mặc",
+   "bien": [
+    {
+     "id": "dm.xuat_khau",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Xuất khẩu hàng dệt, may lũy kế so cùng kỳ",
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "đơn hàng của ngành"
+    },
+    {
+     "id": "dm.nhap_khau_my",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Nhập khẩu hàng may mặc của Mỹ so cùng kỳ",
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "thị trường lớn nhất"
+    },
+    {
+     "id": "dm.gia_bong",
+     "ap_cho": ["bien_gop"],
+     "ten": "Giá bông (ICE Cotton No.2)",
+     "bien_l1": [
+      "gross_margin"
+     ],
+     "chieu": "−",
+     "y": "chi phí nguyên liệu sợi"
+    },
+    {
+     "id": "dm.thue_quan",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Thuế đối ứng của Mỹ, quy tắc xuất xứ",
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "thuế đối ứng|xuất xứ|trung chuyển"
+      }
+     ],
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "−",
+     "y": "đơn hàng"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Dệt may"
+  },
+  "thuy_san": {
+   "sector_key": "seafood",
+   "ten": "Thủy sản",
+   "khuon_l1": "general",
+   "tu_khoa_tin": "thủy sản|cá tra|tôm|vasep|chống bán phá giá cá|xuất khẩu thủy sản",
+   "bien": [
+    {
+     "id": "ts.xuat_khau",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Xuất khẩu thủy sản lũy kế so cùng kỳ",
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "nhu cầu xuất khẩu"
+    },
+    {
+     "id": "ts.gia_ca_tra_xk",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giá cá tra phi lê xuất khẩu bình quân (Mỹ, Trung Quốc)",
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "+",
+     "y": "giá bán (VHC)"
+    },
+    {
+     "id": "ts.gia_ca_nguyen_lieu",
+     "ap_cho": ["bien_gop"],
+     "ten": "Giá cá tra nguyên liệu tại ao",
+     "bien_l1": [
+      "variable_cost_per_tonne"
+     ],
+     "chieu": "−",
+     "y": "chi phí nguyên liệu"
+    },
+    {
+     "id": "ts.thue_cbpg",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Thuế chống bán phá giá cá tra, tôm của Mỹ",
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "chống bán phá giá|por"
+      }
+     ],
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "−",
+     "y": "giá bán vào Mỹ"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Thủy sản"
+  },
+  "duong": {
+   "sector_key": "sugar",
+   "ten": "Đường",
+   "khuon_l1": "manufacturing",
+   "tu_khoa_tin": "giá đường|mía đường|ngành đường|đường kính|đường nhập khẩu|cây mía",
+   "bien": [
+    {
+     "id": "duong.gia_the_gioi",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giá đường thô thế giới (ICE Sugar No.11)",
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "+",
+     "y": "giá đường nhập khẩu, mặt bằng giá trong nước"
+    },
+    {
+     "id": "duong.gia_trong_nuoc",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giá đường bán buôn trong nước",
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "+",
+     "y": "giá bán (SBT)"
+    },
+    {
+     "id": "duong.phong_ve",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Thuế chống bán phá giá, chống lẩn tránh với đường nhập khẩu",
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "đường.*(chống bán phá giá|lẩn tránh)|mía đường"
+      }
+     ],
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "+",
+     "y": "bảo vệ giá trong nước"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Đường"
+  },
+  "da_nganh": {
+   "sector_key": "conglomerate",
+   "ten": "Tập đoàn đa ngành",
+   "khuon_l1": "general",
+   "tu_khoa_tin": "masan|wincommerce|vonfram",
+   "bien": [
+    {
+     "id": "dn2.ban_le",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Tổng mức bán lẻ hàng hóa lũy kế so cùng kỳ",
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "doanh thu tiêu dùng, bán lẻ"
+    },
+    {
+     "id": "dn2.gia_heo_hoi",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giá heo hơi bình quân cả nước",
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "+",
+     "y": "mảng thịt"
+    },
+    {
+     "id": "dn2.gia_vonfram",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giá APT vonfram",
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "+",
+     "y": "mảng vật liệu công nghệ cao"
+    },
+    {
+     "id": "dn2.cpi",
+     "ap_cho": ["doanh_thu", "bien_gop"],
+     "ten": "CPI so cùng kỳ",
+     "bien_l1": [
+      "revenue_per_store"
+     ],
+     "chieu": "+/−",
+     "y": "giá bán và sức mua"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Tập đoàn đa ngành"
+  },
+  "nuoc": {
+   "sector_key": "water",
+   "ten": "Cấp thoát nước",
+   "khuon_l1": "general",
+   "tu_khoa_tin": "cấp nước|giá nước|nước sạch|xử lý nước thải",
+   "bien": [
+    {
+     "id": "nuoc.gia_nuoc",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Điều chỉnh giá nước sạch của địa phương",
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "giá nước|giá nước sạch"
+      }
+     ],
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "+",
+     "y": "giá bán"
+    },
+    {
+     "id": "nuoc.do_thi_hoa",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Tiêu thụ nước, tỷ lệ đô thị hóa",
+     "bien_l1": [
+      "sales_volume"
+     ],
+     "chieu": "+",
+     "y": "sản lượng"
+    },
+    {
+     "id": "nuoc.dau_tu_cong",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giải ngân đầu tư công (công trình cấp thoát nước)",
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "giải ngân.*(đầu tư công|vốn đầu tư công)"
+      }
+     ],
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "xây lắp đường ống"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Cấp thoát nước"
+  },
+  "duoc": {
+   "sector_key": "pharma",
+   "ten": "Dược phẩm",
+   "khuon_l1": "general",
+   "tu_khoa_tin": "dược|thuốc|đấu thầu thuốc|bảo hiểm y tế|bệnh viện",
+   "bien": [
+    {
+     "id": "duoc.dau_thau",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Quy định đấu thầu thuốc kênh bệnh viện (ETC)",
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "đấu thầu thuốc|thuốc generic|kênh etc"
+      }
+     ],
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "doanh thu kênh bệnh viện"
+    },
+    {
+     "id": "duoc.chi_bhyt",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Chi khám chữa bệnh bảo hiểm y tế so cùng kỳ",
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "nhu cầu thuốc"
+    },
+    {
+     "id": "duoc.gia_api",
+     "ap_cho": ["bien_gop"],
+     "ten": "Giá nguyên liệu dược (API) nhập từ Trung Quốc, Ấn Độ",
+     "bien_l1": [
+      "gross_margin"
+     ],
+     "chieu": "−",
+     "y": "chi phí nguyên liệu"
+    },
+    {
+     "id": "duoc.ty_gia",
+     "ap_cho": ["bien_gop"],
+     "ten": "Tỷ giá USD/VND",
+     "nguon_spec": [
+      {
+       "loai": "ty_gia_cong_khai",
+       "nguon": "Vietcombank"
+      }
+     ],
+     "bien_l1": [
+      "gross_margin"
+     ],
+     "chieu": "−",
+     "y": "nguyên liệu nhập khẩu"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Dược phẩm"
+  },
+  "giay": {
+   "sector_key": "paper",
+   "ten": "Giấy",
+   "khuon_l1": "manufacturing",
+   "tu_khoa_tin": "giấy|bột giấy|bao bì giấy|giấy phế liệu",
+   "bien": [
+    {
+     "id": "giay.gia_bot_giay",
+     "ap_cho": ["bien_gop"],
+     "ten": "Giá bột giấy, giấy phế liệu OCC",
+     "bien_l1": [
+      "variable_cost_per_tonne"
+     ],
+     "chieu": "−",
+     "y": "chi phí nguyên liệu"
+    },
+    {
+     "id": "giay.gia_giay",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giá giấy bao bì (giấy kraft, giấy duplex)",
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "+",
+     "y": "giá bán"
+    },
+    {
+     "id": "giay.xuat_khau",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Xuất khẩu giấy và sản phẩm từ giấy",
+     "bien_l1": [
+      "sales_volume"
+     ],
+     "chieu": "+",
+     "y": "nhu cầu"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Giấy"
+  },
+  "rau_qua_xk": {
+   "sector_key": "fnb_export",
+   "ten": "Thực phẩm, rau quả xuất khẩu",
+   "khuon_l1": "general",
+   "tu_khoa_tin": "rau quả|sầu riêng|xuất khẩu nông sản|kiểm dịch",
+   "bien": [
+    {
+     "id": "rq.xuat_khau",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Xuất khẩu rau quả lũy kế so cùng kỳ",
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": "nhu cầu xuất khẩu"
+    },
+    {
+     "id": "rq.gia_sau_rieng",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Giá sầu riêng, trái cây xuất khẩu",
+     "bien_l1": [
+      "asp"
+     ],
+     "chieu": "+",
+     "y": "giá bán"
+    },
+    {
+     "id": "rq.kiem_dich",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Kiểm dịch, rào cản của Trung Quốc",
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "tu_khoa": "kiểm dịch|cadimi|vàng o|trung quốc.*nông sản"
+      }
+     ],
+     "bien_l1": [
+      "sales_volume"
+     ],
+     "chieu": "−",
+     "y": "sản lượng xuất khẩu"
+    }
+   ],
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Thực phẩm, rau quả xuất khẩu"
+  },
+  "cong_nghe": {
+   "sector_key": null,
+   "icb2": [
+    "9500"
+   ],
+   "ten": "Công nghệ thông tin",
+   "khuon_l1": "general",
+   "tu_khoa_tin": "phần mềm|chuyển đổi số|công nghệ thông tin|cntt|gia công phần mềm|outsourcing|bán dẫn|trung tâm dữ liệu|trí tuệ nhân tạo",
+   "nguoi_duyet": "trưởng nhóm phân tích ngành Công nghệ",
+   "ghi_chu": "Nhóm theo ICB 9500 vì sector_keys.csv chưa có khoá công nghệ (FPT: khung chung, nhóm chu kỳ tạm consumer theo quyết định 17/11/2026). PROVISIONAL, phiên sa-knowledge 04/12/2026.",
+   "bien": [
+    {
+     "id": "cntt.ty_gia_jpy",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Tỷ giá JPY/VND (Vietcombank, chuyển khoản)",
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "nguon_spec": [
+      {
+       "loai": "ty_gia_cong_khai",
+       "ma_tien": "JPY",
+       "truong": "transfer"
+      }
+     ],
+     "y": "doanh thu xuất khẩu phần mềm sang Nhật tính bằng JPY; JPY mất giá so với VND thì doanh thu quy đổi giảm"
+    },
+    {
+     "id": "cntt.chi_tieu_cntt",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Tăng trưởng chi tiêu CNTT của Mỹ và Nhật (dự báo của Gartner, IDC)",
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "y": ""
+    },
+    {
+     "id": "cntt.doanh_thu_ky_moi",
+     "ap_cho": ["doanh_thu"],
+     "ten": "Doanh thu ký mới khối công nghệ nước ngoài (doanh nghiệp công bố)",
+     "bien_l1": [
+      "revenue_yoy_growth"
+     ],
+     "chieu": "+",
+     "ben_ngoai": false,
+     "nguon_spec": [
+      {
+       "loai": "gbq_tin",
+       "truy_van": "doanh thu ký mới"
+      }
+     ],
+     "y": ""
+    }
+   ]
+  }
+ },
+ "doanh_nghiep": [
+  {
+   "id": "dn.ke_hoach_nam",
+   "ap_cho": ["doanh_thu", "bien_gop"],
+   "ten": "Kế hoạch doanh thu, LNST năm do ĐHĐCĐ thông qua",
+   "bien_l1": [],
+   "chieu": "đối chiếu",
+   "ben_ngoai": false
+  },
+  {
+   "id": "dn.chi_phi_lai_vay",
+   "ap_cho": ["chi_phi_von"],
+   "ten": "Chi phí lãi vay và nợ vay",
+   "bien_l1": [
+    "interest_rate_on_debt"
+   ],
+   "chieu": "+",
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "dn_bctc",
+     "truong": "lai_vay"
+    }
+   ],
+   "ben_ngoai": false
+  },
+  {
+   "id": "dn.xdcb_do_dang",
+   "ap_cho": ["doanh_thu"],
+   "ten": "Xây dựng cơ bản dở dang",
+   "bien_l1": [
+    "depreciation",
+    "interest_rate_on_debt"
+   ],
+   "chieu": "chuyển sang tài sản thì khấu hao và lãi vay vào chi phí",
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "dn_bctc",
+     "truong": "xdcb_dd"
+    }
+   ],
+   "ben_ngoai": false
+  },
+  {
+   "id": "dn.khoan_bat_thuong",
+   "ap_cho": ["bien_gop", "dinh_gia"],
+   "ten": "Khoản thu nhập bất thường (tài chính, thanh lý)",
+   "bien_l1": [],
+   "chieu": "loại khỏi nền so sánh",
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "dn_bctc",
+     "truong": "dttc"
+    }
+   ],
+   "ben_ngoai": false
+  },
+  {
+   "id": "dn.gia_so_nganh",
+   "ap_cho": ["dinh_gia"],
+   "ten": "Giá cổ phiếu so với VN-Index và ngành; khối ngoại",
+   "bien_l1": [],
+   "chieu": "thị trường",
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "dn_thi_truong",
+     "truong": "gia"
+    }
+   ],
+   "ben_ngoai": false
+  },
+  {
+   "id": "dn.kqkd_quy",
+   "ap_cho": ["doanh_thu", "bien_gop"],
+   "ten": "Doanh thu, lợi nhuận gộp, LNST công ty mẹ 5 quý gần nhất",
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "dn_bctc",
+     "truong": "kqkd"
+    }
+   ],
+   "bien_l1": [
+    "revenue_yoy_growth",
+    "gross_margin"
+   ],
+   "chieu": "đối chiếu",
+   "y": "số đã báo cáo",
+   "ben_ngoai": false
+  },
+  {
+   "id": "dn.no_vay",
+   "ap_cho": ["chi_phi_von"],
+   "ten": "Nợ vay ngắn và dài hạn",
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "dn_bctc",
+     "truong": "no_vay"
+    }
+   ],
+   "bien_l1": [
+    "interest_rate"
+   ],
+   "chieu": "đối chiếu",
+   "y": "đòn bẩy",
+   "ben_ngoai": false
+  },
+  {
+   "id": "dn.thu_nhap_lai_thuan",
+   "ap_cho": ["doanh_thu", "bien_gop"],
+   "ten": "Thu nhập lãi thuần (ngân hàng) 5 quý gần nhất",
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "dn_bctc",
+     "truong": "nii"
+    }
+   ],
+   "bien_l1": [
+    "yield_iea",
+    "cost_of_funds"
+   ],
+   "chieu": "đối chiếu",
+   "y": "động lực chính của lợi nhuận ngân hàng",
+   "ben_ngoai": false
+  },
+  {
+   "id": "dn.chi_phi_du_phong",
+   "ap_cho": ["chi_phi_von"],
+   "ten": "Chi phí dự phòng rủi ro tín dụng (ngân hàng) 5 quý gần nhất",
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "dn_bctc",
+     "truong": "du_phong"
+    }
+   ],
+   "bien_l1": [
+    "credit_cost"
+   ],
+   "chieu": "đối chiếu",
+   "y": "chất lượng tài sản",
+   "ben_ngoai": false
+  },
+  {
+   "id": "dn.tong_thu_nhap_hd",
+   "ap_cho": ["doanh_thu"],
+   "ten": "Tổng thu nhập hoạt động (ngân hàng) 5 quý gần nhất",
+   "nguon_spec": [
+    {
+     "loai": "gbq",
+     "khoi": "dn_bctc",
+     "truong": "toi"
+    }
+   ],
+   "bien_l1": [
+    "fee_to_loans"
+   ],
+   "chieu": "đối chiếu",
+   "y": "quy mô thu nhập",
+   "ben_ngoai": false
+  }
+ ]
+}

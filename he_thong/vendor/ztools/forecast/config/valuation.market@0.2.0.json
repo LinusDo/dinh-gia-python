@@ -1,0 +1,75 @@
+{
+ "schema": "forecast.valuation_market@1",
+ "version": "0.2.0",
+ "status": "PROVISIONAL",
+ "currency": "USD",
+ "decided": "2026-11-17",
+ "note": "Owner decision 16/11 and 17/11/2026 (PROVISIONAL): rf and ERP come from the country risk premium table the owner named and its implied-ERP table. This is the cost of equity in US dollars, done the way that table's author does it: rf in US dollars (10-year US Treasury yield minus the US default spread, from the same release as the ERP) plus the total ERP of Vietnam (mature market premium + country risk premium, so the country premium is never added a second time). The author's VND method (10-year VND government bond yield minus Vietnam's default spread) waits for the data team to supply the government bond yield series (GBQ FIIN has no such table): a data task, not a question for the owner. ZT-74 forecast_pack shows rf and ERP as fixed; ZT-75 forecast_run puts them into the assumption set and refuses an answer that sets rf, erp, ke or wacc. Numbers computed by scripts/damodaran/refresh.py from the downloaded files; a change of value is a new version of this file.",
+ "params": {
+  "erp": {
+   "value": "0.0813",
+   "unit": "fraction",
+   "source": "macro",
+   "rationale": "ERP tổng của Việt Nam 8,13% = ERP thị trường trưởng thành 4,23% + phần bù rủi ro quốc gia 3,90% (xếp hạng Ba2, default spread 2,56%), bảng phần bù rủi ro quốc gia (trang HTML) của nguồn chủ dự án chỉ định; cập nhật 05/01/2026, lấy ngày 17/11/2026. Đã gồm phần bù quốc gia: không cộng thêm lần nữa.",
+   "provenance": {
+    "source_code": "ctryprem",
+    "url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/ctryprem.html",
+    "row": "Vietnam",
+    "fetched": "2026-11-17",
+    "page_last_updated": "2026-01-05",
+    "sha256": "ea30d57fc0858072c520930e2e5b8a5e5affdce81f7f2e1f9054efab79959dbc",
+    "rating": "Ba2",
+    "mature_market_erp": "0.0423",
+    "country_risk_premium": "0.0390",
+    "default_spread": "0.0256",
+    "total_erp": "0.0813",
+    "alternative_not_used": {
+     "erp_based_on_sovereign_cds": "0.0631",
+     "note": "dùng chỉ khi chủ dự án chọn"
+    },
+    "newer_source_not_used": {
+     "file": "ctrypremJuly26.xlsx",
+     "sha256": "8d7237c432bca23cd680f149395aa518a465d0b77bec1fdf788edc7a1748c60a",
+     "updated": "2026-07-01",
+     "total_erp": "0.07923886249657033",
+     "country_risk_premium": "0.03723886249657034",
+     "default_spread": "0.023955593224632577",
+     "note": "bản mới hơn, chỉ ghi lại; ERP giữ theo bảng HTML chủ dự án chỉ định (17/11/2026)"
+    }
+   }
+  },
+  "rf": {
+   "value": "0.0395",
+   "unit": "fraction",
+   "source": "macro",
+   "status": "PROVISIONAL",
+   "rationale": "rf theo USD 3,95% = lợi suất trái phiếu kho bạc Mỹ 10 năm 4,18% (bảng ERP ngụ ý, dòng 2025, trang 2026-01) − default spread của Mỹ 0,23% (xếp hạng Aa1, cùng bản với ERP), theo công thức của trang nguồn; lấy ngày 17/11/2026. Ke theo USD; rf bằng VND chờ đội data cấp lợi suất TPCP.",
+   "provenance": {
+    "source_code": "histimpl+ctryprem",
+    "formula": "tbond_rate − us_default_spread",
+    "computed_by": "scripts/damodaran/refresh.py",
+    "currency": "USD",
+    "tbond": {
+     "url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histimpl.html",
+     "row": "2025",
+     "column": "T.Bond Rate",
+     "value": "0.0418",
+     "page_date": "2026-01",
+     "sha256": "53eee142149a6948bdfbca62fe4beb8d6aac7a12ba7b4c61d94fea60258ab5e9",
+     "fetched": "2026-11-17"
+    },
+    "us_default_spread": {
+     "url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/ctryprem.html",
+     "row": "United States",
+     "column": "Adj. Default Spread",
+     "value": "0.0023",
+     "rating": "Aa1",
+     "page_last_updated": "2026-01-05",
+     "sha256": "ea30d57fc0858072c520930e2e5b8a5e5affdce81f7f2e1f9054efab79959dbc",
+     "fetched": "2026-11-17"
+    }
+   },
+   "vnd_method_pending": "THIẾU ĐẦU VÀO: lợi suất TPCP VND 10 năm — cách rf bằng VND (lợi suất TPCP VND 10 năm − default spread 2,56% của Việt Nam) chờ đội data cấp nguồn lợi suất; GBQ FIIN không có bảng này"
+  }
+ }
+}

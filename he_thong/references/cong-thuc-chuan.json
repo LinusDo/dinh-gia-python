@@ -1,0 +1,3043 @@
+{
+  "version": "1.0.0",
+  "date": "2026-12-11",
+  "rules": {
+    "length_report": "1–4 là quý, 5 là năm. Dòng KQKD Q4 riêng quý. Số dư Q4 có thể dùng báo cáo năm.",
+    "missing": "Thiếu thành phần hoặc mẫu số không dương thì để trống. Ngoại lệ số dư không phát sinh được ghi ở công thức tương ứng.",
+    "percentage": "Số báo cáo theo phần trăm. Tỷ số FIIN dạng phân số được nhân 100, đổi dấu theo từng mã.",
+    "two_page_banned": ["roe", "roa", "credit_growth", "loan_growth", "group_debt_ratio"],
+    "extensions": "Mã không có trong mapping dùng mã FIIN tương ứng hoặc mã bổ sung cho định nghĩa đã chốt."
+  },
+  "metrics": [
+    {
+      "metric_code": "NET_REVENUE",
+      "name": "Doanh thu thuần",
+      "f2_label": "Doanh thu thuần",
+      "sector": "NONBANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "ISA3",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "NET_REVENUE"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / NET_REVENUE"]
+    },
+    {
+      "metric_code": "NET_REVENUE_YOY",
+      "name": "Tăng trưởng doanh thu thuần svck",
+      "f2_label": "Tăng trưởng doanh thu thuần svck",
+      "sector": "NONBANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "(ISA3[N] − ISA3[N-1]) / |ISA3[N-1]|",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Trị tuyệt đối ở các hạng tử nằm giữa hai dấu |.",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "NET_REVENUE_YOY"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / NET_REVENUE_YOY"]
+    },
+    {
+      "metric_code": "GROSS_PROFIT",
+      "name": "Lợi nhuận gộp",
+      "f2_label": "Lợi nhuận gộp",
+      "sector": "NONBANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "ISA5",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "GROSS_PROFIT"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / GROSS_PROFIT"]
+    },
+    {
+      "metric_code": "GROSS_PROFIT_YOY",
+      "name": "Tăng trưởng LN gộp svck",
+      "f2_label": "Tăng trưởng LN gộp svck",
+      "sector": "NONBANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "(ISA5[N] − ISA5[N-1]) / |ISA5[N-1]|",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Trị tuyệt đối ở các hạng tử nằm giữa hai dấu |.",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "GROSS_PROFIT_YOY"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / GROSS_PROFIT_YOY"]
+    },
+    {
+      "metric_code": "NPAT_PARENT",
+      "name": "LNST cổ đông công ty mẹ",
+      "f2_label": "LNST cổ đông công ty mẹ",
+      "sector": "ALL",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "ISA22",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "NPAT_PARENT"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / NPAT_PARENT"]
+    },
+    {
+      "metric_code": "NPAT_PARENT_YOY",
+      "name": "Tăng trưởng LNST CĐ CTM svck",
+      "f2_label": "Tăng trưởng LNST CĐ CTM svck",
+      "sector": "ALL",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "(ISA22[N] − ISA22[N-1]) / |ISA22[N-1]|",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Trị tuyệt đối ở các hạng tử nằm giữa hai dấu |.",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "NPAT_PARENT_YOY"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / NPAT_PARENT_YOY"]
+    },
+    {
+      "metric_code": "GROSS_MARGIN",
+      "name": "Biên lợi nhuận gộp",
+      "f2_label": "Biên lợi nhuận gộp quý hoặc năm",
+      "sector": "NONBANK",
+      "period": ["quy", "nam"],
+      "length_report": "1–5",
+      "expression": "ISA5 / ISA3",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": ["ISA5", "ISA3"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Bản 4 quý khớp RTQ25. ANL GROSS_MARGIN của kỳ quý là bản riêng quý."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / GROSS_MARGIN", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành phi ngân hàng / dòng 25 (STT 16)", "docs/CONG_THUC_TY_SO_CHUAN.md §3"],
+      "field": "gross_margin_quy",
+      "calculation": {
+        "numerator": {"codes": ["ISA5"], "offsets": [0]},
+        "denominator": {"codes": ["ISA3"], "offsets": [0]},
+        "scale": 1
+      }
+    },
+    {
+      "metric_code": "NET_MARGIN",
+      "name": "Biên lợi nhuận ròng",
+      "f2_label": "Biên lợi nhuận ròng quý hoặc năm",
+      "sector": "NONBANK",
+      "period": ["quy", "nam"],
+      "length_report": "1–5",
+      "expression": "ISA22 / ISA3",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": ["ISA22", "ISA3"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["RTQ29 dùng ISA20. F2 dùng LNST cổ đông công ty mẹ ISA22."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / NET_MARGIN", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành phi ngân hàng / dòng 26 (STT 17)", "docs/CONG_THUC_TY_SO_CHUAN.md §3"],
+      "field": "net_margin_quy",
+      "calculation": {
+        "numerator": {"codes": ["ISA22"], "offsets": [0]},
+        "denominator": {"codes": ["ISA3"], "offsets": [0]},
+        "scale": 1
+      }
+    },
+    {
+      "metric_code": "SELLING_EXP_RATIO",
+      "name": "Chi phí bán hàng / DTT",
+      "f2_label": "Chi phí bán hàng / DTT",
+      "sector": "NONBANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "|ISA9| / ISA3",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Trị tuyệt đối ở các hạng tử nằm giữa hai dấu |.",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "SELLING_EXP_RATIO"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / SELLING_EXP_RATIO"]
+    },
+    {
+      "metric_code": "GA_EXP_RATIO",
+      "name": "Chi phí quản lý / DTT",
+      "f2_label": "Chi phí quản lý / DTT",
+      "sector": "NONBANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "|ISA10| / ISA3",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Trị tuyệt đối ở các hạng tử nằm giữa hai dấu |.",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "GA_EXP_RATIO"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / GA_EXP_RATIO"]
+    },
+    {
+      "metric_code": "RETAINED_EARNINGS_TO_EQUITY",
+      "name": "LN chưa phân phối / VCSH",
+      "f2_label": "LN chưa phân phối / VCSH",
+      "sector": "ALL",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA90 / BSA78",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "RETAINED_EARNINGS_TO_EQUITY"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / RETAINED_EARNINGS_TO_EQUITY"]
+    },
+    {
+      "metric_code": "TOTAL_ASSET",
+      "name": "Tổng tài sản",
+      "f2_label": "Tổng tài sản",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA53",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "TOTAL_ASSET"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / TOTAL_ASSET"]
+    },
+    {
+      "metric_code": "TOTAL_ASSET_YOY",
+      "name": "Tăng trưởng tổng tài sản svck",
+      "f2_label": "Tăng trưởng tổng tài sản svck",
+      "sector": "NONBANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "(BSA53[N] − BSA53[N-1]) / |BSA53[N-1]|",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Trị tuyệt đối ở các hạng tử nằm giữa hai dấu |.",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "TOTAL_ASSET_YOY"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / TOTAL_ASSET_YOY"]
+    },
+    {
+      "metric_code": "CHARTER_CAPITAL",
+      "name": "Vốn điều lệ",
+      "f2_label": "Vốn điều lệ",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA80",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "CHARTER_CAPITAL"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / CHARTER_CAPITAL"]
+    },
+    {
+      "metric_code": "CHARTER_CAPITAL_QOQ",
+      "name": "Tăng trưởng vốn điều lệ so quý trước",
+      "f2_label": "Tăng trưởng vốn điều lệ so quý trước",
+      "sector": "NONBANK",
+      "period": ["quy"],
+      "length_report": "1-4",
+      "expression": "(BSA80[Q] − BSA80[Q-1]) / |BSA80[Q-1]|; quý 1 so với quý 4 năm trước",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Trị tuyệt đối ở các hạng tử nằm giữa hai dấu |.",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "CHARTER_CAPITAL_QOQ"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / CHARTER_CAPITAL_QOQ"]
+    },
+    {
+      "metric_code": "LIAB_TO_ASSET",
+      "name": "Tổng nợ / Tổng tài sản",
+      "f2_label": "Tổng nợ / Tổng tài sản",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA54 / BSA53",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "LIAB_TO_ASSET"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / LIAB_TO_ASSET"]
+    },
+    {
+      "metric_code": "DEBT_TO_ASSET",
+      "name": "Nợ vay / Tổng tài sản",
+      "f2_label": "Nợ vay / Tổng tài sản",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "(BSA56 + BSA71) / BSA53",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "DEBT_TO_ASSET"
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / DEBT_TO_ASSET", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành phi ngân hàng / dòng 36 (STT 26)"],
+      "field": "debt_to_assets"
+    },
+    {
+      "metric_code": "LIAB_TO_EQUITY",
+      "name": "Tổng nợ / VCSH",
+      "f2_label": "Tổng nợ / VCSH",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA54 / BSA78",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "LIAB_TO_EQUITY"
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / LIAB_TO_EQUITY", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành phi ngân hàng / dòng 37 (STT 27)"],
+      "field": "liab_to_equity"
+    },
+    {
+      "metric_code": "CASH_TO_ASSET",
+      "name": "Tiền & đầu tư đáo hạn / Tổng TS",
+      "f2_label": "Tiền & đầu tư đáo hạn / Tổng TS",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "(BSA2 + BSA5 + BSA165) / BSA53",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "CASH_TO_ASSET"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / CASH_TO_ASSET"]
+    },
+    {
+      "metric_code": "INVENTORY_TO_ASSET",
+      "name": "Hàng tồn kho / Tổng tài sản",
+      "f2_label": "Hàng tồn kho / Tổng tài sản",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA15 / BSA53",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "INVENTORY_TO_ASSET"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / INVENTORY_TO_ASSET"]
+    },
+    {
+      "metric_code": "RECEIVABLE_TO_ASSET",
+      "name": "Phải thu / Tổng tài sản",
+      "f2_label": "Phải thu / Tổng tài sản",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "(BSA8 + BSA24) / BSA53",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "RECEIVABLE_TO_ASSET"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / RECEIVABLE_TO_ASSET"]
+    },
+    {
+      "metric_code": "FIXED_ASSET_TO_ASSET",
+      "name": "TSCĐ / Tổng tài sản",
+      "f2_label": "TSCĐ / Tổng tài sản",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA29 / BSA53",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "FIXED_ASSET_TO_ASSET"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / FIXED_ASSET_TO_ASSET"]
+    },
+    {
+      "metric_code": "ADVANCE_TO_INVENTORY",
+      "name": "Người mua trả tiền trước / HTK",
+      "f2_label": "Người mua trả tiền trước / HTK",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA58 / BSA15",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "ADVANCE_TO_INVENTORY"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / ADVANCE_TO_INVENTORY"]
+    },
+    {
+      "metric_code": "PROFIT_CORE",
+      "name": "LN hoạt động cốt lõi",
+      "f2_label": "LN hoạt động cốt lõi",
+      "sector": "NONBANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "ISA22 + ISA21 − ISA19 − (ISA6 + ISA7) − ISA102 − ISA14",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu lãi/lỗ. ISA19 và ISA7 là chi phí đã ghi dấu âm.",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_V_STG_IS",
+        "column": ["ISA22", "ISA21", "ISA19", "ISA6", "ISA7", "ISA102", "ISA14"]
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": ["PO dùng LNST hợp nhất cộng chi phí thuế. Mapping cũ lấy trị tuyệt đối của lợi nhuận."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / PROFIT_CORE", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành phi ngân hàng / dòng 15 (STT 11.1)"]
+    },
+    {
+      "metric_code": "PROFIT_FINANCIAL",
+      "name": "LN tài chính",
+      "f2_label": "LN tài chính",
+      "sector": "NONBANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "ISA6 − |ISA7|",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Trị tuyệt đối ở các hạng tử nằm giữa hai dấu |.",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "PROFIT_FINANCIAL"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / PROFIT_FINANCIAL"]
+    },
+    {
+      "metric_code": "PROFIT_ASSOCIATES",
+      "name": "LN từ công ty liên doanh, liên kết",
+      "f2_label": "LN từ công ty liên doanh, liên kết",
+      "sector": "NONBANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "ISA102",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "PROFIT_ASSOCIATES"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / PROFIT_ASSOCIATES"]
+    },
+    {
+      "metric_code": "PROFIT_OTHER",
+      "name": "Lợi nhuận khác",
+      "f2_label": "Lợi nhuận khác",
+      "sector": "NONBANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "ISA14",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "PROFIT_OTHER"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / PROFIT_OTHER"]
+    },
+    {
+      "metric_code": "EPS",
+      "name": "EPS",
+      "f2_label": "EPS",
+      "sector": "ALL",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "ISA22 của kỳ / ORGANIZATION.OUT_STANDING_SHARE (SLCP hiện tại)",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng/cp",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "EPS"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": ["Cơ sở cổ phiếu của chỉ số trên dashboard khác cơ sở đã điều chỉnh của mô hình định giá."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / EPS"],
+      "variants": [
+        {
+          "sector": "BANK",
+          "period": ["quy", "nam"],
+          "length_report": "1–5",
+          "references": ["docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành ngân hàng / dòng 16 (STT 13)", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành ngân hàng / dòng 18 (STT 15)"]
+        },
+        {
+          "sector": "NONBANK",
+          "period": ["quy", "nam"],
+          "length_report": "1–5",
+          "references": ["docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành phi ngân hàng / dòng 20 (STT 12)", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành phi ngân hàng / dòng 22 (STT 14)"]
+        }
+      ]
+    },
+    {
+      "metric_code": "INVENTORY_TURNOVER",
+      "name": "Vòng quay hàng tồn kho (TTM)",
+      "f2_label": "Vòng quay hàng tồn kho (TTM)",
+      "sector": "NONBANK",
+      "period": ["bon_quy"],
+      "length_report": "1-5",
+      "expression": "RTQ17 (RATIO_TTM, dòng chính); quý 4 lấy dòng cả năm",
+      "average_points": null,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "lần",
+      "source": {
+        "kind": "FIIN",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "INVENTORY_TURNOVER"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": ["Dùng LENGTH_REPORT 5 khi quý 4 thiếu chỉ tiêu 4 quý."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / INVENTORY_TURNOVER"]
+    },
+    {
+      "metric_code": "RECEIVABLE_TURNOVER",
+      "name": "Vòng quay phải thu (TTM)",
+      "f2_label": "Vòng quay phải thu (TTM)",
+      "sector": "NONBANK",
+      "period": ["bon_quy"],
+      "length_report": "1-5",
+      "expression": "RTQ15 (RATIO_TTM, dòng chính); quý 4 lấy dòng cả năm",
+      "average_points": null,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "lần",
+      "source": {
+        "kind": "FIIN",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "RECEIVABLE_TURNOVER"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": ["Dùng LENGTH_REPORT 5 khi quý 4 thiếu chỉ tiêu 4 quý."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / RECEIVABLE_TURNOVER"]
+    },
+    {
+      "metric_code": "ROE_TTM",
+      "name": "ROE công ty mẹ 4 quý",
+      "f2_label": "ROE công ty mẹ 4 quý",
+      "sector": "NONBANK",
+      "period": ["bon_quy"],
+      "length_report": "1–4",
+      "expression": "Tổng ISA22 4 quý / bình quân (BSA78 − BSA210) đầu và cuối 4 quý",
+      "average_points": 2,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": ["ISA22"]
+          },
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSA78", "BSA210"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Dùng hai điểm cuối cùng quý năm trước và cuối quý hiện tại. Vốn chủ là vốn chủ công ty mẹ."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / ROE_TTM", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành phi ngân hàng / dòng 31 (STT 22)", "docs/CONG_THUC_TY_SO_CHUAN.md §3"],
+      "field": "roe_bon_quy",
+      "calculation": {
+        "numerator": {"codes": ["ISA22"], "offsets": [-3, -2, -1, 0]},
+        "denominator": {"codes": ["BSA78", "-BSA210"], "offsets": [-4, 0], "average": true, "zero_if_absent": ["BSA210"]},
+        "scale": 1
+      }
+    },
+    {
+      "metric_code": "ROA_TTM",
+      "name": "ROA (LNST hợp nhất)",
+      "f2_label": "ROA (LNST hợp nhất) 4 quý",
+      "sector": "ALL",
+      "period": ["bon_quy"],
+      "length_report": "1–4",
+      "expression": "Tổng ISA20 4 quý / bình quân BSA53 đầu và cuối 4 quý",
+      "average_points": 2,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": ["ISA20"]
+          },
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSA53"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Quyết định Q4 dùng LNST và tài sản hợp nhất cho F2. Bản cũ của PO và mapping dùng ISA22 và trừ NCI ở tài sản.", "Cấm dùng TWO_PAGE_INDICATORS.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / ROA_TTM", "docs/CONG_THUC_TY_SO_CHUAN.md §2–3 (Q4)", "docs/CONG_THUC_TY_SO_CHUAN.md §8.9", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành phi ngân hàng / dòng 32 (STT 23)"],
+      "field": "roa_bon_quy",
+      "calculation": {
+        "numerator": {"codes": ["ISA20"], "offsets": [-3, -2, -1, 0]},
+        "denominator": {"codes": ["BSA53"], "offsets": [-4, 0], "average": true},
+        "scale": 1
+      }
+    },
+    {
+      "metric_code": "INTEREST_EXP_TO_AVG_DEBT",
+      "name": "Chi phí lãi vay bình quân",
+      "f2_label": "Chi phí lãi vay bình quân",
+      "sector": "NONBANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "NOC132 (không có thì |ISA8|) / (((BSA56+BSA71)[N] + (BSA56+BSA71)[N-1]) / 2)",
+      "average_points": 2,
+      "annualisation": 1,
+      "sign": "Trị tuyệt đối ở các hạng tử nằm giữa hai dấu |.",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "INTEREST_EXP_TO_AVG_DEBT"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / INTEREST_EXP_TO_AVG_DEBT"]
+    },
+    {
+      "metric_code": "ASSET_CASH",
+      "name": "Tiền",
+      "f2_label": "Tiền",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA2",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "ASSET_CASH"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / ASSET_CASH"]
+    },
+    {
+      "metric_code": "ASSET_ST_INVESTMENT",
+      "name": "Đầu tư ngắn hạn",
+      "f2_label": "Đầu tư ngắn hạn",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA5",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "ASSET_ST_INVESTMENT"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / ASSET_ST_INVESTMENT"]
+    },
+    {
+      "metric_code": "ASSET_ST_RECEIVABLE",
+      "name": "Phải thu ngắn hạn",
+      "f2_label": "Phải thu ngắn hạn",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA8",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "ASSET_ST_RECEIVABLE"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / ASSET_ST_RECEIVABLE"]
+    },
+    {
+      "metric_code": "ASSET_INVENTORY",
+      "name": "Hàng tồn kho",
+      "f2_label": "Hàng tồn kho",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA15",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "ASSET_INVENTORY"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / ASSET_INVENTORY"]
+    },
+    {
+      "metric_code": "ASSET_BSA290",
+      "name": "BSA290 (hãng không có mô tả)",
+      "f2_label": "BSA290 (hãng không có mô tả)",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA290",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "ASSET_BSA290"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / ASSET_BSA290"]
+    },
+    {
+      "metric_code": "ASSET_OTHER_CURRENT",
+      "name": "Tài sản ngắn hạn khác",
+      "f2_label": "Tài sản ngắn hạn khác",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA18",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "ASSET_OTHER_CURRENT"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / ASSET_OTHER_CURRENT"]
+    },
+    {
+      "metric_code": "ASSET_LT_RECEIVABLE",
+      "name": "Phải thu dài hạn",
+      "f2_label": "Phải thu dài hạn",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA24",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "ASSET_LT_RECEIVABLE"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / ASSET_LT_RECEIVABLE"]
+    },
+    {
+      "metric_code": "ASSET_FIXED",
+      "name": "Tài sản cố định",
+      "f2_label": "Tài sản cố định",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA29",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "ASSET_FIXED"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / ASSET_FIXED"]
+    },
+    {
+      "metric_code": "ASSET_BSA294",
+      "name": "BSA294 (hãng không có mô tả)",
+      "f2_label": "BSA294 (hãng không có mô tả)",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA294",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "ASSET_BSA294"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / ASSET_BSA294"]
+    },
+    {
+      "metric_code": "ASSET_INVESTMENT_PROPERTY",
+      "name": "Bất động sản đầu tư",
+      "f2_label": "Bất động sản đầu tư",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA40",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "ASSET_INVESTMENT_PROPERTY"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / ASSET_INVESTMENT_PROPERTY"]
+    },
+    {
+      "metric_code": "ASSET_LT_WIP",
+      "name": "Tài sản dở dang dài hạn",
+      "f2_label": "Tài sản dở dang dài hạn",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA163",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "ASSET_LT_WIP"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / ASSET_LT_WIP"]
+    },
+    {
+      "metric_code": "ASSET_LT_INVESTMENT",
+      "name": "Đầu tư tài chính dài hạn",
+      "f2_label": "Đầu tư tài chính dài hạn",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA43",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "ASSET_LT_INVESTMENT"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / ASSET_LT_INVESTMENT"]
+    },
+    {
+      "metric_code": "ASSET_OTHER_LT",
+      "name": "Tài sản dài hạn khác",
+      "f2_label": "Tài sản dài hạn khác",
+      "sector": "NONBANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSA49",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "ASSET_OTHER_LT"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / ASSET_OTHER_LT"]
+    },
+    {
+      "metric_code": "CFO",
+      "name": "Lưu chuyển tiền thuần từ HĐKD",
+      "f2_label": "Lưu chuyển tiền thuần từ HĐKD",
+      "sector": "NONBANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "CFA18",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "CFO"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / CFO"]
+    },
+    {
+      "metric_code": "CFO_TO_REVENUE",
+      "name": "CFO / Doanh thu thuần",
+      "f2_label": "CFO / Doanh thu thuần",
+      "sector": "NONBANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "CFA18 / ISA3",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "CFO_TO_REVENUE"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / CFO_TO_REVENUE"]
+    },
+    {
+      "metric_code": "CFI",
+      "name": "Lưu chuyển tiền thuần từ HĐ đầu tư",
+      "f2_label": "Lưu chuyển tiền thuần từ HĐ đầu tư",
+      "sector": "NONBANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "CFA26",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "CFI"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / CFI"]
+    },
+    {
+      "metric_code": "CFF",
+      "name": "Lưu chuyển tiền thuần từ HĐ tài chính",
+      "f2_label": "Lưu chuyển tiền thuần từ HĐ tài chính",
+      "sector": "NONBANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "CFA34",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "CFF"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / CFF"]
+    },
+    {
+      "metric_code": "CAPEX",
+      "name": "Tiền mua sắm TSCĐ & TS dài hạn khác",
+      "f2_label": "Tiền mua sắm TSCĐ & TS dài hạn khác",
+      "sector": "NONBANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "CFA19 (giữ dấu âm = tiền chi ra)",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "CAPEX"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / CAPEX"]
+    },
+    {
+      "metric_code": "PE",
+      "name": "P/E (lịch sử)",
+      "f2_label": "P/E (lịch sử)",
+      "sector": "ALL",
+      "period": ["cuoi_ky"],
+      "length_report": null,
+      "expression": "BASE_PEPB_CAL_DAILY.pe_cal = RTD11 / ISA22 của năm giao dịch",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "lần",
+      "source": {
+        "kind": "FIIN",
+        "table": "ANL_FIN_METRIC_DAILY",
+        "column": "VALUE",
+        "metric_code": "PE"
+      },
+      "used_in": ["F2", "gói viết", "định giá"],
+      "traps": ["Kỳ theo ngày giao dịch. Bội số dùng để định giá theo hợp đồng riêng của lượt chạy."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / PE"]
+    },
+    {
+      "metric_code": "PB",
+      "name": "P/B (lịch sử)",
+      "f2_label": "P/B (lịch sử)",
+      "sector": "ALL",
+      "period": ["cuoi_ky"],
+      "length_report": null,
+      "expression": "BASE_PEPB_CAL_DAILY.pb_cal = RTD11 / (BSA78 − BSA210) của năm giao dịch",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "lần",
+      "source": {
+        "kind": "FIIN",
+        "table": "ANL_FIN_METRIC_DAILY",
+        "column": "VALUE",
+        "metric_code": "PB"
+      },
+      "used_in": ["F2", "gói viết", "định giá"],
+      "traps": ["Kỳ theo ngày giao dịch. Bội số dùng để định giá theo hợp đồng riêng của lượt chạy."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / PB"]
+    },
+    {
+      "metric_code": "PS",
+      "name": "P/S (lịch sử)",
+      "f2_label": "P/S (lịch sử)",
+      "sector": "ALL",
+      "period": ["cuoi_ky"],
+      "length_report": null,
+      "expression": "BASE_PEPB_CAL_DAILY.ps_cal = RTD11 / ISA3 của năm giao dịch (bảo hiểm: ISI64)",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "lần",
+      "source": {
+        "kind": "FIIN",
+        "table": "ANL_FIN_METRIC_DAILY",
+        "column": "VALUE",
+        "metric_code": "PS"
+      },
+      "used_in": ["F2", "gói viết", "định giá"],
+      "traps": ["Kỳ theo ngày giao dịch. Bội số dùng để định giá theo hợp đồng riêng của lượt chạy."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / PS"]
+    },
+    {
+      "metric_code": "PE_TTM",
+      "name": "P/E TTM (so sánh cùng ngành)",
+      "f2_label": "P/E TTM (so sánh cùng ngành)",
+      "sector": "ALL",
+      "period": ["cuoi_ky"],
+      "length_report": null,
+      "expression": "RATIO_TTM_DAILY.RTD21",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "lần",
+      "source": {
+        "kind": "FIIN",
+        "table": "ANL_FIN_METRIC_DAILY",
+        "column": "VALUE",
+        "metric_code": "PE_TTM"
+      },
+      "used_in": ["F2", "gói viết", "định giá"],
+      "traps": ["Kỳ theo ngày giao dịch. Bội số dùng để định giá theo hợp đồng riêng của lượt chạy."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / PE_TTM"]
+    },
+    {
+      "metric_code": "PB_TTM",
+      "name": "P/B TTM (so sánh cùng ngành)",
+      "f2_label": "P/B TTM (so sánh cùng ngành)",
+      "sector": "ALL",
+      "period": ["cuoi_ky"],
+      "length_report": null,
+      "expression": "RATIO_TTM_DAILY.RTD25",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "lần",
+      "source": {
+        "kind": "FIIN",
+        "table": "ANL_FIN_METRIC_DAILY",
+        "column": "VALUE",
+        "metric_code": "PB_TTM"
+      },
+      "used_in": ["F2", "gói viết", "định giá"],
+      "traps": ["Kỳ theo ngày giao dịch. Bội số dùng để định giá theo hợp đồng riêng của lượt chạy."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / PB_TTM"]
+    },
+    {
+      "metric_code": "PS_TTM",
+      "name": "P/S TTM (so sánh cùng ngành)",
+      "f2_label": "P/S TTM (so sánh cùng ngành)",
+      "sector": "ALL",
+      "period": ["cuoi_ky"],
+      "length_report": null,
+      "expression": "RATIO_TTM_DAILY.RTD26",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "lần",
+      "source": {
+        "kind": "FIIN",
+        "table": "ANL_FIN_METRIC_DAILY",
+        "column": "VALUE",
+        "metric_code": "PS_TTM"
+      },
+      "used_in": ["F2", "gói viết", "định giá"],
+      "traps": ["Kỳ theo ngày giao dịch. Bội số dùng để định giá theo hợp đồng riêng của lượt chạy."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / PS_TTM"]
+    },
+    {
+      "metric_code": "TOTAL_OPERATING_INCOME",
+      "name": "Tổng thu nhập hoạt động",
+      "f2_label": "Tổng thu nhập hoạt động",
+      "sector": "BANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "ISB38",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "TOTAL_OPERATING_INCOME"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / TOTAL_OPERATING_INCOME"]
+    },
+    {
+      "metric_code": "TOTAL_OPERATING_INCOME_YOY",
+      "name": "Tăng trưởng tổng thu nhập svck",
+      "f2_label": "Tăng trưởng tổng thu nhập svck",
+      "sector": "BANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "(ISB38[N] − ISB38[N-1]) / |ISB38[N-1]|",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Trị tuyệt đối ở các hạng tử nằm giữa hai dấu |.",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "TOTAL_OPERATING_INCOME_YOY"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / TOTAL_OPERATING_INCOME_YOY"]
+    },
+    {
+      "metric_code": "NET_INTEREST_INCOME",
+      "name": "Thu nhập lãi thuần",
+      "f2_label": "Thu nhập lãi thuần",
+      "sector": "BANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "ISB27",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "NET_INTEREST_INCOME"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / NET_INTEREST_INCOME"]
+    },
+    {
+      "metric_code": "NET_INTEREST_INCOME_YOY",
+      "name": "Tăng trưởng thu nhập lãi thuần svck",
+      "f2_label": "Tăng trưởng thu nhập lãi thuần svck",
+      "sector": "BANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "(ISB27[N] − ISB27[N-1]) / |ISB27[N-1]|",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Trị tuyệt đối ở các hạng tử nằm giữa hai dấu |.",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "NET_INTEREST_INCOME_YOY"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / NET_INTEREST_INCOME_YOY"]
+    },
+    {
+      "metric_code": "NON_INTEREST_INCOME",
+      "name": "Thu nhập ngoài lãi",
+      "f2_label": "Thu nhập ngoài lãi",
+      "sector": "BANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "ISB38 − ISB27",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "NON_INTEREST_INCOME"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / NON_INTEREST_INCOME"]
+    },
+    {
+      "metric_code": "NON_INTEREST_INCOME_YOY",
+      "name": "Tăng trưởng thu nhập ngoài lãi svck",
+      "f2_label": "Tăng trưởng thu nhập ngoài lãi svck",
+      "sector": "BANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "tăng trưởng của (ISB38 − ISB27)",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "NON_INTEREST_INCOME_YOY"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / NON_INTEREST_INCOME_YOY"]
+    },
+    {
+      "metric_code": "NET_FEE_INCOME",
+      "name": "Lãi thuần từ hoạt động dịch vụ",
+      "f2_label": "Lãi thuần từ hoạt động dịch vụ",
+      "sector": "BANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "ISB30",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "NET_FEE_INCOME"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / NET_FEE_INCOME"]
+    },
+    {
+      "metric_code": "NET_FEE_INCOME_YOY",
+      "name": "Tăng trưởng lãi thuần dịch vụ svck",
+      "f2_label": "Tăng trưởng lãi thuần dịch vụ svck",
+      "sector": "BANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "(ISB30[N] − ISB30[N-1]) / |ISB30[N-1]|",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Trị tuyệt đối ở các hạng tử nằm giữa hai dấu |.",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "NET_FEE_INCOME_YOY"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / NET_FEE_INCOME_YOY"]
+    },
+    {
+      "metric_code": "PBT",
+      "name": "Tổng lợi nhuận trước thuế",
+      "f2_label": "Tổng lợi nhuận trước thuế",
+      "sector": "BANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "ISA16",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "PBT"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / PBT"]
+    },
+    {
+      "metric_code": "PBT_YOY",
+      "name": "Tăng trưởng LN trước thuế svck",
+      "f2_label": "Tăng trưởng LN trước thuế svck",
+      "sector": "BANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "(ISA16[N] − ISA16[N-1]) / |ISA16[N-1]|",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Trị tuyệt đối ở các hạng tử nằm giữa hai dấu |.",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "PBT_YOY"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / PBT_YOY"]
+    },
+    {
+      "metric_code": "EPS_TTM",
+      "name": "EPS 4 quý gần nhất",
+      "f2_label": "EPS 4 quý gần nhất",
+      "sector": "BANK",
+      "period": ["bon_quy"],
+      "length_report": "1-4",
+      "expression": "ISA22 cộng 4 quý gần nhất / ORGANIZATION.OUT_STANDING_SHARE",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng/cp",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "EPS_TTM"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": ["Định giá dùng EPS và số cổ phiếu theo cơ sở của lượt chạy."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / EPS_TTM"]
+    },
+    {
+      "metric_code": "NIM",
+      "name": "Biên lãi thuần",
+      "f2_label": "NIM năm",
+      "sector": "BANK",
+      "period": ["nam"],
+      "length_report": "5",
+      "expression": "RYQ44 (bằng RTQ44 ở LENGTH_REPORT 5)",
+      "average_points": 4,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "FIIN",
+        "table": "RATIO_YEAR",
+        "column": "RYQ44",
+        "multiplier": 100,
+        "dashboard": {
+          "kind": "FIIN",
+          "table": "ANL_FIN_METRIC_PERIOD",
+          "column": "VALUE",
+          "metric_code": "NIM",
+          "multiplier": 100
+        }
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Chỉ dùng LENGTH_REPORT 5."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / NIM", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành ngân hàng / dòng 21 (STT 17)", "docs/CONG_THUC_TY_SO_CHUAN.md §2"],
+      "field": "nim"
+    },
+    {
+      "metric_code": "NIM_TTM",
+      "name": "Biên lãi thuần",
+      "f2_label": "Biên lãi thuần 4 quý",
+      "sector": "BANK",
+      "period": ["bon_quy"],
+      "length_report": "1–4",
+      "expression": "RTQ44 = tổng ISB27 4 quý / bình quân 4 số cuối quý RTQ62",
+      "average_points": 4,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "FIIN",
+        "table": "RATIO_TTM",
+        "column": "RTQ44",
+        "multiplier": 100,
+        "q4_length_report": 5,
+        "dashboard": {
+          "kind": "FIIN",
+          "table": "ANL_FIN_METRIC_PERIOD",
+          "column": "VALUE",
+          "metric_code": "NIM_TTM",
+          "multiplier": 100
+        }
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Nếu Q4 thiếu số FIIN 4 quý, lấy LENGTH_REPORT 5 của cùng năm.", "BSB104 gộp. BSB98 và BSB106 đã trừ dự phòng. Loại BSB99, BSB261, BSB107 và BSB108.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / NIM_TTM", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành ngân hàng / dòng 22 (STT 18)", "docs/CONG_THUC_TY_SO_CHUAN.md §8.3"],
+      "field": "nim",
+      "calculation": {
+        "numerator": {"codes": ["ISB27"], "offsets": [-3, -2, -1, 0]},
+        "denominator": {"codes": ["BSB97", "BSB98", "BSB104", "BSB106"], "offsets": [-3, -2, -1, 0], "average": true},
+        "scale": 1
+      },
+      "check_only": true
+    },
+    {
+      "metric_code": "YOEA",
+      "name": "Lợi suất tài sản sinh lãi",
+      "f2_label": "Lợi suất tài sản sinh lãi 4 quý",
+      "sector": "BANK",
+      "period": ["bon_quy"],
+      "length_report": "1–4",
+      "expression": "RTQ45 = tổng ISB25 4 quý / bình quân 4 số cuối quý RTQ62",
+      "average_points": 4,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "FIIN",
+        "table": "RATIO_TTM",
+        "column": "RTQ45",
+        "multiplier": 100,
+        "q4_length_report": 5,
+        "dashboard": {
+          "kind": "FIIN",
+          "table": "ANL_FIN_METRIC_PERIOD",
+          "column": "VALUE",
+          "metric_code": "YOEA",
+          "multiplier": 100
+        }
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Nếu Q4 thiếu số FIIN 4 quý, lấy LENGTH_REPORT 5 của cùng năm.", "BSB104 gộp. BSB98 và BSB106 đã trừ dự phòng. Loại BSB99, BSB261, BSB107 và BSB108.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / YOEA", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành ngân hàng / dòng 23 (STT 19)", "docs/CONG_THUC_TY_SO_CHUAN.md §8.4"],
+      "field": "yoea",
+      "calculation": {
+        "numerator": {"codes": ["ISB25"], "offsets": [-3, -2, -1, 0]},
+        "denominator": {"codes": ["BSB97", "BSB98", "BSB104", "BSB106"], "offsets": [-3, -2, -1, 0], "average": true},
+        "scale": 1
+      },
+      "check_only": true
+    },
+    {
+      "metric_code": "COF",
+      "name": "Chi phí vốn",
+      "f2_label": "Chi phí vốn 4 quý",
+      "sector": "BANK",
+      "period": ["bon_quy"],
+      "length_report": "1–4",
+      "expression": "−RTQ46 = tổng |ISB26| 4 quý / bình quân 4 số cuối quý RTQ63",
+      "average_points": 4,
+      "annualisation": 1,
+      "sign": "FIIN lưu âm. Đổi dấu khi đọc RTQ46. Tự kiểm bằng trị tuyệt đối từng ISB26.",
+      "unit": "%",
+      "source": {
+        "kind": "FIIN",
+        "table": "RATIO_TTM",
+        "column": "RTQ46",
+        "multiplier": -100,
+        "q4_length_report": 5,
+        "dashboard": {
+          "kind": "FIIN",
+          "table": "ANL_FIN_METRIC_PERIOD",
+          "column": "VALUE",
+          "metric_code": "COF",
+          "multiplier": 100
+        }
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Nếu Q4 thiếu số FIIN 4 quý, lấy LENGTH_REPORT 5 của cùng năm.", "BSB111 có cột nhưng để trống khi không phát sinh. Thiếu cả cột thì thiếu mẫu số."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / COF", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành ngân hàng / dòng 24 (STT 20)", "docs/CONG_THUC_TY_SO_CHUAN.md §8.5"],
+      "field": "cof",
+      "calculation": {
+        "numerator": {"codes": ["ISB26"], "offsets": [-3, -2, -1, 0], "absolute": true},
+        "denominator": {"codes": ["BSB111", "BSB112", "BSB113", "BSB116"], "offsets": [-3, -2, -1, 0], "average": true, "zero_if_null": ["BSB111"]},
+        "scale": 1
+      },
+      "check_only": true
+    },
+    {
+      "metric_code": "NON_INTEREST_INCOME_TO_TOI",
+      "name": "Thu nhập ngoài lãi / Tổng thu nhập",
+      "f2_label": "Thu nhập ngoài lãi / Tổng thu nhập",
+      "sector": "BANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "1 − ISB27 / ISB38",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "NON_INTEREST_INCOME_TO_TOI"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / NON_INTEREST_INCOME_TO_TOI"]
+    },
+    {
+      "metric_code": "NET_INTEREST_INCOME_TO_TOI",
+      "name": "Thu nhập lãi thuần / Tổng thu nhập",
+      "f2_label": "Thu nhập lãi thuần / Tổng thu nhập",
+      "sector": "BANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "ISB27 / ISB38",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "NET_INTEREST_INCOME_TO_TOI"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / NET_INTEREST_INCOME_TO_TOI"]
+    },
+    {
+      "metric_code": "NET_FEE_INCOME_TO_TOI",
+      "name": "Thu nhập dịch vụ / Tổng thu nhập",
+      "f2_label": "Thu nhập dịch vụ / Tổng thu nhập",
+      "sector": "BANK",
+      "period": ["quy", "nam"],
+      "length_report": "1-5",
+      "expression": "ISB30 / ISB38",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "NET_FEE_INCOME_TO_TOI"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / NET_FEE_INCOME_TO_TOI"]
+    },
+    {
+      "metric_code": "CIR",
+      "name": "CIR",
+      "f2_label": "CIR",
+      "sector": "BANK",
+      "period": ["quy", "nam"],
+      "length_report": "1–5",
+      "expression": "−ISB39 / ISB38",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Đổi dấu ISB39",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": ["ISB39", "ISB38"]
+          }
+        ],
+        "dashboard": {
+          "kind": "FIIN",
+          "table": "ANL_FIN_METRIC_PERIOD",
+          "column": "VALUE",
+          "metric_code": "CIR",
+          "multiplier": 100
+        }
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Dòng KQKD Q4 là số riêng quý. Số cả năm không thay số riêng quý. CIR từ ANL tại Q4 là CIR năm.", "Cấm dùng TWO_PAGE_INDICATORS."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / CIR", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành ngân hàng / dòng 28 (STT 24)", "docs/CONG_THUC_TY_SO_CHUAN.md §8.6"],
+      "field": "cir_quy",
+      "calculation": {
+        "numerator": {"codes": ["-ISB39"], "offsets": [0]},
+        "denominator": {"codes": ["ISB38"], "offsets": [0]},
+        "scale": 1
+      }
+    },
+    {
+      "metric_code": "PROVISION_TO_PPOP",
+      "name": "Chi phí dự phòng trên lợi nhuận trước dự phòng",
+      "f2_label": "Chi phí dự phòng trên lợi nhuận trước dự phòng",
+      "sector": "BANK",
+      "period": ["quy", "nam"],
+      "length_report": "1–5",
+      "expression": "−ISB41 / ISB40",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Đổi dấu ISB41",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": ["ISB41", "ISB40"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["ISB41 dương khi hoàn nhập ròng, tỷ số khi đó âm.", "Dòng KQKD Q4 là số riêng quý. Số cả năm không thay số riêng quý."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / PROVISION_TO_PPOP", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành ngân hàng / dòng 29 (STT 25)", "docs/CONG_THUC_TY_SO_CHUAN.md §8.7"],
+      "field": "provision_to_ppop",
+      "calculation": {
+        "numerator": {"codes": ["-ISB41"], "offsets": [0]},
+        "denominator": {"codes": ["ISB40"], "offsets": [0]},
+        "scale": 1
+      }
+    },
+    {
+      "metric_code": "LLR",
+      "name": "Tỷ lệ bao phủ nợ xấu",
+      "f2_label": "Tỷ lệ bao phủ nợ xấu",
+      "sector": "BANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1–5",
+      "expression": "|BSB105| / (NOB42 + NOB43 + NOB44)",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Trị tuyệt đối BSB105",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSB105"]
+          },
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_NOTE_BANK",
+            "column": ["NOB42", "NOB43", "NOB44"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Bẫy onlyforbank_backup_ratio chia dư nợ cho vay.", "Cấm dùng TWO_PAGE_INDICATORS.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / LLR", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành ngân hàng / dòng 30 (STT 26)", "docs/CONG_THUC_TY_SO_CHUAN.md §2"],
+      "field": "coverage",
+      "calculation": {
+        "numerator": {"codes": ["BSB105"], "offsets": [0], "absolute": true},
+        "denominator": {"codes": ["NOB42", "NOB43", "NOB44"], "offsets": [0]},
+        "scale": 1
+      }
+    },
+    {
+      "metric_code": "INTEREST_RECEIVABLE_TO_AVG_INTEREST_INCOME",
+      "name": "Lãi phí phải thu / TN lãi bình quân năm",
+      "f2_label": "Lãi phí phải thu / TN lãi bình quân năm",
+      "sector": "BANK",
+      "period": ["nam"],
+      "length_report": "5",
+      "expression": "BSB265 / ((ISB25[N] + ISB25[N-1]) / 2)",
+      "average_points": 2,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "INTEREST_RECEIVABLE_TO_AVG_INTEREST_INCOME"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / INTEREST_RECEIVABLE_TO_AVG_INTEREST_INCOME"]
+    },
+    {
+      "metric_code": "NPL",
+      "name": "Tỷ lệ nợ xấu",
+      "f2_label": "Tỷ lệ nợ xấu",
+      "sector": "BANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1–5",
+      "expression": "(NOB42 + NOB43 + NOB44) / BSB104",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_NOTE_BANK",
+            "column": ["NOB42", "NOB43", "NOB44"]
+          },
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSB104"]
+          }
+        ],
+        "dashboard": {
+          "kind": "FIIN",
+          "table": "ANL_FIN_METRIC_PERIOD",
+          "column": "VALUE",
+          "metric_code": "NPL",
+          "multiplier": 100
+        }
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Cấm dùng TWO_PAGE_INDICATORS.", "FIIN RTQ58 là nguồn đối chiếu.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / NPL", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành ngân hàng / dòng 32 (STT 28)", "docs/CONG_THUC_TY_SO_CHUAN.md §2"],
+      "field": "npl",
+      "calculation": {
+        "numerator": {"codes": ["NOB42", "NOB43", "NOB44"], "offsets": [0]},
+        "denominator": {"codes": ["BSB104"], "offsets": [0]},
+        "scale": 1
+      }
+    },
+    {
+      "metric_code": "GROUP2_LOAN_RATIO",
+      "name": "Tỷ lệ nợ nhóm 2",
+      "f2_label": "Tỷ lệ nợ nhóm 2",
+      "sector": "BANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1–5",
+      "expression": "NOB41 / BSB104",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_NOTE_BANK",
+            "column": ["NOB41"]
+          },
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSB104"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["onlyforbank_group_debt_ratio gồm nhóm 2–5.", "Cấm dùng TWO_PAGE_INDICATORS.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / GROUP2_LOAN_RATIO", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành ngân hàng / dòng 33 (STT 29)", "docs/CONG_THUC_TY_SO_CHUAN.md §8.11"],
+      "field": "group2",
+      "calculation": {
+        "numerator": {"codes": ["NOB41"], "offsets": [0]},
+        "denominator": {"codes": ["BSB104"], "offsets": [0]},
+        "scale": 1
+      }
+    },
+    {
+      "metric_code": "LDR",
+      "name": "Tỷ lệ cho vay trên tiền gửi (LDR)",
+      "f2_label": "Tỷ lệ cho vay trên tiền gửi (LDR)",
+      "sector": "BANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1–5",
+      "expression": "RTQ57 kỳ quý hoặc RYQ57 kỳ năm. Đối chiếu và tính khi nguồn FIIN thiếu bằng BSB104 / BSB113",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "FIIN",
+        "table": "RATIO_TTM",
+        "column": "RTQ57",
+        "multiplier": 100,
+        "q4_length_report": 5,
+        "annual": {
+          "table": "RATIO_YEAR",
+          "column": "RYQ57"
+        },
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSB104", "BSB113"]
+          }
+        ],
+        "dashboard": {
+          "kind": "FIIN",
+          "table": "ANL_FIN_METRIC_PERIOD",
+          "column": "VALUE",
+          "metric_code": "LDR",
+          "multiplier": 100
+        }
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Đối chiếu RTQ57 kỳ quý hoặc RYQ57 kỳ năm. Dư nợ khách hàng lấy số gộp.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / LDR", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành ngân hàng / dòng 35 (STT 31)", "docs/CONG_THUC_TY_SO_CHUAN.md §2"],
+      "field": "ldr",
+      "calculation": {
+        "numerator": {"codes": ["BSB104"], "offsets": [0]},
+        "denominator": {"codes": ["BSB113"], "offsets": [0]},
+        "scale": 1
+      }
+    },
+    {
+      "metric_code": "CUSTOMER_LOANS",
+      "name": "Cho vay khách hàng",
+      "f2_label": "Cho vay khách hàng",
+      "sector": "BANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSB104",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "CUSTOMER_LOANS"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / CUSTOMER_LOANS"]
+    },
+    {
+      "metric_code": "CUSTOMER_LOANS_YOY",
+      "name": "Tăng trưởng dư nợ cho vay khách hàng cùng kỳ",
+      "f2_label": "Tăng trưởng dư nợ cho vay khách hàng cùng kỳ",
+      "sector": "BANK",
+      "period": ["quy", "nam"],
+      "length_report": "1–5",
+      "expression": "BSB104 cuối kỳ / BSB104 cùng kỳ − 1",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSB104"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["TWO_PAGE_INDICATORS.credit_growth và loan_growth là QoQ ở Q1–Q3 và là số cả năm ở Q4.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / CUSTOMER_LOANS_YOY", "docs/CONG_THUC_TY_SO_CHUAN.md §2", "docs/CONG_THUC_TY_SO_CHUAN.md §6", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành ngân hàng / dòng 39 (STT 35)"],
+      "field": "credit_growth",
+      "calculation": {
+        "numerator": {"codes": ["BSB104"], "offsets": [0]},
+        "denominator": {"codes": ["BSB104"], "offsets": [-4]},
+        "scale": 1,
+        "subtract_one": true
+      }
+    },
+    {
+      "metric_code": "CUSTOMER_DEPOSITS",
+      "name": "Tiền gửi của khách hàng",
+      "f2_label": "Tiền gửi của khách hàng",
+      "sector": "BANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSB113",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "CUSTOMER_DEPOSITS"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / CUSTOMER_DEPOSITS"]
+    },
+    {
+      "metric_code": "CUSTOMER_DEPOSITS_YOY",
+      "name": "Tăng trưởng tiền gửi khách hàng cùng kỳ",
+      "f2_label": "Tăng trưởng tiền gửi khách hàng cùng kỳ",
+      "sector": "BANK",
+      "period": ["quy", "nam"],
+      "length_report": "1–5",
+      "expression": "BSB113 cuối kỳ / BSB113 cùng kỳ − 1",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSB113"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["TWO_PAGE_INDICATORS.credit_growth và loan_growth là QoQ ở Q1–Q3 và là số cả năm ở Q4.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / CUSTOMER_DEPOSITS_YOY", "docs/CONG_THUC_TY_SO_CHUAN.md §2", "docs/CONG_THUC_TY_SO_CHUAN.md §6", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành ngân hàng / dòng 39 (STT 35)"],
+      "field": "deposit_growth",
+      "calculation": {
+        "numerator": {"codes": ["BSB113"], "offsets": [0]},
+        "denominator": {"codes": ["BSB113"], "offsets": [-4]},
+        "scale": 1,
+        "subtract_one": true
+      }
+    },
+    {
+      "metric_code": "LOAN_TO_ASSET",
+      "name": "Cho vay khách hàng / Tổng tài sản",
+      "f2_label": "Cho vay khách hàng / Tổng tài sản",
+      "sector": "BANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSB104 / BSA53",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "LOAN_TO_ASSET"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / LOAN_TO_ASSET"]
+    },
+    {
+      "metric_code": "SECURITIES_TO_ASSET",
+      "name": "CK đầu tư & kinh doanh / Tổng tài sản",
+      "f2_label": "CK đầu tư & kinh doanh / Tổng tài sản",
+      "sector": "BANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "(BSB99 + BSB106) / BSA53",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "SECURITIES_TO_ASSET"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / SECURITIES_TO_ASSET"]
+    },
+    {
+      "metric_code": "OTHER_ASSET_TO_ASSET",
+      "name": "Tài sản Có khác / Tổng tài sản",
+      "f2_label": "Tài sản Có khác / Tổng tài sản",
+      "sector": "BANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "BSB110 / BSA53",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "OTHER_ASSET_TO_ASSET"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / OTHER_ASSET_TO_ASSET"]
+    },
+    {
+      "metric_code": "RE_LOAN_TO_LOAN",
+      "name": "Cho vay BĐS / Dư nợ cho vay",
+      "f2_label": "Cho vay BĐS / Dư nợ cho vay",
+      "sector": "BANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1-5",
+      "expression": "NOB35 / BSB104",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "table": "ANL_FIN_METRIC_PERIOD",
+        "column": "VALUE",
+        "metric_code": "RE_LOAN_TO_LOAN"
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": [],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / RE_LOAN_TO_LOAN"]
+    },
+    {
+      "metric_code": "NIM_QUARTER",
+      "name": "Biên lãi thuần",
+      "f2_label": "Biên lãi thuần quý quy năm",
+      "sector": "BANK",
+      "period": ["quy"],
+      "length_report": "1–4",
+      "expression": "ISB27 × 4 / bình quân đầu và cuối quý của RTQ62 (BSB97 + BSB98 + BSB104 + BSB106)",
+      "average_points": 2,
+      "annualisation": 4,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": ["ISB27"]
+          },
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSB97", "BSB98", "BSB104", "BSB106"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["BSB104 gộp. BSB98 và BSB106 đã trừ dự phòng. Loại BSB99, BSB261, BSB107 và BSB108.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4.", "Dòng KQKD Q4 là số riêng quý. Số cả năm không thay số riêng quý."],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §8.1–2"],
+      "field": "nim_quy",
+      "calculation": {
+        "numerator": {"codes": ["ISB27"], "offsets": [0]},
+        "denominator": {"codes": ["BSB97", "BSB98", "BSB104", "BSB106"], "offsets": [-1, 0], "average": true},
+        "scale": 4
+      }
+    },
+    {
+      "metric_code": "YOEA_QUARTER",
+      "name": "Lợi suất tài sản sinh lãi",
+      "f2_label": "Lợi suất tài sản sinh lãi quý quy năm",
+      "sector": "BANK",
+      "period": ["quy"],
+      "length_report": "1–4",
+      "expression": "ISB25 × 4 / bình quân đầu và cuối quý của RTQ62 (BSB97 + BSB98 + BSB104 + BSB106)",
+      "average_points": 2,
+      "annualisation": 4,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": ["ISB25"]
+          },
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSB97", "BSB98", "BSB104", "BSB106"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["BSB104 gộp. BSB98 và BSB106 đã trừ dự phòng. Loại BSB99, BSB261, BSB107 và BSB108.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4.", "Dòng KQKD Q4 là số riêng quý. Số cả năm không thay số riêng quý."],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §8.4"],
+      "field": "yoea_quy",
+      "calculation": {
+        "numerator": {"codes": ["ISB25"], "offsets": [0]},
+        "denominator": {"codes": ["BSB97", "BSB98", "BSB104", "BSB106"], "offsets": [-1, 0], "average": true},
+        "scale": 4
+      }
+    },
+    {
+      "metric_code": "COF_QUARTER",
+      "name": "Chi phí vốn",
+      "f2_label": "Chi phí vốn quý quy năm",
+      "sector": "BANK",
+      "period": ["quy"],
+      "length_report": "1–4",
+      "expression": "|ISB26| × 4 / bình quân đầu và cuối quý của RTQ63 (BSB111 + BSB112 + BSB113 + BSB116)",
+      "average_points": 2,
+      "annualisation": 4,
+      "sign": "Trị tuyệt đối ISB26",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": ["ISB26"]
+          },
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSB111", "BSB112", "BSB113", "BSB116"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4.", "Dòng KQKD Q4 là số riêng quý. Số cả năm không thay số riêng quý.", "BSB111 có cột nhưng để trống khi không phát sinh. Thiếu cả cột thì thiếu mẫu số."],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §8.5"],
+      "field": "cof_quy",
+      "calculation": {
+        "numerator": {"codes": ["ISB26"], "offsets": [0], "absolute": true},
+        "denominator": {"codes": ["BSB111", "BSB112", "BSB113", "BSB116"], "offsets": [-1, 0], "average": true, "zero_if_null": ["BSB111"]},
+        "scale": 4
+      }
+    },
+    {
+      "metric_code": "CREDIT_COST_QUARTER",
+      "name": "Chi phí tín dụng",
+      "f2_label": "Chi phí tín dụng quý quy năm",
+      "sector": "BANK",
+      "period": ["quy"],
+      "length_report": "1–4",
+      "expression": "−ISB41 × 4 / bình quân đầu và cuối quý của BSB104",
+      "average_points": 2,
+      "annualisation": 4,
+      "sign": "Đổi dấu ISB41",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": ["ISB41"]
+          },
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSB104"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["ISB41 dương khi hoàn nhập ròng, tỷ số khi đó âm.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4.", "Dòng KQKD Q4 là số riêng quý. Số cả năm không thay số riêng quý."],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §8.7"],
+      "field": "credit_cost_quy",
+      "calculation": {
+        "numerator": {"codes": ["-ISB41"], "offsets": [0]},
+        "denominator": {"codes": ["BSB104"], "offsets": [-1, 0], "average": true},
+        "scale": 4
+      }
+    },
+    {
+      "metric_code": "ROE_PARENT_QUARTER",
+      "name": "ROE công ty mẹ",
+      "f2_label": "ROE công ty mẹ quý quy năm",
+      "sector": "ALL",
+      "period": ["quy"],
+      "length_report": "1–4",
+      "expression": "ISA22 × 4 / bình quân đầu và cuối quý của (BSA78 − BSA210)",
+      "average_points": 2,
+      "annualisation": 4,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": ["ISA22"]
+          },
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSA78", "BSA210"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Trừ lợi ích cổ đông không kiểm soát.", "Cấm dùng TWO_PAGE_INDICATORS.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4.", "Dòng KQKD Q4 là số riêng quý. Số cả năm không thay số riêng quý."],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §2", "docs/CONG_THUC_TY_SO_CHUAN.md §8.9"],
+      "field": "roe_quy",
+      "calculation": {
+        "numerator": {"codes": ["ISA22"], "offsets": [0]},
+        "denominator": {"codes": ["BSA78", "-BSA210"], "offsets": [-1, 0], "average": true, "zero_if_absent": ["BSA210"]},
+        "scale": 4
+      }
+    },
+    {
+      "metric_code": "RTQ12",
+      "name": "ROE gồm cổ đông thiểu số",
+      "f2_label": "ROE gồm cổ đông thiểu số 4 quý",
+      "sector": "BANK",
+      "period": ["bon_quy"],
+      "length_report": "1–4",
+      "expression": "RTQ12 = tổng ISA22 4 quý / bình quân 4 số cuối quý BSA78",
+      "average_points": 4,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "FIIN",
+        "table": "RATIO_TTM",
+        "column": "RTQ12",
+        "multiplier": 100,
+        "q4_length_report": 5
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Nếu Q4 thiếu số FIIN 4 quý, lấy LENGTH_REPORT 5 của cùng năm.", "Mẫu số gồm lợi ích cổ đông không kiểm soát. Định giá P/B dùng ROE công ty mẹ.", "Cấm dùng TWO_PAGE_INDICATORS."],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §2 (C1)", "docs/CONG_THUC_TY_SO_CHUAN.md §8.9"],
+      "field": "roe",
+      "calculation": {
+        "numerator": {"codes": ["ISA22"], "offsets": [-3, -2, -1, 0]},
+        "denominator": {"codes": ["BSA78"], "offsets": [-3, -2, -1, 0], "average": true},
+        "scale": 1
+      },
+      "check_only": true
+    },
+    {
+      "metric_code": "CREDIT_COST_TTM",
+      "name": "Chi phí tín dụng",
+      "f2_label": "Chi phí tín dụng 4 quý",
+      "sector": "BANK",
+      "period": ["bon_quy"],
+      "length_report": "1–4",
+      "expression": "−RTQ61 = −tổng ISB41 4 quý / bình quân 4 số cuối quý BSB104",
+      "average_points": 4,
+      "annualisation": 1,
+      "sign": "Đổi dấu RTQ61",
+      "unit": "%",
+      "source": {
+        "kind": "FIIN",
+        "table": "RATIO_TTM",
+        "column": "RTQ61",
+        "multiplier": -100,
+        "q4_length_report": 5
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Nếu Q4 thiếu số FIIN 4 quý, lấy LENGTH_REPORT 5 của cùng năm.", "ISB41 dương khi hoàn nhập ròng, tỷ số khi đó âm."],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §8.7"],
+      "field": "credit_cost",
+      "calculation": {
+        "numerator": {"codes": ["-ISB41"], "offsets": [-3, -2, -1, 0]},
+        "denominator": {"codes": ["BSB104"], "offsets": [-3, -2, -1, 0], "average": true},
+        "scale": 1
+      },
+      "check_only": true
+    },
+    {
+      "metric_code": "RTQ14",
+      "name": "ROA lịch sử của FIIN",
+      "f2_label": "ROA lịch sử của FIIN",
+      "sector": "BANK",
+      "period": ["bon_quy"],
+      "length_report": "1–4",
+      "expression": "RTQ14",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "FIIN",
+        "table": "RATIO_TTM",
+        "column": "RTQ14",
+        "multiplier": 100,
+        "q4_length_report": 5
+      },
+      "used_in": ["đối chiếu lịch sử"],
+      "traps": ["Nếu Q4 thiếu số FIIN 4 quý, lấy LENGTH_REPORT 5 của cùng năm.", "F2 dùng ROA_TTM theo LNST và tài sản hợp nhất.", "Cấm dùng TWO_PAGE_INDICATORS."],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §8.9"],
+      "field": "roa"
+    },
+    {
+      "metric_code": "CIR_TTM",
+      "name": "CIR 4 quý",
+      "f2_label": "CIR 4 quý",
+      "sector": "BANK",
+      "period": ["bon_quy"],
+      "length_report": "1–4",
+      "expression": "tổng −ISB39 / tổng ISB38",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Đổi dấu tổng ISB39",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": ["ISB39", "ISB38"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Cộng theo từng dòng KQKD rồi chia. Giữ dấu điều chỉnh từng quý.", "Cấm dùng TWO_PAGE_INDICATORS."],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §8.6"],
+      "field": "cir_bon_quy",
+      "calculation": {
+        "numerator": {"codes": ["-ISB39"], "offsets": [-3, -2, -1, 0]},
+        "denominator": {"codes": ["ISB38"], "offsets": [-3, -2, -1, 0]},
+        "scale": 1
+      }
+    },
+    {
+      "metric_code": "CASA",
+      "name": "CASA",
+      "f2_label": "CASA",
+      "sector": "BANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1–5",
+      "expression": "NOB66 / BSB113",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_NOTE_BANK",
+            "column": ["NOB66"]
+          },
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSB113"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Chỉ dùng tiền gửi không kỳ hạn. Loại NOB69 và NOB70.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4."],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §8.10 (C2)"],
+      "field": "casa",
+      "calculation": {
+        "numerator": {"codes": ["NOB66"], "offsets": [0]},
+        "denominator": {"codes": ["BSB113"], "offsets": [0]},
+        "scale": 1
+      }
+    },
+    {
+      "metric_code": "CUSTOMER_LOANS_QOQ",
+      "name": "Tăng trưởng dư nợ cho vay khách hàng so quý trước",
+      "f2_label": "Tăng trưởng dư nợ cho vay khách hàng so quý trước",
+      "sector": "BANK",
+      "period": ["quy"],
+      "length_report": "1–4",
+      "expression": "BSB104 cuối kỳ / BSB104 quý trước − 1",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSB104"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["TWO_PAGE_INDICATORS.credit_growth và loan_growth là QoQ ở Q1–Q3 và là số cả năm ở Q4.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4."],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §2", "docs/CONG_THUC_TY_SO_CHUAN.md §6"],
+      "field": "credit_growth_qoq",
+      "calculation": {
+        "numerator": {"codes": ["BSB104"], "offsets": [0]},
+        "denominator": {"codes": ["BSB104"], "offsets": [-1]},
+        "scale": 1,
+        "subtract_one": true
+      }
+    },
+    {
+      "metric_code": "CUSTOMER_DEPOSITS_QOQ",
+      "name": "Tăng trưởng tiền gửi khách hàng so quý trước",
+      "f2_label": "Tăng trưởng tiền gửi khách hàng so quý trước",
+      "sector": "BANK",
+      "period": ["quy"],
+      "length_report": "1–4",
+      "expression": "BSB113 cuối kỳ / BSB113 quý trước − 1",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSB113"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["TWO_PAGE_INDICATORS.credit_growth và loan_growth là QoQ ở Q1–Q3 và là số cả năm ở Q4.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4."],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §2", "docs/CONG_THUC_TY_SO_CHUAN.md §6"],
+      "field": "deposit_growth_qoq",
+      "calculation": {
+        "numerator": {"codes": ["BSB113"], "offsets": [0]},
+        "denominator": {"codes": ["BSB113"], "offsets": [-1]},
+        "scale": 1,
+        "subtract_one": true
+      }
+    },
+    {
+      "metric_code": "CUSTOMER_LOANS_YTD",
+      "name": "Tăng trưởng dư nợ cho vay khách hàng từ đầu năm",
+      "f2_label": "Tăng trưởng dư nợ cho vay khách hàng từ đầu năm",
+      "sector": "BANK",
+      "period": ["quy"],
+      "length_report": "1–4",
+      "expression": "BSB104 cuối kỳ / BSB104 cuối năm trước − 1",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSB104"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["TWO_PAGE_INDICATORS.credit_growth và loan_growth là QoQ ở Q1–Q3 và là số cả năm ở Q4.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4."],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §2", "docs/CONG_THUC_TY_SO_CHUAN.md §6"],
+      "field": "credit_growth_ytd",
+      "calculation": {
+        "numerator": {"codes": ["BSB104"], "offsets": [0]},
+        "denominator": {"codes": ["BSB104"], "offsets": ["dau_nam"]},
+        "scale": 1,
+        "subtract_one": true
+      }
+    },
+    {
+      "metric_code": "GROSS_MARGIN_TTM",
+      "name": "Biên lợi nhuận gộp",
+      "f2_label": "Biên lợi nhuận gộp 4 quý",
+      "sector": "NONBANK",
+      "period": ["bon_quy"],
+      "length_report": "1–4",
+      "expression": "tổng ISA5 / tổng ISA3",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": ["ISA5", "ISA3"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Bản 4 quý khớp RTQ25. ANL GROSS_MARGIN của kỳ quý là bản riêng quý."],
+      "references": ["docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành phi ngân hàng / dòng 25 (STT 16)", "docs/CONG_THUC_TY_SO_CHUAN.md §3", "docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / GROSS_MARGIN"],
+      "field": "gross_margin_bon_quy",
+      "calculation": {
+        "numerator": {"codes": ["ISA5"], "offsets": [-3, -2, -1, 0]},
+        "denominator": {"codes": ["ISA3"], "offsets": [-3, -2, -1, 0]},
+        "scale": 1
+      }
+    },
+    {
+      "metric_code": "NET_MARGIN_TTM",
+      "name": "Biên lợi nhuận ròng",
+      "f2_label": "Biên lợi nhuận ròng 4 quý",
+      "sector": "NONBANK",
+      "period": ["bon_quy"],
+      "length_report": "1–4",
+      "expression": "tổng ISA22 / tổng ISA3",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": ["ISA22", "ISA3"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["RTQ29 dùng ISA20. F2 dùng LNST cổ đông công ty mẹ ISA22."],
+      "references": ["docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành phi ngân hàng / dòng 26 (STT 17)", "docs/CONG_THUC_TY_SO_CHUAN.md §3", "docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / NET_MARGIN"],
+      "field": "net_margin_bon_quy",
+      "calculation": {
+        "numerator": {"codes": ["ISA22"], "offsets": [-3, -2, -1, 0]},
+        "denominator": {"codes": ["ISA3"], "offsets": [-3, -2, -1, 0]},
+        "scale": 1
+      }
+    },
+    {
+      "metric_code": "ROE_PARENT_TTM_BANK",
+      "name": "ROE công ty mẹ ngân hàng 4 quý",
+      "f2_label": "ROE công ty mẹ ngân hàng 4 quý",
+      "sector": "BANK",
+      "period": ["bon_quy"],
+      "length_report": "1–4",
+      "expression": "Tổng ISA22 4 quý / bình quân (BSA78 − BSA210) đầu và cuối 4 quý",
+      "average_points": 2,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": ["ISA22"]
+          },
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSA78", "BSA210"]
+          }
+        ]
+      },
+      "used_in": ["định giá"],
+      "traps": ["F2 ngân hàng hiển thị RTQ12."],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §2 (C1)"],
+      "field": "roe_bon_quy",
+      "calculation": {
+        "numerator": {"codes": ["ISA22"], "offsets": [-3, -2, -1, 0]},
+        "denominator": {"codes": ["BSA78", "-BSA210"], "offsets": [-4, 0], "average": true, "zero_if_absent": ["BSA210"]},
+        "scale": 1
+      }
+    },
+    {
+      "metric_code": "ROE_PARENT_YEAR",
+      "name": "ROE công ty mẹ năm",
+      "f2_label": "ROE công ty mẹ năm",
+      "sector": "ALL",
+      "period": ["nam"],
+      "length_report": "5",
+      "expression": "ISA22 năm / bình quân (BSA78 − BSA210) đầu và cuối năm",
+      "average_points": 2,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": ["ISA22"]
+          },
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSA78", "BSA210"]
+          }
+        ]
+      },
+      "used_in": ["định giá"],
+      "traps": [],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §2 (C1)"],
+      "field": "roe_nam",
+      "calculation": {
+        "numerator": {"codes": ["ISA22"], "offsets": [0]},
+        "denominator": {"codes": ["BSA78", "-BSA210"], "offsets": [-4, 0], "average": true, "zero_if_absent": ["BSA210"]},
+        "scale": 1
+      }
+    },
+    {
+      "metric_code": "ROA_QUARTER",
+      "name": "ROA (LNST hợp nhất)",
+      "f2_label": "ROA (LNST hợp nhất) quý quy năm",
+      "sector": "ALL",
+      "period": ["quy"],
+      "length_report": "1–4",
+      "expression": "ISA20 × 4 / bình quân BSA53 đầu và cuối quý",
+      "average_points": 2,
+      "annualisation": 4,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": ["ISA20"]
+          },
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSA53"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Quyết định Q4 dùng LNST và tài sản hợp nhất cho F2. Bản cũ của PO và mapping dùng ISA22 và trừ NCI ở tài sản.", "Cấm dùng TWO_PAGE_INDICATORS.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4."],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §2–3 (Q4)", "docs/CONG_THUC_TY_SO_CHUAN.md §8.9", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành phi ngân hàng / dòng 32 (STT 23)"],
+      "field": "roa_quy",
+      "calculation": {
+        "numerator": {"codes": ["ISA20"], "offsets": [0]},
+        "denominator": {"codes": ["BSA53"], "offsets": [-1, 0], "average": true},
+        "scale": 4
+      }
+    },
+    {
+      "metric_code": "ROA_YEAR",
+      "name": "ROA (LNST hợp nhất)",
+      "f2_label": "ROA (LNST hợp nhất) năm",
+      "sector": "ALL",
+      "period": ["nam"],
+      "length_report": "5",
+      "expression": "ISA20 năm / bình quân BSA53 đầu và cuối năm",
+      "average_points": 2,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": ["ISA20"]
+          },
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSA53"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Quyết định Q4 dùng LNST và tài sản hợp nhất cho F2. Bản cũ của PO và mapping dùng ISA22 và trừ NCI ở tài sản.", "Cấm dùng TWO_PAGE_INDICATORS.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4."],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §2–3 (Q4)", "docs/CONG_THUC_TY_SO_CHUAN.md §8.9", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành phi ngân hàng / dòng 32 (STT 23)"],
+      "field": "roa_nam",
+      "calculation": {
+        "numerator": {"codes": ["ISA20"], "offsets": [0]},
+        "denominator": {"codes": ["BSA53"], "offsets": [-4, 0], "average": true},
+        "scale": 1
+      }
+    },
+    {
+      "metric_code": "GROUP2_5_LOAN_RATIO",
+      "name": "Tỷ lệ nợ nhóm 2–5",
+      "f2_label": "Tỷ lệ nợ nhóm 2–5",
+      "sector": "BANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1–5",
+      "expression": "(NOB41 + NOB42 + NOB43 + NOB44) / BSB104",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "%",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_NOTE_BANK",
+            "column": ["NOB41", "NOB42", "NOB43", "NOB44"]
+          },
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSB104"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Cấm dùng TWO_PAGE_INDICATORS.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4."],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §6"],
+      "field": "g2_5",
+      "calculation": {
+        "numerator": {"codes": ["NOB41", "NOB42", "NOB43", "NOB44"], "offsets": [0]},
+        "denominator": {"codes": ["BSB104"], "offsets": [0]},
+        "scale": 1
+      }
+    },
+    {
+      "metric_code": "RTQ62",
+      "name": "Tài sản sinh lãi",
+      "f2_label": "Tài sản sinh lãi",
+      "sector": "BANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1–5",
+      "expression": "BSB97 + BSB98 + BSB104 + BSB106",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "FIIN",
+        "table": "RATIO_TTM",
+        "column": "RTQ62",
+        "q4_length_report": 4,
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSB97", "BSB98", "BSB104", "BSB106"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["BSB104 gộp. BSB98 và BSB106 đã trừ dự phòng. Loại BSB99, BSB261, BSB107 và BSB108.", "Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4."],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §8.1"]
+    },
+    {
+      "metric_code": "RTQ63",
+      "name": "Nợ chịu lãi",
+      "f2_label": "Nợ chịu lãi",
+      "sector": "BANK",
+      "period": ["cuoi_ky"],
+      "length_report": "1–5",
+      "expression": "BSB111 + BSB112 + BSB113 + BSB116",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng",
+      "source": {
+        "kind": "FIIN",
+        "table": "RATIO_TTM",
+        "column": "RTQ63",
+        "q4_length_report": 4,
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_BS",
+            "column": ["BSB111", "BSB112", "BSB113", "BSB116"]
+          }
+        ]
+      },
+      "used_in": ["F2", "gói viết"],
+      "traps": ["Dùng số dư BCTC năm tại Q4 khi thiếu số dư quý 4."],
+      "references": ["docs/CONG_THUC_TY_SO_CHUAN.md §1"]
+    },
+    {
+      "metric_code": "EPS_QUARTER",
+      "name": "EPS",
+      "f2_label": "EPS",
+      "sector": "ALL",
+      "period": ["quy"],
+      "length_report": "1–4",
+      "expression": "ISA22 của quý / ORGANIZATION.OUT_STANDING_SHARE",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng/cp",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": "ISA22"
+          },
+          {
+            "kind": "CALC",
+            "table": "ORGANIZATION",
+            "column": "OUT_STANDING_SHARE"
+          }
+        ]
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": ["Định giá dùng EPS và số cổ phiếu theo cơ sở của lượt chạy."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / EPS", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành phi ngân hàng / dòng 22 (STT 14)", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành ngân hàng / dòng 18 (STT 15)"]
+    },
+    {
+      "metric_code": "EPS_YEAR",
+      "name": "EPS",
+      "f2_label": "EPS",
+      "sector": "ALL",
+      "period": ["nam"],
+      "length_report": "5",
+      "expression": "ISA22 của năm / ORGANIZATION.OUT_STANDING_SHARE",
+      "average_points": 0,
+      "annualisation": 1,
+      "sign": "Giữ dấu",
+      "unit": "đồng/cp",
+      "source": {
+        "kind": "CALC",
+        "inputs": [
+          {
+            "kind": "CALC",
+            "table": "ANL_V_STG_IS",
+            "column": "ISA22"
+          },
+          {
+            "kind": "CALC",
+            "table": "ORGANIZATION",
+            "column": "OUT_STANDING_SHARE"
+          }
+        ]
+      },
+      "used_in": ["tra cứu dashboard"],
+      "traps": ["Định giá dùng EPS và số cổ phiếu theo cơ sở của lượt chạy."],
+      "references": ["docs/cong-thuc/mapping_chart_metric.xlsx / Danh mục chỉ số / EPS", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành phi ngân hàng / dòng 20 (STT 12)", "docs/cong-thuc/cong-thuc-chi-so-tai-chinh-PO.xlsx / Ngành ngân hàng / dòng 16 (STT 13)"]
+    }
+  ]
+}

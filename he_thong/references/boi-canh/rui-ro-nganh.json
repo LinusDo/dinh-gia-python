@@ -1,0 +1,572 @@
+{
+  "_doc": "Biến rủi ro (ý 7, ngưỡng sai) và biến cấm theo khoá thẻ ngành, rút từ thực đơn chỉ số ngành bản nháp (it-knowledge references/thuc-don-chi-so.json @ 0aeb6ed, phiên sa-knowledge; chờ trưởng nhóm ngành duyệt). lib/the_gbq.lien_ket dùng tệp này khi ngành có ở đây; không có thì dùng luật của danh mục (biến vĩ mô gắn đích danh ngành). Chỉ số mô hình mạng kinh tế (mk.*) bỏ: nội bộ, chưa vào thẻ nền tảng. PROVISIONAL 04/12/2026. Lô 6 (09/12/2026, [đã ẩn]: sửa hết lỗi; chờ trưởng nhóm ngành xem), PROVISIONAL: thêm giay.xuat_khau vào ngành giấy và vm.tin_dung_xay_dung vào ngành xây dựng (hai biến đã có nguồn GBQ ở references/boi-canh/anh-xa-gbq.json).",
+  "nganh": {
+    "ban_le": {
+      "bien": [
+        "bl.tong_muc_ban_le",
+        "vm.cpi",
+        "vm.ty_gia_usd",
+        "vm.lai_suat_huy_dong",
+        "bl.gia_vang_trong_nuoc"
+      ],
+      "cam": [
+        {
+          "bien": "vm.dau_brent",
+          "ly_do": "Giá dầu không phải chi phí đầu vào hay nhiên liệu chính của bán lẻ nên không thuộc thực đơn ngành; lỗi MWG 03/12/2026 (chủ dự án duyệt luật 04/12/2026). Đây là luật thực đơn, không phải cạnh bị bác bỏ của mạng kinh tế."
+        }
+      ],
+      "chi_tiet": {
+        "bl.gia_vang_trong_nuoc": {
+          "chieu_xau": "tren"
+        },
+        "bl.tong_muc_ban_le": {
+          "chieu_xau": "duoi"
+        },
+        "vm.cpi": {
+          "chieu_xau": "tren"
+        },
+        "vm.lai_suat_huy_dong": {
+          "chieu_xau": "tren",
+          "dong_luc": "gửi tiết kiệm thay tiêu dùng"
+        },
+        "vm.ty_gia_usd": {
+          "chieu_xau": "tren"
+        }
+      },
+      "sector_key": "retail"
+    },
+    "bao_hiem": {
+      "bien": [
+        "bh.lai_suat_tien_gui",
+        "bh.ty_le_boi_thuong",
+        "bh.doanh_thu_phi"
+      ],
+      "cam": [],
+      "chi_tiet": {
+        "bh.doanh_thu_phi": {
+          "chieu_xau": "duoi"
+        },
+        "bh.lai_suat_tien_gui": {
+          "chieu_xau": "duoi",
+          "dong_luc": "thu nhập đầu tư"
+        },
+        "bh.ty_le_boi_thuong": {
+          "chieu_xau": "tren"
+        }
+      },
+      "sector_key": "insurance"
+    },
+    "bat_dong_san": {
+      "bien": [
+        "bds.lai_suat_vay_mua_nha",
+        "bds.mo_ban",
+        "vm.tin_dung",
+        "bds.fdi_kcn",
+        "vm.lai_suat_cho_vay"
+      ],
+      "cam": [],
+      "chi_tiet": {
+        "bds.fdi_kcn": {
+          "chieu_xau": "duoi",
+          "dong_luc": "khu công nghiệp"
+        },
+        "bds.lai_suat_vay_mua_nha": {
+          "chieu_xau": "tren"
+        },
+        "bds.mo_ban": {
+          "chieu_xau": "duoi"
+        },
+        "vm.lai_suat_cho_vay": {
+          "chieu_xau": "tren"
+        },
+        "vm.tin_dung": {
+          "chieu_xau": "duoi"
+        }
+      },
+      "sector_key": "realestate"
+    },
+    "cao_su": {
+      "bien": [
+        "cs.gia_cao_su",
+        "cs.xuat_khau_cao_su",
+        "cs.fdi"
+      ],
+      "cam": [],
+      "chi_tiet": {
+        "cs.fdi": {
+          "chieu_xau": "duoi",
+          "dong_luc": "khu công nghiệp"
+        },
+        "cs.gia_cao_su": {
+          "chieu_xau": "duoi"
+        },
+        "cs.xuat_khau_cao_su": {
+          "chieu_xau": "duoi"
+        }
+      },
+      "sector_key": "rubber"
+    },
+    "chung_khoan": {
+      "bien": [
+        "ck.thanh_khoan",
+        "ck.vnindex",
+        "ck.du_no_margin",
+        "vm.khoi_ngoai",
+        "vm.lai_suat_cho_vay"
+      ],
+      "cam": [],
+      "chi_tiet": {
+        "ck.du_no_margin": {
+          "chieu_xau": "duoi",
+          "dong_luc": "lãi cho vay ký quỹ"
+        },
+        "ck.thanh_khoan": {
+          "chieu_xau": "duoi",
+          "dong_luc": "phí môi giới"
+        },
+        "ck.vnindex": {
+          "chieu_xau": "duoi",
+          "dong_luc": "tự doanh"
+        },
+        "vm.khoi_ngoai": {
+          "chieu_xau": "duoi"
+        },
+        "vm.lai_suat_cho_vay": {
+          "chieu_xau": "tren"
+        }
+      },
+      "sector_key": "securities"
+    },
+    "cong_nghe": {
+      "bien": [
+        "vm.ty_gia_usd",
+        "cntt.ty_gia_jpy",
+        "cntt.chi_tieu_cntt"
+      ],
+      "cam": [],
+      "chi_tiet": {
+        "cntt.chi_tieu_cntt": {
+          "chieu_xau": "duoi",
+          "dong_luc": "nhu cầu của khách hàng Mỹ, Nhật"
+        },
+        "cntt.ty_gia_jpy": {
+          "chieu_xau": "duoi",
+          "dong_luc": "doanh thu xuất khẩu sang Nhật tính bằng JPY"
+        },
+        "vm.ty_gia_usd": {
+          "chieu_xau": "duoi",
+          "dong_luc": "doanh thu xuất khẩu phần mềm tính bằng USD"
+        }
+      },
+      "icb4": [
+        "9533",
+        "9535",
+        "9537",
+        "9572",
+        "9574",
+        "9578"
+      ],
+      "sector_key": null
+    },
+    "da_nganh": {
+      "bien": [
+        "dn2.gia_heo_hoi",
+        "dn2.gia_vonfram",
+        "dn2.ban_le",
+        "vm.cpi",
+        "vm.lai_suat_cho_vay"
+      ],
+      "cam": [],
+      "chi_tiet": {
+        "dn2.ban_le": {
+          "chieu_xau": "duoi",
+          "dong_luc": "chuỗi bán lẻ"
+        },
+        "dn2.gia_heo_hoi": {
+          "chieu_xau": "duoi",
+          "dong_luc": "thịt có thương hiệu"
+        },
+        "dn2.gia_vonfram": {
+          "chieu_xau": "duoi",
+          "dong_luc": "khai khoáng"
+        },
+        "vm.cpi": {
+          "chieu_xau": "tren"
+        },
+        "vm.lai_suat_cho_vay": {
+          "chieu_xau": "tren"
+        }
+      },
+      "sector_key": "conglomerate"
+    },
+    "dau_khi": {
+      "bien": [
+        "dk.dau_brent",
+        "dk.crack_spread",
+        "dk.gia_thue_gian",
+        "dk.cuoc_tau_dau",
+        "vm.ty_gia_usd"
+      ],
+      "cam": [],
+      "chi_tiet": {
+        "dk.crack_spread": {
+          "chieu_xau": "duoi",
+          "dong_luc": "lọc dầu"
+        },
+        "dk.cuoc_tau_dau": {
+          "chieu_xau": "duoi",
+          "dong_luc": "vận tải"
+        },
+        "dk.dau_brent": {
+          "chieu_xau": "duoi"
+        },
+        "dk.gia_thue_gian": {
+          "chieu_xau": "duoi",
+          "dong_luc": "khoan"
+        },
+        "vm.ty_gia_usd": {
+          "chieu_xau": "tren"
+        }
+      },
+      "sector_key": "oilgas"
+    },
+    "det_may": {
+      "bien": [
+        "dm.xuat_khau",
+        "dm.nhap_khau_my",
+        "dm.gia_bong",
+        "vm.ty_gia_usd",
+        "vm.lai_suat_cho_vay"
+      ],
+      "cam": [],
+      "chi_tiet": {
+        "dm.gia_bong": {
+          "chieu_xau": "tren",
+          "dong_luc": "chi phí"
+        },
+        "dm.nhap_khau_my": {
+          "chieu_xau": "duoi"
+        },
+        "dm.xuat_khau": {
+          "chieu_xau": "duoi"
+        },
+        "vm.lai_suat_cho_vay": {
+          "chieu_xau": "tren"
+        },
+        "vm.ty_gia_usd": {
+          "chieu_xau": "duoi",
+          "dong_luc": "doanh thu xuất khẩu bằng USD"
+        }
+      },
+      "sector_key": "textile"
+    },
+    "dien": {
+      "bien": [
+        "dien.phu_tai",
+        "dien.gia_than",
+        "dien.gia_thi_truong",
+        "dien.thuy_van",
+        "vm.ty_gia_usd",
+        "vm.lai_suat_cho_vay"
+      ],
+      "cam": [],
+      "chi_tiet": {
+        "dien.gia_than": {
+          "chieu_xau": "tren",
+          "dong_luc": "chi phí nhiệt điện than"
+        },
+        "dien.gia_thi_truong": {
+          "chieu_xau": "duoi"
+        },
+        "dien.phu_tai": {
+          "chieu_xau": "duoi"
+        },
+        "dien.thuy_van": {
+          "chieu_xau": "duoi"
+        },
+        "vm.lai_suat_cho_vay": {
+          "chieu_xau": "tren"
+        },
+        "vm.ty_gia_usd": {
+          "chieu_xau": "tren"
+        }
+      },
+      "sector_key": "electric"
+    },
+    "duong": {
+      "bien": [
+        "duong.gia_trong_nuoc",
+        "duong.gia_the_gioi",
+        "vm.lai_suat_cho_vay"
+      ],
+      "cam": [],
+      "chi_tiet": {
+        "duong.gia_the_gioi": {
+          "chieu_xau": "duoi"
+        },
+        "duong.gia_trong_nuoc": {
+          "chieu_xau": "duoi"
+        },
+        "vm.lai_suat_cho_vay": {
+          "chieu_xau": "tren"
+        }
+      },
+      "sector_key": "sugar"
+    },
+    "giay": {
+      "bien": [
+        "giay.gia_bot_giay",
+        "giay.gia_giay",
+        "giay.xuat_khau"
+      ],
+      "cam": [],
+      "chi_tiet": {
+        "giay.gia_bot_giay": {
+          "chieu_xau": "tren",
+          "dong_luc": "chi phí mỗi tấn"
+        },
+        "giay.gia_giay": {
+          "chieu_xau": "duoi"
+        },
+        "giay.xuat_khau": {
+          "chieu_xau": "duoi",
+          "dong_luc": "nhu cầu xuất khẩu"
+        }
+      },
+      "sector_key": "paper"
+    },
+    "logistics": {
+      "bien": [
+        "lg.cuoc_container",
+        "lg.xuat_nhap_khau",
+        "lg.san_luong_cang",
+        "lg.gia_dau"
+      ],
+      "cam": [],
+      "chi_tiet": {
+        "lg.cuoc_container": {
+          "chieu_xau": "duoi"
+        },
+        "lg.gia_dau": {
+          "chieu_xau": "tren",
+          "dong_luc": "chi phí nhiên liệu"
+        },
+        "lg.san_luong_cang": {
+          "chieu_xau": "duoi"
+        },
+        "lg.xuat_nhap_khau": {
+          "chieu_xau": "duoi"
+        }
+      },
+      "sector_key": "logistics"
+    },
+    "ngan_hang": {
+      "bien": [
+        "vm.tin_dung",
+        "nh.lai_suat_huy_dong",
+        "nh.no_xau",
+        "nh.lai_suat_cho_vay"
+      ],
+      "cam": [],
+      "chi_tiet": {
+        "nh.lai_suat_cho_vay": {
+          "chieu_xau": "duoi",
+          "dong_luc": "lợi suất tài sản sinh lãi"
+        },
+        "nh.lai_suat_huy_dong": {
+          "chieu_xau": "tren",
+          "dong_luc": "chi phí vốn"
+        },
+        "nh.no_xau": {
+          "chieu_xau": "tren",
+          "dong_luc": "chi phí tín dụng"
+        },
+        "vm.tin_dung": {
+          "chieu_xau": "duoi"
+        }
+      },
+      "sector_key": "bank"
+    },
+    "nhua": {
+      "bien": [
+        "nhua.gia_pvc",
+        "nhua.gia_dau",
+        "vm.ty_gia_usd"
+      ],
+      "cam": [],
+      "chi_tiet": {
+        "nhua.gia_dau": {
+          "chieu_xau": "tren",
+          "dong_luc": "chi phí hạt nhựa"
+        },
+        "nhua.gia_pvc": {
+          "chieu_xau": "tren",
+          "dong_luc": "chi phí mỗi tấn"
+        },
+        "vm.ty_gia_usd": {
+          "chieu_xau": "tren",
+          "dong_luc": "hạt nhựa nhập khẩu"
+        }
+      },
+      "sector_key": "plastics"
+    },
+    "phan_bon": {
+      "bien": [
+        "pb.gia_ure",
+        "pb.gia_khi",
+        "pb.gia_lua",
+        "vm.ty_gia_usd"
+      ],
+      "cam": [],
+      "chi_tiet": {
+        "pb.gia_khi": {
+          "chieu_xau": "tren",
+          "dong_luc": "chi phí mỗi tấn"
+        },
+        "pb.gia_lua": {
+          "chieu_xau": "duoi",
+          "dong_luc": "nhu cầu bón"
+        },
+        "pb.gia_ure": {
+          "chieu_xau": "duoi"
+        },
+        "vm.ty_gia_usd": {
+          "chieu_xau": "tren"
+        }
+      },
+      "sector_key": "fertilizer"
+    },
+    "thep": {
+      "bien": [
+        "th.gia_hrc",
+        "th.gia_quang",
+        "th.gia_than_coc",
+        "th.tieu_thu_xd_nganh",
+        "vm.ty_gia_usd",
+        "vm.pmi",
+        "vm.lai_suat_cho_vay"
+      ],
+      "cam": [],
+      "chi_tiet": {
+        "th.gia_hrc": {
+          "chieu_xau": "duoi"
+        },
+        "th.gia_quang": {
+          "chieu_xau": "tren",
+          "dong_luc": "chi phí mỗi tấn"
+        },
+        "th.gia_than_coc": {
+          "chieu_xau": "tren",
+          "dong_luc": "chi phí mỗi tấn"
+        },
+        "th.tieu_thu_xd_nganh": {
+          "chieu_xau": "duoi"
+        },
+        "vm.lai_suat_cho_vay": {
+          "chieu_xau": "tren"
+        },
+        "vm.pmi": {
+          "chieu_xau": "duoi"
+        },
+        "vm.ty_gia_usd": {
+          "chieu_xau": "tren"
+        }
+      },
+      "sector_key": "metals"
+    },
+    "thuc_pham": {
+      "bien": [
+        "tp.gia_sua_bot",
+        "tp.gia_ngo_dau_tuong",
+        "tp.ban_le",
+        "tp.gia_heo_hoi",
+        "vm.ty_gia_usd"
+      ],
+      "cam": [],
+      "chi_tiet": {
+        "tp.ban_le": {
+          "chieu_xau": "duoi"
+        },
+        "tp.gia_heo_hoi": {
+          "chieu_xau": "duoi",
+          "dong_luc": "giá bán thịt"
+        },
+        "tp.gia_ngo_dau_tuong": {
+          "chieu_xau": "tren",
+          "dong_luc": "chi phí thức ăn"
+        },
+        "tp.gia_sua_bot": {
+          "chieu_xau": "tren",
+          "dong_luc": "chi phí sữa"
+        },
+        "vm.ty_gia_usd": {
+          "chieu_xau": "tren",
+          "dong_luc": "nguyên liệu nhập"
+        }
+      },
+      "sector_key": "fnb"
+    },
+    "thuy_san": {
+      "bien": [
+        "ts.xuat_khau",
+        "ts.gia_ca_nguyen_lieu",
+        "ts.gia_ca_tra_xk",
+        "vm.ty_gia_usd"
+      ],
+      "cam": [],
+      "chi_tiet": {
+        "ts.gia_ca_nguyen_lieu": {
+          "chieu_xau": "tren",
+          "dong_luc": "chi phí"
+        },
+        "ts.gia_ca_tra_xk": {
+          "chieu_xau": "duoi"
+        },
+        "ts.xuat_khau": {
+          "chieu_xau": "duoi"
+        },
+        "vm.ty_gia_usd": {
+          "chieu_xau": "duoi",
+          "dong_luc": "doanh thu xuất khẩu bằng USD"
+        }
+      },
+      "sector_key": "seafood"
+    },
+    "xay_dung": {
+      "bien": [
+        "xd.giai_ngan_dtc",
+        "xd.gia_vat_lieu",
+        "vm.lai_suat_cho_vay",
+        "xd.tin_dung_nganh",
+        "vm.dau_brent",
+        "vm.tin_dung_xay_dung"
+      ],
+      "cam": [],
+      "chi_tiet": {
+        "vm.dau_brent": {
+          "chieu_xau": "tren"
+        },
+        "vm.lai_suat_cho_vay": {
+          "chieu_xau": "tren",
+          "dong_luc": "chi phí vốn nhà thầu, chủ đầu tư"
+        },
+        "vm.tin_dung_xay_dung": {
+          "chieu_xau": "duoi",
+          "dong_luc": "vốn lưu động của nhà thầu"
+        },
+        "xd.gia_vat_lieu": {
+          "chieu_xau": "tren"
+        },
+        "xd.giai_ngan_dtc": {
+          "chieu_xau": "duoi"
+        },
+        "xd.tin_dung_nganh": {
+          "chieu_xau": "duoi"
+        }
+      },
+      "sector_key": "construction"
+    }
+  },
+  "nguon_commit": "0aeb6ed",
+  "phien_ban": "0.1.3-nhap"
+}

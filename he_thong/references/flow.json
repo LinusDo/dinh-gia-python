@@ -1,0 +1,793 @@
+{
+  "lech_co_ban_ky_thuat": {
+    "hanh_dong": "thu_hep",
+    "nguong": 2,
+    "trang_thai": "PROVISIONAL"
+  },
+  "roles": {
+    "dinh-gia": {
+      "built_by_code": true,
+      "store": true,
+      "ztools_role": "sa-dinh-gia"
+    },
+    "du-phong": {
+      "built_by_code": true,
+      "store": true,
+      "ztools_role": "sa-du-phong"
+    },
+    "ho-so": {
+      "store": true,
+      "ztools_role": "sa-ho-so"
+    },
+    "kqkd": {
+      "store": true,
+      "ztools_role": "sa-kqkd"
+    },
+    "ptkt": {
+      "store": true,
+      "ztools_role": "sa-ptkt"
+    },
+    "tin-tuc": {
+      "store": true,
+      "ztools_role": "sa-tin-dn"
+    },
+    "tong-hop": {
+      "store": true,
+      "ztools_role": "sa-tong-hop"
+    }
+  },
+  "run_note": {
+    "id": "run-note"
+  },
+  "z2": {
+    "co_thi_truong": {
+      "_doc": "Cờ thị trường (02/12/2026, PROVISIONAL, lô 38; lib/co_thi_truong.py): CHỈ HIỂN THỊ, không đổi giá, không đổi nhãn. Từ `tep` của bundle (index_daily.csv: 500 phiên VN-Index tới ngày dữ liệu, độc lập với phiên giao dịch của mã; giá trị giao dịch cho số đo thanh khoản lấy từ `tep_gia_tri` vnindex_daily.csv cùng ngày; bundle không có index_daily.csv thì dùng vnindex_daily.csv): Rủi ro cao khi VN-Index 12 tháng trước ≥ nguong.ls_12t_qua_nong; Thuận lợi khi không Rủi ro cao và biến động 60 phiên (năm hoá) < nguong.bien_dong_60_em; còn lại Bình thường; dưới `phien_toi_thieu` phiên thì 'Chưa đủ dữ liệu', không chặn. Số đo kèm (MA200, lợi suất 3 tháng, sụt từ đỉnh 12 tháng, giá trị giao dịch 20/250 phiên) không vào cờ. op start của forecast_flow trả do_them.co_thi_truong và ghi trạng thái Z2; bài Z2 và summary có một dòng về cờ. Backtest: 32-backtest-5-moc-acbs100-20261201/v2/co_thi_truong.py, BAO-CAO-CO-THI-TRUONG-02-12.md.",
+      "bat": true,
+      "nguong": {
+        "bien_dong_60_em": 0.15,
+        "ls_12t_qua_nong": 0.4
+      },
+      "phien_toi_thieu": 250,
+      "tep": "index_daily.csv",
+      "tep_gia_tri": "vnindex_daily.csv",
+      "trang_thai": "PROVISIONAL · 02/12/2026 · lô 38 · chỉ hiển thị"
+    },
+    "document": {
+      "_doc": "SPEC-07 · bài Z2 (vai du-phong) dựng bằng code từ lượt L1 (quick_model_forecast op view table, ratios), định giá L1 (EPS, BVPS) và ZT-27 (giá 12 tháng). Dòng là mã dòng của view table; ratio lấy từ view ratios theo tên, hoặc tính: growth (dòng năm / năm trước − 1), share (dòng / dòng), rest_share (1 − dòng / dòng), avg_return (dòng / bình quân dòng hai năm). CAR: missing đến khi Phòng PT chốt nguồn. Nhánh ztools (ZT-95, khoá FA hiệu lực, 01/12/2026): họ `ztools_<mô hình>` (lib/z2doc.ZtoolsInputs), cùng id ti-data.",
+      "dps_12m": {
+        "_doc": "Cổ tức tiền mặt có ngày GDKHQ trong 12 tháng đến ngày dữ liệu (dividends.csv của bundle), trừ khi mô hình dự phóng cổ tức (chưa có).",
+        "rule": "cash_ex_right_12m",
+        "status": "PROVISIONAL · chờ chốt D4"
+      },
+      "families": {
+        "bank": {
+          "bs": [
+            [
+              "gross_loans",
+              "Dư nợ cho vay khách hàng (chưa gồm TPDN)"
+            ],
+            [
+              "customer_deposits",
+              "Tiền gửi của khách hàng"
+            ],
+            [
+              "total_assets",
+              "Tổng tài sản"
+            ],
+            [
+              "equity_parent",
+              "Vốn chủ sở hữu của cổ đông công ty mẹ"
+            ]
+          ],
+          "cf": [],
+          "cf_missing": "mô hình L1 ngân hàng không dự phóng dòng tiền",
+          "is": [
+            [
+              "nii",
+              "Thu nhập lãi thuần"
+            ],
+            [
+              "net_fee_income",
+              "Lãi thuần từ hoạt động dịch vụ"
+            ],
+            [
+              "other_non_interest_income",
+              "Thu nhập ngoài lãi khác"
+            ],
+            [
+              "toi",
+              "Tổng thu nhập hoạt động"
+            ],
+            [
+              "opex",
+              "Chi phí hoạt động"
+            ],
+            [
+              "ppop",
+              "LN thuần trước chi phí dự phòng"
+            ],
+            [
+              "provision_expense",
+              "Chi phí dự phòng rủi ro tín dụng"
+            ],
+            [
+              "pbt",
+              "Lợi nhuận trước thuế"
+            ],
+            [
+              "npat_parent",
+              "LNST của cổ đông công ty mẹ"
+            ]
+          ],
+          "ratio": [
+            [
+              "credit_growth",
+              "Tăng trưởng tín dụng",
+              {
+                "name": "Tăng trưởng dư nợ cho vay (%)",
+                "op": "ratio"
+              }
+            ],
+            [
+              "nim",
+              "NIM",
+              {
+                "name": "NIM – thu nhập lãi thuần / TS sinh lãi BQ (%)",
+                "op": "ratio"
+              }
+            ],
+            [
+              "non_interest_share",
+              "Tỷ lệ thu nhập ngoài lãi",
+              {
+                "den": "toi",
+                "num": "nii",
+                "op": "rest_share"
+              }
+            ],
+            [
+              "toi_growth",
+              "Tăng trưởng tổng thu nhập hoạt động",
+              {
+                "line": "toi",
+                "op": "growth"
+              }
+            ],
+            [
+              "cir",
+              "CIR",
+              {
+                "name": "CIR – chi phí hoạt động / TOI (%)",
+                "op": "ratio"
+              }
+            ],
+            [
+              "credit_cost",
+              "Chi phí tín dụng",
+              {
+                "name": "Chi phí tín dụng / dư nợ cuối kỳ (%)",
+                "op": "ratio"
+              }
+            ],
+            [
+              "pbt_growth",
+              "Tăng trưởng LNTT",
+              {
+                "line": "pbt",
+                "op": "growth"
+              }
+            ],
+            [
+              "roa",
+              "ROA (LNST hợp nhất)",
+              {
+                "name": "ROAA (%)",
+                "op": "ratio"
+              }
+            ],
+            [
+              "roe",
+              "ROE (ROAE, cổ đông công ty mẹ)",
+              {
+                "name": "ROAE – cổ đông công ty mẹ (%)",
+                "op": "ratio"
+              }
+            ],
+            [
+              "eps",
+              "EPS (đồng, chưa trừ quỹ khen thưởng phúc lợi)",
+              {
+                "op": "eps"
+              }
+            ],
+            [
+              "bvps",
+              "BVPS (đồng)",
+              {
+                "op": "bvps"
+              }
+            ],
+            [
+              "dps",
+              "Cổ tức tiền mặt mỗi cổ phiếu (đồng)",
+              {
+                "op": "dps"
+              }
+            ],
+            [
+              "car",
+              "CAR",
+              {
+                "op": "missing",
+                "reason": "L1 không có CAR, chờ Phòng PT chốt nguồn"
+              }
+            ]
+          ]
+        },
+        "khong_du_phong": {
+          "_doc": "Bài Z2 của nhánh định giá không dự phóng (lô 38, lib/z2doc.KdpInputs): cùng dòng, nhãn, tỷ số và `lines` như họ `giong` (ztools_nonfin) để tong-hop, F2 đọc như mọi mã; số là BCTC năm đã công bố của bundle (fundamentals_annual.csv, cột cùng tên; equity_parent = equity_total − minority_bs), năm thực hiện (YYYYA); năm dự phóng không có số (ô —, lý do 'không dự phóng').",
+          "giong": "ztools_nonfin"
+        },
+        "nonfinancial": {
+          "bs": [
+            [
+              "cash",
+              "Tiền và tương đương tiền"
+            ],
+            [
+              "st_investments",
+              "Đầu tư tài chính ngắn hạn"
+            ],
+            [
+              "trade_receivables",
+              "Phải thu khách hàng ngắn hạn"
+            ],
+            [
+              "inventories",
+              "Hàng tồn kho ròng"
+            ],
+            [
+              "fixed_assets",
+              "Tài sản cố định"
+            ],
+            [
+              "total_assets",
+              "Tổng tài sản"
+            ],
+            [
+              "total_debt",
+              "Tổng nợ vay"
+            ],
+            [
+              "equity_parent",
+              "Vốn chủ sở hữu của cổ đông công ty mẹ"
+            ]
+          ],
+          "cf": [
+            [
+              "cfo",
+              "Lưu chuyển tiền từ HĐKD"
+            ],
+            [
+              "capex",
+              "Tiền mua sắm TSCĐ"
+            ],
+            [
+              "cfi",
+              "Lưu chuyển tiền từ HĐ đầu tư"
+            ],
+            [
+              "cff",
+              "Lưu chuyển tiền từ HĐ tài chính"
+            ],
+            [
+              "net_cash_flow",
+              "Lưu chuyển tiền thuần"
+            ]
+          ],
+          "is": [
+            [
+              "net_revenue",
+              "Doanh thu thuần"
+            ],
+            [
+              "gross_profit",
+              "Lợi nhuận gộp"
+            ],
+            [
+              "financial_income",
+              "Doanh thu hoạt động tài chính"
+            ],
+            [
+              "financial_expense",
+              "Chi phí tài chính"
+            ],
+            [
+              "jv_associates",
+              "Lãi/lỗ liên doanh liên kết"
+            ],
+            [
+              "selling_expense",
+              "Chi phí bán hàng"
+            ],
+            [
+              "admin_expense",
+              "Chi phí quản lý doanh nghiệp"
+            ],
+            [
+              "operating_profit",
+              "Lợi nhuận thuần từ HĐKD"
+            ],
+            [
+              "pbt",
+              "Lợi nhuận trước thuế"
+            ],
+            [
+              "npat",
+              "Lợi nhuận sau thuế"
+            ],
+            [
+              "npat_parent",
+              "LNST của cổ đông công ty mẹ"
+            ]
+          ],
+          "ratio": [
+            [
+              "revenue_growth",
+              "Tăng trưởng doanh thu",
+              {
+                "name": "Tăng trưởng doanh thu YoY (%)",
+                "op": "ratio"
+              }
+            ],
+            [
+              "gross_margin",
+              "Biên lợi nhuận gộp",
+              {
+                "name": "Biên lợi nhuận gộp (%)",
+                "op": "ratio"
+              }
+            ],
+            [
+              "net_margin",
+              "Biên LNST của cổ đông công ty mẹ",
+              {
+                "den": "net_revenue",
+                "num": "npat_parent",
+                "op": "share"
+              }
+            ],
+            [
+              "npat_parent_growth",
+              "Tăng trưởng LNST của cổ đông công ty mẹ",
+              {
+                "line": "npat_parent",
+                "op": "growth"
+              }
+            ],
+            [
+              "roe",
+              "ROE (vốn chủ bình quân)",
+              {
+                "den": "equity_parent",
+                "num": "npat_parent",
+                "op": "avg_return"
+              }
+            ],
+            [
+              "roa",
+              "ROA (LNST hợp nhất)",
+              {
+                "den": "total_assets",
+                "num": "npat",
+                "op": "avg_return"
+              }
+            ],
+            [
+              "eps",
+              "EPS (đồng, chưa trừ quỹ khen thưởng phúc lợi)",
+              {
+                "op": "eps"
+              }
+            ],
+            [
+              "bvps",
+              "BVPS (đồng)",
+              {
+                "op": "bvps"
+              }
+            ],
+            [
+              "dps",
+              "Cổ tức tiền mặt mỗi cổ phiếu (đồng)",
+              {
+                "op": "dps"
+              }
+            ]
+          ]
+        },
+        "real_estate": {
+          "_doc": "l1-v273 (03/12/2026): bài Dự phóng của họ real_estate (L1 BĐS của mô hình v2.7.2–v2.7.3; VHM, VIC mô hình chạy L1 phi tài chính) cùng dòng, nhãn, tỷ số như phi tài chính (lib/z2doc._ho).",
+          "giong": "nonfinancial"
+        },
+        "ztools_nonfin": {
+          "_doc": "Nhánh ztools (ZT-95, mô hình nonfin: bất động sản, khu công nghiệp… mà L1 từ chối; 01/12/2026): cùng id dòng, cùng nhãn như họ nonfinancial để tong-hop, F2 đọc như mọi mã. `lines`: dòng L1 → dòng của bản ghi lượt trong kho dự phóng (stores/fstore/runs/<run>/run.json, model_outputs.statements; danh sách thì cộng); dòng không ghi thì cùng tên. Tỷ số tính bằng phép chia trên các dòng đó (không có view ratios của L1). EPS, BVPS, cổ tức năm dự phóng là số của mô hình (S2).",
+          "bs": [
+            [
+              "cash",
+              "Tiền và tương đương tiền"
+            ],
+            [
+              "st_investments",
+              "Đầu tư tài chính ngắn hạn"
+            ],
+            [
+              "trade_receivables",
+              "Phải thu khách hàng ngắn hạn"
+            ],
+            [
+              "inventories",
+              "Hàng tồn kho ròng"
+            ],
+            [
+              "fixed_assets",
+              "Tài sản cố định"
+            ],
+            [
+              "total_assets",
+              "Tổng tài sản"
+            ],
+            [
+              "total_debt",
+              "Tổng nợ vay"
+            ],
+            [
+              "equity_parent",
+              "Vốn chủ sở hữu của cổ đông công ty mẹ"
+            ]
+          ],
+          "cf": [
+            [
+              "cfo",
+              "Lưu chuyển tiền từ HĐKD"
+            ],
+            [
+              "capex",
+              "Tiền mua sắm TSCĐ"
+            ],
+            [
+              "cfi",
+              "Lưu chuyển tiền từ HĐ đầu tư"
+            ],
+            [
+              "cff",
+              "Lưu chuyển tiền từ HĐ tài chính"
+            ],
+            [
+              "net_cash_flow",
+              "Lưu chuyển tiền thuần"
+            ]
+          ],
+          "is": [
+            [
+              "net_revenue",
+              "Doanh thu thuần"
+            ],
+            [
+              "gross_profit",
+              "Lợi nhuận gộp"
+            ],
+            [
+              "financial_income",
+              "Doanh thu hoạt động tài chính"
+            ],
+            [
+              "financial_expense",
+              "Chi phí tài chính"
+            ],
+            [
+              "jv_associates",
+              "Lãi/lỗ liên doanh liên kết"
+            ],
+            [
+              "selling_expense",
+              "Chi phí bán hàng"
+            ],
+            [
+              "admin_expense",
+              "Chi phí quản lý doanh nghiệp"
+            ],
+            [
+              "operating_profit",
+              "Lợi nhuận thuần từ HĐKD"
+            ],
+            [
+              "pbt",
+              "Lợi nhuận trước thuế"
+            ],
+            [
+              "npat",
+              "Lợi nhuận sau thuế"
+            ],
+            [
+              "npat_parent",
+              "LNST của cổ đông công ty mẹ"
+            ]
+          ],
+          "lines": {
+            "admin_expense": "ga_exp",
+            "financial_expense": "fin_expense",
+            "financial_income": "fin_income",
+            "inventories": "inventory",
+            "jv_associates": "jv_income",
+            "net_cash_flow": [
+              "cfo",
+              "cfi",
+              "cff"
+            ],
+            "net_revenue": "revenue",
+            "operating_profit": "op_profit",
+            "selling_expense": "selling_exp",
+            "total_debt": [
+              "st_debt",
+              "lt_debt"
+            ],
+            "trade_receivables": "receivables"
+          },
+          "ratio": [
+            [
+              "revenue_growth",
+              "Tăng trưởng doanh thu",
+              {
+                "line": "net_revenue",
+                "op": "growth"
+              }
+            ],
+            [
+              "gross_margin",
+              "Biên lợi nhuận gộp",
+              {
+                "den": "net_revenue",
+                "num": "gross_profit",
+                "op": "share"
+              }
+            ],
+            [
+              "net_margin",
+              "Biên LNST của cổ đông công ty mẹ",
+              {
+                "den": "net_revenue",
+                "num": "npat_parent",
+                "op": "share"
+              }
+            ],
+            [
+              "npat_parent_growth",
+              "Tăng trưởng LNST của cổ đông công ty mẹ",
+              {
+                "line": "npat_parent",
+                "op": "growth"
+              }
+            ],
+            [
+              "roe",
+              "ROE (vốn chủ bình quân)",
+              {
+                "den": "equity_parent",
+                "num": "npat_parent",
+                "op": "avg_return"
+              }
+            ],
+            [
+              "roa",
+              "ROA (LNST hợp nhất)",
+              {
+                "den": "total_assets",
+                "num": "npat",
+                "op": "avg_return"
+              }
+            ],
+            [
+              "eps",
+              "EPS (đồng)",
+              {
+                "op": "eps"
+              }
+            ],
+            [
+              "bvps",
+              "BVPS (đồng)",
+              {
+                "op": "bvps"
+              }
+            ],
+            [
+              "dps",
+              "Cổ tức tiền mặt mỗi cổ phiếu (đồng)",
+              {
+                "op": "dps"
+              }
+            ]
+          ]
+        }
+      },
+      "role": "du-phong",
+      "role_dinh_gia": "dinh-gia",
+      "version": "z2doc-2",
+      "years": {
+        "first": 2022,
+        "last": 2027,
+        "ratio_first": 2022
+      }
+    },
+    "families": [
+      "COMPANY"
+    ],
+    "inputs": {
+      "_doc": "B10: thiếu ta_score thì price_12m ghi missing, giữ FA3. Lô 39 (02/12/2026): FA2 bỏ khỏi mọi đầu vào và mọi cổng (không còn nhánh ztools, khoá FA, cổng G5); ZT-27 không nhận fa2.",
+      "share_basis": {
+        "from": "ho-so",
+        "pack_file": "share_basis.json"
+      },
+      "ta_score": {
+        "from": "ptkt",
+        "optional": true,
+        "pack_file": "ta_score.json"
+      }
+    },
+    "khong_du_phong": {
+      "_doc": "Nhánh định giá không dự phóng (02/12/2026, PROVISIONAL, lô 38; scripts/lib/khong_du_phong.py). Mã chứng khoán, bảo hiểm (COM_TYPE_CODE CK, BH hay company_type SECURITIES, INSURANCE) và bất động sản (ICB 86xx hay sector_key realestate) mà mô hình L1 từ chối vì họ không hỗ trợ (route bắt đầu bằng một mã của `ma_tu_choi`) thì forecast_flow định giá bằng code ngay ở op start, không gọi mô hình; mã khác bị từ chối (ORGANIZATION rỗng, COM_TYPE_CODE lạ) không vào nhánh này. Lô 39: node du-phong ghi ba họ này ngoài phạm vi mô hình dự phóng; node dinh-gia (valuation_flow op start) định giá không dự phóng ngay (chủ dự án chốt thực đơn DX không dùng RNAV, DCF, SOTP, P/EV); không còn nhánh ZT-95. Giá trị = trung vị P/B `nam` năm của chính mã (`lich_su`, cột pb, cửa sổ kết thúc ngày dữ liệu như công cụ định giá L1, P50 nội suy tuyến tính) × BVPS, BVPS = giá ngày dữ liệu ÷ P/B của FIIN ngày dữ liệu (`pb_ngay`, RTD25; cùng cơ sở với chuỗi P/B); BVPS sổ sách (quý BCTC mới nhất trong `bctc`, vốn chủ − lợi ích cổ đông không kiểm soát, ÷ số cổ phiếu của share basis) giữ để đối chiếu, lệch quá `lech_bvps_ghi_chu` thì ghi chú, không chặn. Đủ lịch sử khi cửa sổ có từ `phien_toi_thieu` phiên P/B dương (như valuation_tool.history min_days); không đủ, BVPS không dương hoặc giá trị ngoài `khoang_gia_tri` lần giá ngày dữ liệu thì không định giá (không có giá mục tiêu, ghi lý do; B10). Giá trị đi tiếp như FA3 của L1: lớp chuẩn của ZT-27, trường hợp 3 ghép mục tiêu kỹ thuật (layers_config); bài Z2 dựng bằng code, cờ `co`, số ghi 'do công cụ tính'. Lịch sử P/B dừng trước ngày dữ liệu quá `cu_ngay` ngày thì thêm cờ LICH_SU_PB_CU. Tắt: bat = false (chứng khoán, bảo hiểm về not_applicable, bất động sản về ZT-95, TOOL_REFUSED như trước). Backtest: 32-backtest-5-moc-acbs100-20261201/BAO-CAO-DINH-GIA-BDS-CK-BH-02-12.md, BAO-CAO-CAP-NHAT-THUC-DON-02-12.md. l1-v273 (03/12/2026): bất động sản có dự phóng L1 (họ real_estate) vẫn định giá ở nhánh này, xét theo nhóm ngành (kdp.nhom) chứ không theo việc L1 từ chối: khoá `bds_co_du_phong`.",
+      "bat": true,
+      "bctc": "fundamentals_quarterly.csv",
+      "bds_co_du_phong": {
+        "_doc": "l1-v273 (03/12/2026, chủ dự án; PROVISIONAL): L1 v2.7.1–v2.7.3 đã tối ưu cho bất động sản nên node du-phong dự phóng bất động sản bằng L1 (bài Dự phóng, Bảng 5, các khối dự phóng của F2 lấy số L1). Giá trị cơ bản TẠM giữ nhánh này (P/B trung vị 5 năm × BVPS, code tính, không qua AI chọn): node dinh-gia (valuation_flow op start) thấy mã thuộc nhóm bất động sản (ICB 86xx của ORGANIZATION, kdp.bds_giu; không xét sector_key) có lượt L1 thì đi nhánh này; trạng thái Z2 engine khong_du_phong giữ run_id, family của lượt L1 (kdp.co_du_phong_l1). Lý do: kiểm định 12 cách dùng dự phóng để định giá bất động sản chưa cách nào hơn bền vững (ket-qua-chay/lo40b-bds, lo40d-bds). `cau`: câu lý do in ở bài Định giá, lý do của phương pháp và cờ KHONG_DU_PHONG. Tắt (bat = false): bất động sản có dự phóng đi đường chọn phương pháp của L1 (bảng đo, thực đơn ngành, op choose) như mã khác.",
+        "bat": true,
+        "cau": "Kiểm định mười hai cách dùng dự phóng để định giá bất động sản chưa cách nào tốt hơn bền vững",
+        "trang_thai": "PROVISIONAL · 03/12/2026 · l1-v273"
+      },
+      "co": "KHONG_DU_PHONG",
+      "cu_ngay": 10,
+      "khoang_gia_tri": [
+        0.2,
+        3.0
+      ],
+      "lech_bvps_ghi_chu": 0.02,
+      "lich_su": "valuation_history.csv",
+      "ma_tu_choi": [
+        "FAMILY_UNSUPPORTED"
+      ],
+      "nam": 5,
+      "pb_ngay": "valuation_daily.csv",
+      "phien_toi_thieu": 250,
+      "phuong_phap": "pb_cong_bo_p50",
+      "trang_thai": "PROVISIONAL · 02/12/2026 · lô 38"
+    },
+    "layers_config": "ztools/tools/zt75_forecast_run/config/target_price.layers_interim@0.1.0.json",
+    "nhan_theo_diem": {
+      "_doc": "Nhãn và xếp hạng theo điểm (02/12/2026, PROVISIONAL, lô 38; lib/nhan_diem.py). Giá mục tiêu ghép FA3 và TA theo tp.trong_so_ta. Điểm = t + beta × kc: t là tổng lợi suất dự báo theo giá mục tiêu gồm cổ tức (như nhãn cũ), kc = a + b × ROE − ln(P/B hôm nay) với P/B hôm nay là P/B của FIIN (RTD25, cùng cơ sở backtest), a, b của hồi quy OLS ln(P/B) theo ROE 4 quý đã công bố (LNST mẹ 4 quý ÷ vốn chủ mẹ) trên cả rổ `ro` cùng ngày (điểm có ROE trong roe_khoang (0; 0,6], P/B trong pb_khoang [0,3; 10], cần từ diem_toi_thieu điểm), ROE của mã kẹp vào khoảng điểm hồi quy; thiếu số thì kc = 0 kèm ghi chú (bài Z2, F2 in câu thường, chi tiết lỗi chỉ ở trạng thái Z2). Bài in 'P/B hôm nay cao hơn (thấp hơn) P/B hợp lý x%' với x = exp(−kc) − 1. Thang 5 mức của lib/label.py áp lên điểm; chiều báo tăng (điểm ≥ nguong_tang) mà giá mục tiêu ≤ giá hoặc báo giảm (điểm ≤ nguong_giam) mà giá mục tiêu ≥ giá: cờ `co`, chuyên viên cần xem (như backtest nguoc_phia). Số của rổ: một truy vấn FIIN ở op start (vốn chủ, lợi ích CĐKKS, LNST mẹ của quý đã công bố tới ngày dữ liệu; vốn hoá, số cổ phiếu, P/B phiên gần nhất trong gia_toi_da_ngay ngày), mỗi mã một dòng (khoảng 101 dòng), lưu runs/<sid>/z2/ro/ro.json khi số đủ (có dòng, dưới tran_dong dòng, từ ty_le_ma_co_gia_luu mã của rổ có giá; tệp hỏng thì truy vấn lại); truy vấn không bắt buộc: so_lan_thu lần (lỗi SQL không thử lại), mỗi thao tác mạng chờ tối đa tran_giay_moi_lan giây, GBQ nhận timeoutMs cho_dong_bo_ms và jobTimeoutMs tran_job_ms, cả truy vấn không quá tran_giay_tong giây (hạn tổng, luồng nền); job chưa xong (jobComplete false, pageToken, totalRows lớn hơn số dòng), lỗi hay quá giờ thì kc = 0, lượt vẫn chạy; số dòng chạm tran_dong (trần một trang của execute_sql_readonly) hoặc dưới ty_le_ma_co_so_toi_thieu số mã của rổ có đủ P/B và ROE thì không dùng hồi quy (kc = 0 kèm ghi chú). Thời gian xấu nhất thêm vào op start: tran_giay_tong (45 giây). Tắt (bat = false): nhãn cũ theo tổng lợi suất, không truy vấn rổ. Backtest: 32-backtest-5-moc-acbs100-20261201/v2/thu_nhan_thuoc_do_moi.py, BAO-CAO-NHAN-THEO-THUOC-DO-MOI-02-12.md (mục kc từ ROE 4 quý đã công bố), agent-mau-v9/kc-trailing-theo-ngay.json.",
+      "bat": true,
+      "beta": 0.2,
+      "cho_dong_bo_ms": 15000,
+      "co": "NHAN_NGUOC_PHIA_GIA",
+      "diem_toi_thieu": 10,
+      "gia_toi_da_ngay": 14,
+      "nguong_giam": -0.1,
+      "nguong_tang": 0.1,
+      "pb_khoang": [
+        0.3,
+        10.0
+      ],
+      "ro": "ro-acbs100.json",
+      "roe_khoang": [
+        0.0,
+        0.6
+      ],
+      "so_lan_thu": 1,
+      "tran_dong": 3000,
+      "tran_giay_moi_lan": 20,
+      "tran_giay_tong": 45,
+      "tran_job_ms": 20000,
+      "trang_thai": "PROVISIONAL · 02/12/2026 · lô 38",
+      "ty_le_ma_co_gia_luu": 0.9,
+      "ty_le_ma_co_so_toi_thieu": 0.8
+    },
+    "opening": {
+      "BANK": "last_fy",
+      "COMPANY": "latest_quarter"
+    },
+    "phu_thi_truong": {
+      "_doc": "Lô 43 (03/12/2026, chủ dự án duyệt; PROVISIONAL; scripts/lib/phu_thi_truong.py). Luật phủ thị trường có bậc tin cậy, bản L43-sửa của ket-qua-chay/lo43-phu-thi-truong/LUAT-CHON.md mục 1, 6 và KIEM-BAC-BO.md mục 5, 8. Bậc A: mã của rổ `ro` và mã ngoài rổ thuộc `nhom_giu_v4l_ngoai_ro` (theo khong_du_phong.nhom) giữ nguyên giá ghép theo cấu hình và nhãn theo điểm hiện nay (rổ: độ tin cậy cao; ngoài rổ: trung bình); rổ thiếu giá 12 tháng giữ như hiện nay (không nhãn), ngoài rổ thiếu giá thì bậc C. Bậc B (độ tin cậy trung bình): mã ngoài rổ còn lại (không thuộc `nhom_chua_xep_hang`) có lãi 4 quý (`can_lai_4q`: LNST cổ đông mẹ 4 quý công bố tới ngày dữ liệu > 0 và P/E của FIIN hôm nay > 0), có giá trị cơ bản (FA3) và có mép dưới vùng kháng cự 1 của ZT-24 (`chan_ky_thuat` kc1_lo, quy về thang giá của giá mục tiêu): giá mục tiêu = `ty_trong_fa` × FA3 + (1 − `ty_trong_fa`) × KC1; điểm = tổng lợi suất kỳ vọng + `w_re_lich_su` × (0,5 − vị trí P/E hôm nay trong các phiên P/E dương `lich_su_nam` năm của chính mã, cần từ `lich_su_phien_toi_thieu` phiên; P/E hôm nay là phiên cuối trong `pe_hom_nay_toi_da_ngay` ngày; P/E không dương: −0,5; thiếu: 0; phiên mà valuation_history.csv không có lấy ở `pe_bo_sung`, cùng chuỗi P/E của FIIN, vì ANL_V_METRIC_DAILY ngừng ở 15/04/2026 với khoảng 150 mã nhỏ); `chan_nguoc_phia`: điểm từ +10% mà giá mục tiêu không cao hơn giá (hay từ −10% mà không thấp hơn) thì về ±9,99% (Trung lập). Thiếu KC1 thì bậc C (L43-sửa, không lấp bằng giá). Bậc C: nhãn \"Chưa xếp hạng\" (lib/label.CHUA_XEP_HANG), không giá mục tiêu, chỉ giá tham khảo 12 tháng = 0,5 × (FA3, thiếu thì P/B trung vị 5 năm × BVPS theo P/B của FIIN) + 0,5 × (KC1, thiếu thì giá ngày dữ liệu), ghi chưa kiểm chứng, kèm một lý do (bất động sản ngoài rổ, lỗ 4 quý, chưa có giá trị cơ bản, chưa có mục tiêu kỹ thuật). Kết quả ZT-27 gốc lưu ở price_12m.zt27 để đối chiếu. `nhanh_l1_lo` (khoá riêng, mặc định tắt): mã lỗ 4 quý có FA3 và KC1 vào bậc B với độ tin cậy `do_tin`. Tắt (bat = false): hành vi như lô 41b.",
+      "bat": true,
+      "can_lai_4q": true,
+      "chan_ky_thuat": "kc1_lo",
+      "chan_nguoc_phia": true,
+      "diem_bac_b": {
+        "_doc": "Lô 43d (03/12/2026, PROVISIONAL; ket-qua-chay/lo43d-manh-hon/LUAT-L43D.md mục 1.3–1.5). cach = hang_4: điểm bậc B (mọi nhánh B, U, LO) = he_so × (trung bình hạng của ey, ct, tn, re − 0,5), với ey = EPS 4 quý ÷ giá (thiếu EPS: bỏ, trung bình 3 hạng), ct = cổ tức tiền 12 tháng ÷ giá, tn = FA3 ÷ giá − 1 (nhánh U: V ÷ giá − 1), re = 0,5 − vị trí P/E 5 năm (kc_ls); hạng tra bảng tep_phan_vi (hằng số 4 × 101 điểm của HỌC 2023–2024, 5.228 lượt; nội suy tuyến tính; sha256 fc83d95e748e5ba63157b77779e61dccda4c43ce3ead53c5547093b8caa7a0ce), không tính lại trong job; chặn ngược phía như cũ. Tổng lợi suất kỳ vọng vẫn tính để hiện, không vào điểm. cach = tong_loi_suat: điểm L43-sửa = tổng lợi suất + w_re_lich_su × kc_ls. Như nền tảng: EPS 4 quý thiếu báo cáo quý thì lấy EPS FIIN, độ rẻ P/E dùng P/E FIIN (IC KIỂM +0,143 đến +0,151). Bảng cố định nên mặt bằng nhãn trôi theo định giá chung: 27/11/2026 bậc B báo tăng 39,8%, backtest 7–17% mỗi ngày; theo dõi riêng.",
+        "cach": "hang_4",
+        "he_so": 0.5,
+        "tep_phan_vi": "phu-thi-truong-bang-phan-vi.json"
+      },
+      "do_tin": {
+        "ngoai_ro": "trung bình",
+        "ro": "cao",
+        "thieu_du_lieu": {
+          "_doc": "PROVISIONAL. Hạ một bậc nếu thiếu kế hoạch năm, đồng thuận hoặc tin doanh nghiệp.",
+          "nguong_thieu": 1,
+          "thang": [
+            "thấp",
+            "trung bình",
+            "cao"
+          ]
+        }
+      },
+      "lich_su_nam": 5,
+      "lich_su_phien_toi_thieu": 60,
+      "nguong_giam": -0.1,
+      "nguong_tang": 0.1,
+      "nhanh_l1_lo": {
+        "_doc": "Nhánh mở rộng (KIEM-L43-TOAN-THI-TRUONG.md mục 6): mã ngoài rổ lỗ 4 quý (LNST cổ đông mẹ 4 quý ≤ 0 hoặc P/E không dương) có FA3 và KC1 vào bậc B, độ rẻ so với lịch sử −0,5 khi P/E không dương. Báo tăng mà giảm của nhóm này 23–24%, nên độ tin cậy thấp. Mặc định tắt. Lô 43d: bật thì chấm cùng điểm theo `diem_bac_b`; tắt thì mã lỗ là bậc C lý do lỗ, có giá tham khảo như L43-sửa. Kiểm bác bỏ L43d (KIEM-BAC-BO-L43D.md mục 10) giữ TẮT: IC riêng không bền theo mã (bootstrap HỌC dương 75%, KIỂM 88%), âm ở 400 mã KIỂM (−0,049).",
+        "bat": false,
+        "do_tin": "thấp"
+      },
+      "nhanh_thieu_fa3": {
+        "_doc": "Lô 43d (nhánh U, LUAT-L43D.md mục 1.1–1.2). Công ty ngoài rổ không lỗ, thiếu FA3 hoặc thiếu EPS 4 quý / P/E, có giá trị không dự phóng V (kdp_tham_khao: P/B trung vị 5 năm × giá ÷ P/B FIIN ngày dữ liệu, trong 0,2–3 lần giá), vào bậc B. Giá mục tiêu = ½ V + ½ giá ngày dữ liệu; điểm theo diem_bac_b với tn = V ÷ giá − 1. Thiếu V thì vẫn bậc C. Định giá bị từ chối (không có FA3) thì bậc, giá tính ở cua_job và F2 đọc từ đó.",
+        "bat": true,
+        "do_tin": "thấp"
+      },
+      "nhom_chua_xep_hang": [
+        "bất động sản"
+      ],
+      "nhom_giu_v4l_ngoai_ro": [
+        "chứng khoán",
+        "bảo hiểm"
+      ],
+      "pe_bo_sung": "valuation_daily.csv",
+      "pe_hom_nay_toi_da_ngay": 31,
+      "ro": "ro-acbs100.json",
+      "trang_thai": "PROVISIONAL · lô 43d (03/12/2026)",
+      "ty_trong_fa": 0.5,
+      "w_re_lich_su": 0.25
+    },
+    "quick_model": {
+      "_doc": "Z2 trên mô hình L1 của Phòng Phân tích (vendor/quick_model). Công cụ tự xếp nhóm theo COM_TYPE_CODE, ICB_CODE của dòng ORGANIZATION (CT phi tài chính, NH ngân hàng; l1-v273, 03/12/2026: CT với ICB 8633, 8637 là bất động sản, nhóm real_estate của L1 v2.7.3, khoá ROUTING real_estate_on của vendor/quick_model/quick_model_tools/settings.py, mặc định bật theo chủ dự án); chứng khoán, bảo hiểm, ICB 86xx khác bị từ chối FAMILY_UNSUPPORTED và đi nhánh định giá không dự phóng (z2.khong_du_phong). Giá trị L1 là FA3 (luật định giá tạm), vào ZT-27 trường hợp 3 ghép TA (layers_config); bất động sản có dự phóng vẫn lấy giá trị ở nhánh không dự phóng (z2.khong_du_phong.bds_co_du_phong). market: rf, ERP của chủ dự án (USD, PROVISIONAL).",
+      "_doc_methods_count": "Người dùng 30/11/2026: op choose nhận đúng methods_count (1) phương pháp định giá, weight 1 (thiếu thì điền 1), không trộn nhiều phương pháp; phương pháp khác chỉ để tham khảo và phản biện (choice.phan_bien tuỳ chọn, ≥ 30 ký tự; kết quả công cụ có tham_khao từ bản 90d30c0). max_choices là số lượt gọi op choose của một lượt dự phóng (lượt bị từ chối cũng tính), không phải số phương pháp.",
+      "first_year": 2012,
+      "market": "ztools/forecast/config/valuation.market@0.2.0.json",
+      "max_choices": 3,
+      "methods_count": 1,
+      "multiples": "valuation_history.csv",
+      "source": "acbs_quick_model main @ ebf6234 (L1 v2.7.6; công cụ l1-v273 @ ddd5df0: afd117d + lo40b-bds cf35fc5 + thứ tự ba kịch bản 46b34b1, ddd5df0; lô 8: công ty mẹ chạy L1 trực tiếp, cách công ty mẹ chỉ để đối chiếu)",
+      "years": 5
+    },
+    "scenarios": {
+      "_doc": "Bảng 5 (khối 14 F2), scripts/scenarios_run.py và node dựng F2 (f2_render tự gọi lib/scen.ensure). enabled = true từ D15 (30/11/2026, người dùng: làm Bảng 5 theo kịch bản kỹ thuật; PROVISIONAL · cách ghép do người điều phối chốt, chờ Phòng PT xem): F2 in Bảng 5. false thì script vẫn chạy nhưng ghi hidden: true và F2 chấm khối 14 là Ẩn.",
+      "bear_fallback": {
+        "_doc": "Bảng 5, kịch bản Xấu khi phân tích kỹ thuật chỉ có một vùng hỗ trợ (scen.bear.support_lo, support_hi thiếu với lý do 'không có vùng hỗ trợ kế tiếp': PLX, HDG, HHV, PC1, DBC lượt 30/11): mức kỹ thuật của kịch bản Xấu là mức dự phòng đầu tiên có trong dữ liệu đã có, theo `order`. low_52w: đáy 52 tuần của phân tích kỹ thuật (px.lo52, trường f2.info.lo52). recent_trough: đáy gần ngày dữ liệu nhất trong giá ngày của bundle (prices_daily.csv, cột low, trống thì close): phiên có giá thấp hơn `trough_sessions` phiên liền trước và không cao hơn `trough_sessions` phiên liền sau. lowest_support: vùng hỗ trợ thấp nhất của phân tích kỹ thuật (zone.ht*, zone.D5_PROVISIONAL), lấy điểm giữa. Hai mức đầu chỉ dùng khi thấp hơn ngưỡng kích hoạt kịch bản Giảm giá (f2.scen.down.trigger) nếu có ngưỡng. Câu Cách dựng của Bảng 5 ghi bằng lời thường mức đã dùng (lib/f2_bang5.py, lib/scen.bear_fallback). Tắt thì kịch bản Xấu để trống kèm lý do như trước.",
+        "enabled": true,
+        "order": [
+          "low_52w",
+          "recent_trough",
+          "lowest_support"
+        ],
+        "status": "PROVISIONAL · người điều phối 01/12/2026, chờ Phòng PT xem",
+        "trough_sessions": 5
+      },
+      "enabled": true,
+      "status": "PROVISIONAL · D15"
+    },
+    "share_basis_unconfirmed": {
+      "_doc": "Share basis của vai ho-so còn chờ chuyên viên xác nhận (basis pending_confirmation, shares_used null, ví dụ BID 27/11: đợt cổ tức bằng cổ phiếu đã công bố, chưa có ngày GDKHQ). Bật: Z2 (qm.share_basis) tạm dùng số cổ phiếu lưu hành ngày dữ liệu của FIIN mà share basis đọc từ bundle (shares_reported: market_snapshot.json shares_outstanding, RATIO_TTM_DAILY RTD3; ngày phải bằng data_as_of), gắn cờ `flag` vào kết quả định giá L1 (bài Z2: mục Cờ của mô hình, nguồn S3) và F2 ghi một câu dưới Cách tính giá mục tiêu. Tắt: Z2 dừng ORDER như trước. Share basis đã chốt pre/post thì khoá không có tác dụng.",
+      "enabled": true,
+      "flag": "SHARE_BASIS_UNCONFIRMED",
+      "status": "PROVISIONAL · người dùng 30/11/2026 (chạy qua đêm không chờ chuyên viên); chờ chủ dự án chốt"
+    },
+    "ta_khong_kc2": {
+      "_doc": "Lô 41b (02/12/2026, chủ dự án duyệt; PROVISIONAL). Mục tiêu kỹ thuật dự phòng khi không có kháng cự 2: ta_score.json của vai ptkt có rr.target_3m trống vì rr.target_3m_reason = `tu` (không có KC2 và không có vùng dự phóng thay KC2) và có zones.kc1 thì mục tiêu kỹ thuật của giá 12 tháng = zones.kc1.lo (= rr.target_1m; khác nhau thì không áp). Cài ở lib/qm.price_12m (một chỗ cho cả nhánh mô hình dự phóng và nhánh định giá không dự phóng): gửi ta_basis = `co_so` cho ZT-27, ghi price_12m.ta_du_phong {ma: `co`, …}; ZT-24 và bộ luật 0.3.0 giữ nguyên (sha không đổi), nên dùng được cả với ta_score.json đã có trong job và bài PTKT dùng lại từ kho. F2 ghi bằng lời thường (f2-config gia_muc_tieu.ly_do_muc[`co`]). Bằng chứng: ket-qua-chay/bang-chung-lo41b/00-TOM-TAT.md mục 1 (122/1.300 lượt backtest; rổ 100 mã 27/11 đổi đúng VPL, VTZ). Tắt (bat false) thì giá 12 tháng để trống như trước.",
+      "bat": true,
+      "co": "KC1_LOWER_EDGE_NO_KC2",
+      "co_so": "target_1m",
+      "trang_thai": "PROVISIONAL · lô 41b (02/12/2026)",
+      "tu": "NO_KC2_NO_VALID_PROJECTED_ZONE"
+    }
+  }
+}

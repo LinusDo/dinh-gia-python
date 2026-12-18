@@ -1,0 +1,431 @@
+{
+  "backtest": {
+    "max_kdg": 0.4,
+    "max_source_miss": 0.02,
+    "max_tp_change": 0.1,
+    "min_count": 30,
+    "min_hit": 0.5,
+    "months": 6
+  },
+  "bat_dong_san": {
+    "bvps": "12_thang",
+    "san_so_voi_hien_tai": 0.9
+  },
+  "c1f2": {
+    "alpha": 100,
+    "cach": "CAGR",
+    "ghi_chu": "G164 · C1F2-tối ưu theo G160. Trần, sàn, mức thiếu và trọng số lịch sử alpha tính theo %. Chỉ lấy năm thực tế dương đã công bố trước ngày dữ liệu.",
+    "nam": 5,
+    "san": -10,
+    "thieu": 11,
+    "tran": 25
+  },
+  "capm": {
+    "as_of": "2026-12-08",
+    "bond_url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histimpl.html",
+    "currency": "USD",
+    "default_spread": 0.0023,
+    "erp_url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/ctryprem.html",
+    "erp_vn": 0.0813,
+    "government_10y": 0.0418,
+    "pb_source": "G80 du-lieu-117/rtd-tuan.csv, P/B dương và vốn hóa trên 1.000 tỷ, cùng ICB theo peers.csv G87. Bổ sung mã trong G87 ngoài rổ 117 từ valuation_history.csv đúng ngày quan sát. Lấy phân vị 5 và 95 nội suy tuyến tính của trung vị từng tuần có ít nhất hai mã, từ 09/12/2021 đến 08/12/2026.",
+    "rf": 0.0395,
+    "sector_source": "G87 ngày 08/12/2026, peers.csv theo ICB cấp 4. Bình quân beta dương theo vốn hóa trên 1.000 tỷ, giảm ảnh hưởng mã nhỏ ít giao dịch. Làm tròn 4 chữ số rồi thêm một quan sát beta thị trường 1 với trọng số 1/(n+1) để ổn định ngành ít mã, làm tròn 4 chữ số. COE = rf + beta × ERP Việt Nam. Dùng g dài hạn 3% theo references/thuc-don-nganh.json cho các ngành trên cùng cơ sở USD, dưới rf 3,95%.",
+    "source": "ztools-80ef5c27/ztools/forecast/config/valuation.market@0.2.0.json, lấy ngày 17/11/2026. Lợi suất TPCP Mỹ 10 năm 2025 trừ chênh lệch vỡ nợ Mỹ. ERP Việt Nam gồm 4,23% thị trường trưởng thành và 3,90% rủi ro quốc gia. Chưa có chuỗi TPCP VND 10 năm nên dùng cả COE và g trên cùng cơ sở USD cho tỷ số P/B."
+  },
+  "dinh_gia": {
+    "canh_bao_ta": 0.1,
+    "che_do": "cu_g87",
+    "ghi_chu": "G142 · cu_g87 giữ phương pháp và bội số của bước định giá cơ bản. v2 dùng định giá theo mục F3. Lưu ý khi mức giảm đến biên dưới vùng kỹ thuật từ 10%."
+  },
+  "fa_du_phong": {
+    "han_ty_so": 14,
+    "nam_toi_thieu": 1,
+    "nhom": {
+      "Bán lẻ": [
+        "DGW",
+        "FPT",
+        "FRT",
+        "HHS",
+        "MWG",
+        "PET",
+        "PNJ"
+      ],
+      "Bảo hiểm": [
+        "BVH"
+      ],
+      "Bất động sản": [
+        "BCM",
+        "HDC",
+        "IDC",
+        "IJC",
+        "KBC",
+        "KDH",
+        "NLG",
+        "SIP",
+        "SZC",
+        "TAL",
+        "TCH",
+        "VGC",
+        "VHM",
+        "VIC",
+        "VPI",
+        "VPL",
+        "VRE"
+      ],
+      "Cao su": [
+        "DPR",
+        "GVR",
+        "PHR"
+      ],
+      "Chứng khoán": [
+        "BSI",
+        "CTS",
+        "FTS",
+        "HCM",
+        "MBS",
+        "ORS",
+        "SHS",
+        "SSI",
+        "TCX",
+        "VCI",
+        "VCK",
+        "VDS",
+        "VFS",
+        "VIX",
+        "VND",
+        "VPX"
+      ],
+      "Công nghệ": [
+        "CMG",
+        "ELC"
+      ],
+      "Dầu khí": [
+        "BSR",
+        "GAS",
+        "PLX",
+        "PVD",
+        "PVS",
+        "PVT"
+      ],
+      "Dệt may": [
+        "TCM",
+        "TNG"
+      ],
+      "Giấy": [
+        "DHC"
+      ],
+      "Hàng không": [
+        "VJC"
+      ],
+      "Kim loại": [
+        "HPG",
+        "HSG",
+        "VGS"
+      ],
+      "Logistics": [
+        "GMD",
+        "HAH",
+        "SCS",
+        "VOS",
+        "VSC",
+        "VTP"
+      ],
+      "Ngân hàng": [
+        "BID",
+        "CTG",
+        "EIB",
+        "EVF",
+        "HDB",
+        "LPB",
+        "MBB",
+        "MSB",
+        "NAB",
+        "OCB",
+        "SHB",
+        "SSB",
+        "STB",
+        "TCB",
+        "TPB",
+        "VCB",
+        "VIB",
+        "VPB"
+      ],
+      "Nhựa": [
+        "AAA",
+        "BMP",
+        "NTP",
+        "VTZ"
+      ],
+      "Phân bón & hóa chất": [
+        "BFC",
+        "CSV",
+        "DCM",
+        "DPM"
+      ],
+      "Thủy sản": [
+        "VHC"
+      ],
+      "Thực phẩm & đồ uống": [
+        "DBC",
+        "HAG",
+        "MCH",
+        "NAF",
+        "PAN",
+        "SAB",
+        "TLG",
+        "VNM"
+      ],
+      "Tập đoàn đa ngành": [
+        "GEX",
+        "MSN"
+      ],
+      "Xây dựng & Vật liệu": [
+        "CII",
+        "CTD",
+        "CTI",
+        "CTR",
+        "DPG",
+        "GEE",
+        "GEL",
+        "HHV",
+        "PC1",
+        "VCG"
+      ],
+      "Điện": [
+        "HDG",
+        "NT2",
+        "POW",
+        "REE"
+      ],
+      "Đường": [
+        "SBT"
+      ]
+    },
+    "phan_vi": [
+      0.1,
+      0.9
+    ],
+    "tre_nam": 30,
+    "tre_quy": 30
+  },
+  "kdg": {
+    "che_do": "dac_biet",
+    "ghi_chu": "G125 · dac_biet chỉ dừng khi có sự kiện đặc biệt hoặc thiếu cơ sở tính giá. dac_ta giữ luật cũ. PROVISIONAL · G103 K1, đúng hướng trong ngưỡng 55,35%, vượt ngưỡng 67,30%. Dùng null để tắt.",
+    "k1_nguong": 0.4
+  },
+  "legal_events": [
+    {
+      "date": "2026-05-18",
+      "event": "Khởi tố, tạm giam người nội bộ",
+      "known_through": "2026-12-08",
+      "source": "HOSE, M-79ccc5ab45a7, G87/PC1/news_phap_ly.json",
+      "ticker": "PC1"
+    }
+  ],
+  "policy": {
+    "cross_check": "Đối chiếu P/B theo ROE với trung vị nhóm, P/E với P/B hợp lý. Nếu P/B tính theo ROE nằm ngoài khoảng ngành, dùng thêm P/B nhóm trên vốn đã công bố. Lệch trên 30% thì bình quân hai giá trị hoặc hạ độ tin cậy khi không thể so cùng phạm vi.",
+    "dps": "Ưu tiên lịch chi tiền đủ 12 tháng tới. Khi chỉ có số năm, dùng dự phóng năm cuối cửa sổ, sau đó đến năm đầu theo qa_check.py dòng 160–166.",
+    "lt05_history_exception": {
+      "VIC": {
+        "missing_caps": [
+          "VNB",
+          "VPL"
+        ],
+        "reason": "Chủ dự án duyệt G142 ngày 14/12/2026. Khi thiếu vốn hóa các công ty con này, dùng P/B trung vị 5 năm của chính mã và công bố giới hạn so sánh.",
+        "since": "Q4/2025"
+      }
+    },
+    "requires_sotp": {
+      "VIC": "Đặc tả v2.0 mục 3, K8"
+    },
+    "scenario": "Kịch bản xấu và tốt lặp lại điều kiện của một năm xấu, một năm tốt có thật của chính mã. Mã theo P/B thì bội số đổi theo ROE trong vùng 5 năm. Mã không có dự phóng dùng P/B thấp, cao của 5 năm. Thiếu lịch sử mới thay đổi cơ sở định giá 10%. Kịch bản xấu giả định không trả cổ tức tiền mặt.",
+    "scope": "PROVISIONAL · Khi đã có cờ thay đổi phạm vi, đối chiếu biến động ngược chiều của đầu tư liên kết và lợi ích thiểu số. Xét trọng yếu nếu cả hai vượt 10% vốn chủ hợp nhất đầu quý.",
+    "transition_date": "2026-12-08"
+  },
+  "sectors": {
+    "0533": {
+      "beta": 1.0909,
+      "coe": 0.12819017,
+      "g": 0.03,
+      "n": 5,
+      "pb_p05": 0.926581,
+      "pb_p95": 1.749664,
+      "pb_sample": "BSR PLX PVD PVS",
+      "pb_weeks": 258,
+      "sample": "BSR"
+    },
+    "1357": {
+      "beta": 0.9983,
+      "coe": 0.12066179,
+      "g": 0.03,
+      "n": 11,
+      "pb_p05": 1.020893,
+      "pb_p95": 2.146917,
+      "pb_sample": "BFC CSV DCM DPM",
+      "pb_weeks": 258,
+      "sample": "DCM"
+    },
+    "1757": {
+      "beta": 1.0199,
+      "coe": 0.12241787,
+      "g": 0.03,
+      "n": 7,
+      "pb_p05": 0.693962,
+      "pb_p95": 1.723424,
+      "pb_sample": "HPG HSG NKG VGS",
+      "pb_weeks": 258,
+      "sample": "HPG"
+    },
+    "2353": {
+      "beta": 0.83,
+      "coe": 0.106979,
+      "g": 0.03,
+      "n": 13,
+      "pb_p05": 1.86714,
+      "pb_p95": 3.087345,
+      "pb_sample": "BMP GEL NTP VGC",
+      "pb_weeks": 258,
+      "sample": "BMP"
+    },
+    "2357": {
+      "beta": 1.0606,
+      "coe": 0.12572678,
+      "g": 0.03,
+      "n": 20,
+      "pb_p05": 0.928135,
+      "pb_p95": 1.847512,
+      "pb_sample": "CII CTD CTI CTR DPG HHV PC1 VCG",
+      "pb_weeks": 258,
+      "sample": "PC1"
+    },
+    "2777": {
+      "beta": 1.0362,
+      "coe": 0.12374306,
+      "g": 0.03,
+      "n": 18,
+      "pb_p05": 1.282703,
+      "pb_p95": 2.513572,
+      "pb_sample": "GMD HAH VSC",
+      "pb_weeks": 258,
+      "sample": "GMD"
+    },
+    "3577": {
+      "beta": 0.6758,
+      "coe": 0.09444254,
+      "g": 0.03,
+      "n": 18,
+      "pb_p05": 2.213769,
+      "pb_p95": 4.836237,
+      "pb_sample": "MCH MSN PAN SBT VNM",
+      "pb_weeks": 258,
+      "sample": "MSN"
+    },
+    "5379": {
+      "beta": 1.0243,
+      "coe": 0.12277559,
+      "g": 0.03,
+      "n": 6,
+      "pb_p05": 2.487609,
+      "pb_p95": 5.356522,
+      "pb_sample": "DGW FRT MWG PET",
+      "pb_weeks": 258,
+      "sample": "FRT"
+    },
+    "7535": {
+      "beta": 0.5947,
+      "coe": 0.08784911,
+      "g": 0.03,
+      "n": 28,
+      "pb_p05": 1.104861,
+      "pb_p95": 1.849451,
+      "pb_sample": "HDG NT2 POW REE",
+      "pb_weeks": 258,
+      "sample": "POW"
+    },
+    "8355": {
+      "beta": 0.8913,
+      "coe": 0.11196269,
+      "g": 0.03,
+      "n": 23,
+      "pb_p05": 1.15914,
+      "pb_p95": 1.911179,
+      "pb_sample": "BID CTG EIB HDB LPB MBB MSB NAB OCB SHB SSB STB TCB TPB VCB VIB VPB",
+      "pb_weeks": 258,
+      "sample": "STB"
+    },
+    "8633": {
+      "beta": 1.3191,
+      "coe": 0.14674283,
+      "g": 0.03,
+      "n": 45,
+      "pb_p05": 1.168042,
+      "pb_p95": 3.188603,
+      "pb_sample": "BCM HDC IDC IJC KBC KDH NLG SIP SZC TAL TCH VHM VIC VPI VRE",
+      "pb_weeks": 258,
+      "sample": "BCM"
+    },
+    "8777": {
+      "beta": 1.1526,
+      "coe": 0.13320638,
+      "g": 0.03,
+      "n": 24,
+      "pb_p05": 1.144628,
+      "pb_p95": 2.543299,
+      "pb_sample": "BSI CTS FTS HCM MBS ORS SHS SSI TCX VCI VCK VDS VFS VIX VND VPX",
+      "pb_weeks": 258,
+      "sample": "HCM"
+    },
+    "9537": {
+      "beta": 0.7266,
+      "coe": 0.09857258,
+      "g": 0.03,
+      "n": 2,
+      "pb_p05": 2.310136,
+      "pb_p95": 5.541505,
+      "pb_sample": "CMG FPT",
+      "pb_weeks": 258,
+      "sample": "FPT"
+    }
+  },
+  "source": "Đặc tả F2 v2.0 ngày 14/12/2026, mục 2, 3, 4.3, 5.2 và 6. Các tỷ lệ dùng đơn vị thập phân, trừ trường có hậu tố pct hoặc pp.",
+  "status": "PROVISIONAL",
+  "ta_hai_chieu": {
+    "do_doc": 5,
+    "du_phien": 55,
+    "so_tuan": 52,
+    "toi_thieu": 20
+  },
+  "thresholds": {
+    "circular": 0.01,
+    "cross_check": 0.3,
+    "free_float_pct": 10,
+    "max_pe": 50,
+    "max_qa_rounds": 2,
+    "one_off": 0.2,
+    "peer_cap_bn": 1000,
+    "roe_gap_pp": 3,
+    "scope_equity": 0.1,
+    "sensitivity": 0.1,
+    "source_actions": 0,
+    "source_financial": 0.005,
+    "source_shares": 0,
+    "stability_pct": 15
+  },
+  "tp": {
+    "ghi_chu": "G157 · Tỷ trọng mục tiêu kỹ thuật 3 tháng từ 0 đến dưới 1. Phần còn lại là giá trị cơ bản theo C1F2-tối ưu. Thiếu mục tiêu kỹ thuật thì dùng toàn bộ giá trị cơ bản.",
+    "trong_so_ta": 0.4
+  },
+  "von_gop_moi": {
+    "bat": true,
+    "dung_sai_co_phieu": 0.001,
+    "gia_toi_da_tren_thi_gia": 1,
+    "gia_toi_thieu": 0,
+    "menh_gia": 10000,
+    "nguong_von": 0.005
+  },
+  "xep_nhan": {
+    "diem_muc_re": false,
+    "ghi_chu": "PROVISIONAL · G103 F4, bỏ điểm giảm độ đúng từ 44,12% xuống 41,77% (KTC chênh lệch −4,27 đến −0,13 điểm %)."
+  }
+}

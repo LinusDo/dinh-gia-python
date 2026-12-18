@@ -1,0 +1,9 @@
+{
+  "nguon": "Phân loại đầu vào sử dụng trong danh mục động lực, giá ngành và kiểm sự thật của lô 9.",
+  "dung_hrc": ["NKG", "HSG", "GDA"],
+  "dung_dau": ["BSR", "PVT"],
+  "nhiet_dien": ["POW", "NT2", "QTP", "PPC"],
+  "vang": ["PNJ", "SJC"],
+  "thieu_ty_le_bds": {"Q3/2026": ["VCB", "CTG", "BID"]},
+  "gia_nganh": {"VNM": ["tp.gia_sua_bot"]}
+}

@@ -1,0 +1,1085 @@
+{
+ "version": "0.1.0",
+ "note": "ZT-90 sector_panel_pull: SQL templates, safety policy, field codes per sector template and membership of the ICB groups. Field names are those of ZT-73 sector_cycle's panel (sector_cycle.panel@1), so its reader takes the panel as written. No forecast; past and current values only, as of data_as_of.",
+ "source": {
+  "research": "9-chu-ky-nganh/chu-ky-nganh.md mục 16 (16/11/2026, đề xuất, chưa backtest)",
+  "research_sha256": "020f452a2c8a49cce664c6bcc8ecca40945f1c79714fd7a9ff5a8e8ce88db450",
+  "field_registry": "ZT-22 field_map registry/field_map.json and registry/field_status.json (read only, at run time)",
+  "panel_contract": "ZT-73 sector_cycle panel@1 / prices@1 (branch native/zt73-sector-cycle, read 16/11/2026, not imported)",
+  "checked_on": "2026-11-16",
+  "check": "s6_data_types: the company types for which the code was read on live FIIN data on 16/11/2026 (listed banks ICB 8355 = BANK, steel ICB 1757 = COMPANY) and its meaning, unit and sign checked (evidence); every code also exists as a column of the live view (INFORMATION_SCHEMA 16/11/2026) and is catalogued in the ZT-22 registry for the template's company type (checked when the config loads)"
+ },
+ "project": "data-prod-cura",
+ "dataset": "FIIN",
+ "policy": {
+  "allowed_tables": [
+   "ORGANIZATION",
+   "ANL_V_STG_IS",
+   "ANL_V_STG_BS",
+   "ANL_V_STG_CF",
+   "RATIO_TTM",
+   "RATIO_YEAR_DAILY",
+   "RETURN_STOCK",
+   "ANL_FIN_METRIC_DAILY",
+   "CASH_DIVIDEND_PAYOUT",
+   "CORPORATEACTION_SHAREISSUE"
+  ],
+  "max_bytes_per_query": 5000000000,
+  "max_bytes_total": 20000000000,
+  "param_patterns": {
+   "ticker": "^[A-Z0-9]{1,10}$",
+   "organ_code": "^[A-Za-z0-9._-]{1,40}$",
+   "icb_code": "^[0-9]{4}$",
+   "column": "^(IS|BS|CF|RT)[A-Z]{0,2}[0-9]{1,4}$",
+   "view": "^[A-Z][A-Z0-9_]{1,40}$",
+   "id_column": "^[A-Z][A-Z0-9_]{1,40}$"
+  },
+  "max_list": 400,
+  "note": "Same rules as ZT-01 gbq_query (its sqlglot policy is imported): one SELECT, a PERSON table refused anywhere, no DML/DDL; plus: every table is data-prod-cura.FIIN.<allowed>, parameters checked against the patterns before rendering, dry run under max_bytes_per_query and the sum under max_bytes_total"
+ },
+ "credentials": {
+  "env": [
+   "GOOGLE_APPLICATION_CREDENTIALS"
+  ],
+  "must_be_file": true,
+  "note": "the value is never printed or written; replay_dir runs without credentials (tests, re-builds)"
+ },
+ "membership": {
+  "exchanges": [
+   "VNINDEX",
+   "HNXIndex",
+   "UpcomIndex"
+  ],
+  "status": [
+   "1"
+  ],
+  "ticker_pattern": "^[A-Z0-9]{3}$",
+  "company_types": {
+   "NH": "BANK",
+   "CK": "SECURITIES",
+   "BH": "INSURANCE",
+   "CT": "COMPANY"
+  },
+  "default_company_type": "COMPANY",
+  "type_templates": {
+   "BANK": "bank",
+   "SECURITIES": "securities",
+   "INSURANCE": "insurance"
+  },
+  "note": "ORGANIZATION, newest UPDATE_DATE per ticker: the CURRENT classification (not point in time); delisted (STOP) and OTC companies are listed in members.csv with their reason and not pulled"
+ },
+ "periods": {
+  "quarters_default": 32,
+  "quarters_min": 8,
+  "quarters_max": 100,
+  "ratio_year_row_as_q4": true
+ },
+ "prices": {
+  "enabled_default": true,
+  "start": "2020-01-01",
+  "market_cap_unit": "bn_vnd",
+  "market_cap_scale": "0.000000001",
+  "adjusted_close": {
+   "module": "providers.gbq_panel",
+   "command": "sql",
+   "note": "the locked engine's month-end series (close_raw, close_adj, provider pe, pb), parsed by its own parse()"
+  }
+ },
+ "output": {
+  "root": "data/_sector_panel",
+  "panel_columns": [
+   "ticker",
+   "icb_code",
+   "period",
+   "field",
+   "value",
+   "unit",
+   "as_of",
+   "source",
+   "company_type"
+  ],
+  "price_columns": [
+   "ticker",
+   "date",
+   "close",
+   "market_cap",
+   "unit",
+   "as_of",
+   "source",
+   "close_raw",
+   "shares",
+   "pe",
+   "pb"
+  ],
+  "member_columns": [
+   "ticker",
+   "organ_code",
+   "icb_code",
+   "company_type",
+   "template",
+   "exchange",
+   "status",
+   "pulled",
+   "reason"
+  ]
+ },
+ "tables": {
+  "IS": {
+   "view": "ANL_V_STG_IS",
+   "id_column": "INCOME_STATEMENT_ID",
+   "query": "statements",
+   "as_of_column": "public_date"
+  },
+  "BS": {
+   "view": "ANL_V_STG_BS",
+   "id_column": "BALANCE_SHEET_ID",
+   "query": "statements",
+   "as_of_column": "public_date"
+  },
+  "CF": {
+   "view": "ANL_V_STG_CF",
+   "id_column": "CASH_FLOW_ID",
+   "query": "statements",
+   "as_of_column": "public_date"
+  },
+  "RT": {
+   "view": "RATIO_TTM",
+   "id_column": "RATIO_TTM_ID",
+   "query": "ratios",
+   "as_of_column": "update_date"
+  }
+ },
+ "fields": {
+  "revenue": {
+   "table": "IS",
+   "code": "ISA3",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Doanh số thuần",
+   "s6_data_types": [
+    "COMPANY"
+   ],
+   "evidence": [
+    "quarter rows LENGTH_REPORT 1-4 are discrete quarters (LENGTH_SERIES 3)",
+    "non-null for 34/34 steel companies with a 2026Q3 statement"
+   ]
+  },
+  "cogs": {
+   "table": "IS",
+   "code": "ISA4",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Giá vốn hàng bán (âm như nhà cung cấp ghi)",
+   "s6_data_types": [
+    "COMPANY"
+   ],
+   "evidence": [
+    "ISA5 = ISA3 + ISA4 on HPG 2025Q1 (ISA4 stored negative)",
+    "stored negative by the provider (kept as stored)"
+   ]
+  },
+  "gross_profit": {
+   "table": "IS",
+   "code": "ISA5",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Lãi gộp",
+   "s6_data_types": [
+    "COMPANY"
+   ],
+   "evidence": [
+    "ISA5 = ISA3 + ISA4 on HPG 2025Q1 (ISA4 stored negative)"
+   ]
+  },
+  "selling_exp": {
+   "table": "IS",
+   "code": "ISA9",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Chi phí bán hàng (âm như nhà cung cấp ghi)",
+   "s6_data_types": [
+    "COMPANY"
+   ],
+   "evidence": [
+    "stored negative by the provider (kept as stored)"
+   ]
+  },
+  "pbt": {
+   "table": "IS",
+   "code": "ISA16",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Lãi/(lỗ) ròng trước thuế",
+   "s6_data_types": [
+    "COMPANY",
+    "BANK"
+   ],
+   "evidence": [
+    "quarter rows LENGTH_REPORT 1-4 are discrete quarters (LENGTH_SERIES 3)"
+   ]
+  },
+  "npat_parent": {
+   "table": "IS",
+   "code": "ISA22",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "LNST của cổ đông công ty mẹ",
+   "s6_data_types": [
+    "COMPANY",
+    "BANK"
+   ],
+   "evidence": [
+    "quarter rows LENGTH_REPORT 1-4 are discrete quarters (LENGTH_SERIES 3)",
+    "non-null for 28/28 listed banks in 2026Q3"
+   ]
+  },
+  "cfo": {
+   "table": "CF",
+   "code": "CFA18",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Lưu chuyển tiền thuần từ hoạt động kinh doanh",
+   "s6_data_types": [
+    "COMPANY"
+   ],
+   "evidence": [
+    "discrete quarters, not year to date: HPG 2025 four quarters of CFA18 sum to the year row"
+   ]
+  },
+  "capex": {
+   "table": "CF",
+   "code": "CFA19",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Tiền mua TSCĐ và tài sản dài hạn khác (âm như nhà cung cấp ghi)",
+   "s6_data_types": [
+    "COMPANY"
+   ],
+   "evidence": [
+    "discrete quarters, not year to date: HPG 2025 four quarters of CFA18 sum to the year row",
+    "stored negative by the provider (kept as stored)"
+   ]
+  },
+  "inventory": {
+   "table": "BS",
+   "code": "BSA15",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Hàng tồn kho, ròng",
+   "s6_data_types": [
+    "COMPANY"
+   ],
+   "evidence": [
+    "non-null for 34/34 steel companies with a 2026Q3 statement"
+   ]
+  },
+  "trade_receivables_st": {
+   "table": "BS",
+   "code": "BSA9",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Phải thu khách hàng ngắn hạn",
+   "s6_data_types": [
+    "COMPANY"
+   ],
+   "evidence": []
+  },
+  "advances_from_customers": {
+   "table": "BS",
+   "code": "BSA58",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Người mua trả tiền trước ngắn hạn",
+   "s6_data_types": [
+    "COMPANY"
+   ],
+   "evidence": []
+  },
+  "advances_lt": {
+   "table": "BS",
+   "code": "BSA170",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Người mua trả tiền trước dài hạn",
+   "s6_data_types": [],
+   "evidence": []
+  },
+  "unearned_st": {
+   "table": "BS",
+   "code": "BSA167",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Doanh thu chưa thực hiện ngắn hạn",
+   "s6_data_types": [],
+   "evidence": []
+  },
+  "total_assets": {
+   "table": "BS",
+   "code": "BSA53",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Tổng cộng tài sản",
+   "s6_data_types": [
+    "COMPANY",
+    "BANK"
+   ],
+   "evidence": [
+    "non-null for 28/28 listed banks in 2026Q3"
+   ]
+  },
+  "st_debt": {
+   "table": "BS",
+   "code": "BSA56",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Vay ngắn hạn",
+   "s6_data_types": [
+    "COMPANY"
+   ],
+   "evidence": []
+  },
+  "lt_debt": {
+   "table": "BS",
+   "code": "BSA71",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Vay dài hạn",
+   "s6_data_types": [
+    "COMPANY"
+   ],
+   "evidence": []
+  },
+  "equity_total": {
+   "table": "BS",
+   "code": "BSA78",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Vốn chủ sở hữu (tổng, gồm lợi ích CĐKKS)",
+   "s6_data_types": [
+    "COMPANY",
+    "BANK"
+   ],
+   "evidence": []
+  },
+  "minority_bs": {
+   "table": "BS",
+   "code": "BSA210",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Lợi ích cổ đông không kiểm soát",
+   "s6_data_types": [
+    "COMPANY",
+    "BANK"
+   ],
+   "evidence": []
+  },
+  "debt_ebitda": {
+   "table": "RT",
+   "code": "RTQ94",
+   "unit": "x",
+   "scale": "1",
+   "label": "Tổng nợ vay / EBITDA (RATIO_TTM)",
+   "s6_data_types": [
+    "COMPANY"
+   ],
+   "evidence": [
+    "no LENGTH_REPORT 4 row: the year-end value is the LENGTH_REPORT 5 'MRY' row, read as Q4"
+   ]
+  },
+  "receivable_days": {
+   "table": "RT",
+   "code": "RTQ16",
+   "unit": "ngày",
+   "scale": "1",
+   "label": "Số ngày thu tiền khách hàng (RATIO_TTM)",
+   "s6_data_types": [
+    "COMPANY"
+   ],
+   "evidence": [
+    "no LENGTH_REPORT 4 row: the year-end value is the LENGTH_REPORT 5 'MRY' row, read as Q4"
+   ]
+  },
+  "nii": {
+   "table": "IS",
+   "code": "ISB27",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Thu nhập lãi thuần",
+   "s6_data_types": [
+    "BANK"
+   ],
+   "evidence": [
+    "non-null for 28/28 listed banks in 2026Q3"
+   ]
+  },
+  "toi": {
+   "table": "IS",
+   "code": "ISB38",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Tổng thu nhập hoạt động",
+   "s6_data_types": [
+    "BANK"
+   ],
+   "evidence": []
+  },
+  "ppop": {
+   "table": "IS",
+   "code": "ISB40",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "LN thuần trước chi phí dự phòng rủi ro tín dụng",
+   "s6_data_types": [
+    "BANK"
+   ],
+   "evidence": []
+  },
+  "provision": {
+   "table": "IS",
+   "code": "ISB41",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Chi phí dự phòng rủi ro tín dụng (âm như nhà cung cấp ghi)",
+   "s6_data_types": [
+    "BANK"
+   ],
+   "evidence": [
+    "stored negative by the provider (kept as stored)"
+   ]
+  },
+  "loans_gross": {
+   "table": "BS",
+   "code": "BSB104",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Cho vay khách hàng (dư nợ gộp)",
+   "s6_data_types": [
+    "BANK"
+   ],
+   "evidence": [
+    "BSB103 = BSB104 + BSB105 on TCB 2025Q1 (BSB104 gross customer loans; BSB103 the net line); RTQ135 = BSB104",
+    "non-null for 28/28 listed banks in 2026Q3"
+   ]
+  },
+  "deposits": {
+   "table": "BS",
+   "code": "BSB113",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Tiền gửi của khách hàng",
+   "s6_data_types": [
+    "BANK"
+   ],
+   "evidence": []
+  },
+  "interbank_assets": {
+   "table": "BS",
+   "code": "BSB98",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Tiền gửi và cho vay các TCTD khác",
+   "s6_data_types": [],
+   "evidence": []
+  },
+  "investment_securities": {
+   "table": "BS",
+   "code": "BSB106",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Chứng khoán đầu tư",
+   "s6_data_types": [],
+   "evidence": []
+  },
+  "nim": {
+   "table": "RT",
+   "code": "RTQ44",
+   "unit": "%",
+   "scale": "100",
+   "label": "NIM (RATIO_TTM), %",
+   "s6_data_types": [
+    "BANK"
+   ],
+   "evidence": [
+    "fraction in RATIO_TTM (TCB 2026Q3 0.03648): × 100 to %",
+    "no LENGTH_REPORT 4 row: the year-end value is the LENGTH_REPORT 5 'MRY' row, read as Q4"
+   ]
+  },
+  "cof": {
+   "table": "RT",
+   "code": "RTQ46",
+   "unit": "%",
+   "scale": "-100",
+   "label": "Chi phí vốn bình quân (RATIO_TTM), %, dương",
+   "s6_data_types": [
+    "BANK"
+   ],
+   "evidence": [
+    "stored negative in RATIO_TTM (TCB 2026Q3 −0.04361); the engine reads COF as −RTQ46: × −100 to a positive %"
+   ]
+  },
+  "npl_amount": {
+   "table": "RT",
+   "code": "RTQ69",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Nợ xấu, số tiền (RATIO_TTM)",
+   "s6_data_types": [
+    "BANK"
+   ],
+   "evidence": [
+    "amount in VND (TCB 2026Q3 11,048 bn); RTQ69 / RTQ135 = RTQ136"
+   ]
+  },
+  "npl_ratio_reported": {
+   "table": "RT",
+   "code": "RTQ136",
+   "unit": "%",
+   "scale": "100",
+   "label": "Nợ xấu (nhóm 3–5) / tổng dư nợ (RATIO_TTM), %",
+   "s6_data_types": [
+    "BANK"
+   ],
+   "evidence": [
+    "fraction (TCB 2026Q3 0.01272): × 100 to %"
+   ]
+  },
+  "brokerage_revenue": {
+   "table": "IS",
+   "code": "ISS42",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Doanh thu môi giới chứng khoán",
+   "s6_data_types": [],
+   "evidence": []
+  },
+  "lending_income": {
+   "table": "IS",
+   "code": "ISS120",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Lãi từ các khoản cho vay và phải thu",
+   "s6_data_types": [],
+   "evidence": []
+  },
+  "fvtpl_gain": {
+   "table": "IS",
+   "code": "ISS115",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Lãi từ tài sản tài chính FVTPL",
+   "s6_data_types": [],
+   "evidence": []
+  },
+  "fvtpl_loss": {
+   "table": "IS",
+   "code": "ISS124",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Lỗ từ tài sản tài chính FVTPL (dấu khi ghi: chưa đối chiếu)",
+   "s6_data_types": [],
+   "evidence": []
+  },
+  "margin_loans": {
+   "table": "BS",
+   "code": "BSS215",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Các khoản cho vay (margin, ứng trước) của công ty chứng khoán",
+   "s6_data_types": [],
+   "evidence": []
+  },
+  "premium_revenue": {
+   "table": "IS",
+   "code": "ISI103",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Doanh thu phí bảo hiểm",
+   "s6_data_types": [],
+   "evidence": []
+  },
+  "net_premium": {
+   "table": "IS",
+   "code": "ISI105",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Doanh thu phí bảo hiểm thuần",
+   "s6_data_types": [],
+   "evidence": []
+  },
+  "claims": {
+   "table": "IS",
+   "code": "ISI111",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Tổng chi bồi thường bảo hiểm (dấu khi ghi: chưa đối chiếu)",
+   "s6_data_types": [],
+   "evidence": []
+  },
+  "insurance_fin_profit": {
+   "table": "IS",
+   "code": "ISI100",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Lợi nhuận hoạt động tài chính",
+   "s6_data_types": [],
+   "evidence": []
+  },
+  "technical_reserves": {
+   "table": "BS",
+   "code": "BSI202",
+   "unit": "bn_vnd",
+   "scale": "0.000000001",
+   "label": "Dự phòng nghiệp vụ bảo hiểm",
+   "s6_data_types": [],
+   "evidence": []
+  }
+ },
+ "templates": {
+  "bank": {
+   "label": "Ngân hàng",
+   "company_types": [
+    "BANK"
+   ],
+   "fields": [
+    "pbt",
+    "npat_parent",
+    "total_assets",
+    "equity_total",
+    "minority_bs",
+    "nii",
+    "toi",
+    "ppop",
+    "provision",
+    "loans_gross",
+    "deposits",
+    "interbank_assets",
+    "investment_securities",
+    "nim",
+    "cof",
+    "npl_amount",
+    "npl_ratio_reported"
+   ]
+  },
+  "securities": {
+   "label": "Chứng khoán",
+   "company_types": [
+    "SECURITIES"
+   ],
+   "fields": [
+    "pbt",
+    "npat_parent",
+    "total_assets",
+    "equity_total",
+    "minority_bs",
+    "revenue",
+    "brokerage_revenue",
+    "lending_income",
+    "fvtpl_gain",
+    "fvtpl_loss",
+    "margin_loans",
+    "st_debt",
+    "lt_debt",
+    "cfo"
+   ]
+  },
+  "insurance": {
+   "label": "Bảo hiểm",
+   "company_types": [
+    "INSURANCE"
+   ],
+   "fields": [
+    "pbt",
+    "npat_parent",
+    "total_assets",
+    "equity_total",
+    "minority_bs",
+    "premium_revenue",
+    "net_premium",
+    "claims",
+    "insurance_fin_profit",
+    "technical_reserves",
+    "cfo"
+   ]
+  },
+  "realestate": {
+   "label": "BĐS nhà ở",
+   "company_types": [
+    "COMPANY"
+   ],
+   "fields": [
+    "revenue",
+    "cogs",
+    "gross_profit",
+    "selling_exp",
+    "pbt",
+    "npat_parent",
+    "cfo",
+    "capex",
+    "inventory",
+    "trade_receivables_st",
+    "advances_from_customers",
+    "total_assets",
+    "st_debt",
+    "lt_debt",
+    "equity_total",
+    "minority_bs",
+    "debt_ebitda",
+    "receivable_days",
+    "advances_lt",
+    "unearned_st"
+   ]
+  },
+  "construction": {
+   "label": "Xây dựng",
+   "company_types": [
+    "COMPANY"
+   ],
+   "fields": [
+    "revenue",
+    "cogs",
+    "gross_profit",
+    "selling_exp",
+    "pbt",
+    "npat_parent",
+    "cfo",
+    "capex",
+    "inventory",
+    "trade_receivables_st",
+    "advances_from_customers",
+    "total_assets",
+    "st_debt",
+    "lt_debt",
+    "equity_total",
+    "minority_bs",
+    "debt_ebitda",
+    "receivable_days"
+   ]
+  },
+  "steel": {
+   "label": "Thép",
+   "company_types": [
+    "COMPANY"
+   ],
+   "fields": [
+    "revenue",
+    "cogs",
+    "gross_profit",
+    "selling_exp",
+    "pbt",
+    "npat_parent",
+    "cfo",
+    "capex",
+    "inventory",
+    "trade_receivables_st",
+    "advances_from_customers",
+    "total_assets",
+    "st_debt",
+    "lt_debt",
+    "equity_total",
+    "minority_bs",
+    "debt_ebitda",
+    "receivable_days"
+   ]
+  },
+  "retail": {
+   "label": "Bán lẻ",
+   "company_types": [
+    "COMPANY"
+   ],
+   "fields": [
+    "revenue",
+    "cogs",
+    "gross_profit",
+    "selling_exp",
+    "pbt",
+    "npat_parent",
+    "cfo",
+    "capex",
+    "inventory",
+    "trade_receivables_st",
+    "advances_from_customers",
+    "total_assets",
+    "st_debt",
+    "lt_debt",
+    "equity_total",
+    "minority_bs",
+    "debt_ebitda",
+    "receivable_days"
+   ]
+  },
+  "consumer": {
+   "label": "Tiêu dùng",
+   "company_types": [
+    "COMPANY"
+   ],
+   "fields": [
+    "revenue",
+    "cogs",
+    "gross_profit",
+    "selling_exp",
+    "pbt",
+    "npat_parent",
+    "cfo",
+    "capex",
+    "inventory",
+    "trade_receivables_st",
+    "advances_from_customers",
+    "total_assets",
+    "st_debt",
+    "lt_debt",
+    "equity_total",
+    "minority_bs",
+    "debt_ebitda",
+    "receivable_days"
+   ]
+  },
+  "generic": {
+   "label": "Phi tài chính chung",
+   "company_types": [
+    "COMPANY"
+   ],
+   "fields": [
+    "revenue",
+    "cogs",
+    "gross_profit",
+    "selling_exp",
+    "pbt",
+    "npat_parent",
+    "cfo",
+    "capex",
+    "inventory",
+    "trade_receivables_st",
+    "advances_from_customers",
+    "total_assets",
+    "st_debt",
+    "lt_debt",
+    "equity_total",
+    "minority_bs",
+    "debt_ebitda",
+    "receivable_days"
+   ]
+  }
+ },
+ "sectors": {
+  "bank": {
+   "template": "bank",
+   "icb_codes": [
+    "8355"
+   ],
+   "tickers": []
+  },
+  "securities": {
+   "template": "securities",
+   "icb_codes": [
+    "8777"
+   ],
+   "tickers": []
+  },
+  "insurance": {
+   "template": "insurance",
+   "icb_codes": [
+    "8532",
+    "8536",
+    "8538",
+    "8575"
+   ],
+   "tickers": []
+  },
+  "realestate": {
+   "template": "realestate",
+   "icb_codes": [
+    "8633",
+    "8637"
+   ],
+   "tickers": [
+    "CEO",
+    "DIG",
+    "DXG",
+    "HDC",
+    "KDH",
+    "NLG",
+    "NTL",
+    "NVL",
+    "PDR",
+    "TCH",
+    "VHM",
+    "VRE"
+   ]
+  },
+  "construction": {
+   "template": "construction",
+   "icb_codes": [
+    "2353",
+    "2357"
+   ],
+   "tickers": [
+    "BCC",
+    "BTS",
+    "C4G",
+    "CTD",
+    "FCN",
+    "HHV",
+    "HT1",
+    "LCG",
+    "VCG",
+    "VCS"
+   ]
+  },
+  "metals": {
+   "template": "steel",
+   "icb_codes": [
+    "1753",
+    "1755",
+    "1757"
+   ],
+   "tickers": [
+    "HPG",
+    "HSG",
+    "NKG",
+    "POM",
+    "SMC",
+    "TLH"
+   ]
+  },
+  "retail": {
+   "template": "retail",
+   "icb_codes": [],
+   "tickers": [
+    "DGW",
+    "FRT",
+    "MWG",
+    "PET",
+    "PNJ"
+   ]
+  },
+  "consumer": {
+   "template": "consumer",
+   "icb_codes": [
+    "3577"
+   ],
+   "tickers": [
+    "VNM"
+   ]
+  },
+  "electric": {
+   "template": "generic",
+   "icb_codes": [
+    "7535",
+    "7537"
+   ],
+   "tickers": [
+    "GEG",
+    "HDG",
+    "HND",
+    "NT2",
+    "POW",
+    "PPC",
+    "QTP",
+    "REE"
+   ]
+  },
+  "oilgas": {
+   "template": "generic",
+   "icb_codes": [
+    "0533",
+    "0537",
+    "0573"
+   ],
+   "tickers": [
+    "BSR",
+    "GAS",
+    "OIL",
+    "PLX",
+    "PVD",
+    "PVS",
+    "PVT"
+   ]
+  },
+  "fertilizer": {
+   "template": "generic",
+   "icb_codes": [
+    "1353",
+    "1357"
+   ],
+   "tickers": [
+    "BFC",
+    "CSV",
+    "DCM",
+    "DGC",
+    "DPM",
+    "LAS"
+   ]
+  },
+  "seafood": {
+   "template": "generic",
+   "icb_codes": [],
+   "tickers": [
+    "ANV",
+    "FMC",
+    "IDI",
+    "MPC",
+    "VHC"
+   ]
+  },
+  "textile": {
+   "template": "generic",
+   "icb_codes": [
+    "3763"
+   ],
+   "tickers": [
+    "GIL",
+    "MSH",
+    "STK",
+    "TCM",
+    "TNG",
+    "VGT"
+   ]
+  }
+ },
+ "queries": {
+  "members": {
+   "tables": [
+    "ORGANIZATION"
+   ],
+   "sql": "SELECT TICKER AS ticker, ORGAN_CODE AS organ_code, ICB_CODE AS icb_code, COM_TYPE_CODE AS com_type_code,\n  COM_GROUP_CODE AS exchange, CAST(STATUS AS STRING) AS status\nFROM `data-prod-cura.FIIN.ORGANIZATION`\nWHERE TICKER IS NOT NULL AND (ICB_CODE IN ({icb_codes}) OR TICKER IN ({tickers}))\nQUALIFY ROW_NUMBER() OVER (PARTITION BY TICKER ORDER BY UPDATE_DATE DESC, ORGAN_CODE DESC) = 1\nORDER BY ticker"
+  },
+  "statements": {
+   "tables": [
+    "ANL_V_STG_IS",
+    "ANL_V_STG_BS",
+    "ANL_V_STG_CF"
+   ],
+   "sql": "SELECT organ_code, stmt_ticker, y, l, public_date, update_date, code, value FROM (\n  SELECT ORGAN_CODE AS organ_code, TICKER AS stmt_ticker, YEAR_REPORT AS y, LENGTH_REPORT AS l,\n    FORMAT_DATE('%F', DATE(PUBLIC_DATE)) AS public_date, FORMAT_DATE('%F', DATE(UPDATE_DATE)) AS update_date,\n    {projection}\n  FROM `data-prod-cura.FIIN.{view}`\n  WHERE ORGAN_CODE IN ({organ_codes}) AND LENGTH_REPORT BETWEEN 1 AND 4\n    AND YEAR_REPORT BETWEEN {year_from} AND {year_to} AND PUBLIC_DATE <= TIMESTAMP('{as_of} 23:59:59')\n  QUALIFY ROW_NUMBER() OVER (PARTITION BY ORGAN_CODE, YEAR_REPORT, LENGTH_REPORT\n    ORDER BY UPDATE_DATE DESC, {id_column} DESC) = 1\n) UNPIVOT (value FOR code IN ({columns}))\nORDER BY organ_code, y, l, code"
+  },
+  "ratios": {
+   "tables": [
+    "RATIO_TTM"
+   ],
+   "sql": "SELECT organ_code, stmt_ticker, y, l, basis, update_date, code, value FROM (\n  SELECT ORGAN_CODE AS organ_code, TICKER AS stmt_ticker, YEAR_REPORT AS y, LENGTH_REPORT AS l, INDEX_BASIS AS basis,\n    FORMAT_DATE('%F', DATE(UPDATE_DATE)) AS update_date,\n    {projection}\n  FROM `data-prod-cura.FIIN.{view}`\n  WHERE ORGAN_CODE IN ({organ_codes}) AND STATUS = 1 AND YEAR_REPORT BETWEEN {year_from} AND {year_to}\n    AND ((LENGTH_REPORT BETWEEN 1 AND 4 AND INDEX_BASIS = 'TTM') OR (LENGTH_REPORT = 5 AND INDEX_BASIS = 'MRY'))\n    AND UPDATE_DATE <= TIMESTAMP('{as_of} 23:59:59')\n  QUALIFY ROW_NUMBER() OVER (PARTITION BY ORGAN_CODE, YEAR_REPORT, LENGTH_REPORT\n    ORDER BY UPDATE_DATE DESC, TRADING_DATE DESC, {id_column} DESC) = 1\n) UNPIVOT (value FOR code IN ({columns}))\nORDER BY organ_code, y, l, code"
+  },
+  "market_cap": {
+   "tables": [
+    "RATIO_YEAR_DAILY"
+   ],
+   "sql": "SELECT ticker, FORMAT_DATE('%F', d) AS date, market_cap, shares FROM (\n  SELECT TICKER AS ticker, DATE(TRADING_DATE) AS d, CAST(MAX(RYD11) AS STRING) AS market_cap,\n    CAST(MAX(RYD1) AS STRING) AS shares\n  FROM `data-prod-cura.FIIN.RATIO_YEAR_DAILY`\n  WHERE TICKER IN ({tickers}) AND TRADING_DATE >= TIMESTAMP('{price_from}')\n    AND TRADING_DATE <= TIMESTAMP('{as_of} 23:59:59') AND RYD1 > 0 AND RYD11 > 0\n  GROUP BY 1, 2)\nWHERE TRUE\nQUALIFY ROW_NUMBER() OVER (PARTITION BY ticker, FORMAT_DATE('%Y-%m', d) ORDER BY d DESC) = 1\nORDER BY ticker, date"
+  }
+ },
+ "zt22": {
+  "report_types": {
+   "BANK": "BANK",
+   "SECURITIES": "SECURITIES",
+   "INSURANCE": "INSURANCE",
+   "COMPANY": "COMPANY"
+  },
+  "ratio_report_type": "ANY",
+  "verified_statuses": [
+   "verified"
+  ]
+ },
+ "texts": {
+  "missing": "THIẾU ĐẦU VÀO: {field} — {why}",
+  "credentials": "biến môi trường {env} chưa đặt hoặc không trỏ tới một tệp; công cụ chỉ chạy trên BigQuery khi có thông tin xác thực trong môi trường (hoặc replay_dir cho bản dựng lại)",
+  "no_members": "không công ty niêm yết nào khớp nhóm ICB / danh sách mã tại {as_of}",
+  "words": "Bảng số liệu quý của mọi công ty trong nhóm ICB và bảng giá/vốn hoá, kéo từ BigQuery FIIN đến data_as_of; không dự báo, không tính lại tỷ số của nhà cung cấp."
+ }
+}

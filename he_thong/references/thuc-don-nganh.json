@@ -1,0 +1,2558 @@
+{
+ "_doc": "Bản trên nền tảng (lô 38, 02/12/2026, PROVISIONAL): thực đơn đề xuất DX (v2/thuc-don-nganh-de-xuat.json của backtest 32-backtest-5-moc-acbs100-20261201) với ba chỗ sửa khi đưa lên: (1) phương pháp đầu của chứng khoán, bảo hiểm, bất động sản (P/B trung vị 5 năm × BVPS đã công bố) đã build ở nhánh định giá không dự phóng của forecast_flow (lib/khong_du_phong.py, flow.json z2.khong_du_phong) nên có cong_cu 'pb_cong_bo_p50'; phương pháp này chỉ tính cho mã mà mô hình L1 từ chối vì họ không hỗ trợ (FAMILY_UNSUPPORTED), không bao giờ vào cho_phep của lượt L1; (2) khoá fnb_export của thực đơn cũ đã bỏ (lô 38, review 02/12): mã của khoá dùng thực đơn chung bản DX như luật g đã backtest; (3) _can_build ghi phần đã build. Công cụ chỉ đọc khoá chung, nganh, mỗi phương pháp thu_tu, ten, cong_cu, tinh (và mo_neo để in cho agent); mọi trường khác (trang_thai, du_lieu_can, cong_suc, thu_tu_code, chon_boi, thi_truong, backtest, …) là ghi chú, công cụ bỏ qua. Phương pháp có cong_cu null không vào cho_phep. Ghi chú gốc của bản DX: Thực đơn định giá theo ngành, BẢN ĐỀ XUẤT 02/12/2026 (PROVISIONAL, chưa đưa lên nền tảng). Cùng cấu trúc với references/thuc-don-nganh.json (khoá chung, nganh; mỗi phương pháp: thu_tu, ten, cong_cu, tinh), thêm trường. cong_cu: id công cụ hiện có (pe, pb, pb_roe, residual_income), null nếu công cụ chưa tính; cong_cu_de_xuat: id gợi ý khi build. tinh: 'có' tính được, 'có*' tính được nhưng mỏ neo khác luật bội số (mo_neo), 'không' chưa tính trên nền tảng. trang_thai: 'tính ngay' (công cụ có sẵn), 'ghép từ số có sẵn' (dữ liệu đã có, cần code ghép), 'cần build'. du_lieu_can, cong_suc, muc_dang_build (1 = đáng làm nhất, xem _can_build). thu_tu_code: thứ tự code thử, tình huống chỉ LOẠI phương pháp (T3 bỏ kiểu P/E; T1 bỏ phương pháp cần 5 năm lịch sử). chon_boi: 'luat' (code chọn theo thu_tu_code) hoặc 'agent' (agent chọn đúng một phương pháp trong thực đơn, kèm lý do; thu_tu_code là mặc định và mốc so). backtest: v2/thu_thuc_don.py → v2/thu-thuc-don.json; điểm = đúng hoặc đạt − sai chiều của giá mục tiêu 50% giá trị + 50% TA. thi_truong.tom_y: tóm ý dưới 15 chữ (không phải trích nguyên văn, trừ dòng ghi 'trích nguyên văn'); [Đ] đã mở trang, [TK] chỉ thấy qua tìm kiếm.",
+ "_viec_5": "09/12/2026 (việc 5, điểm mở 9.2 mục 4 của tài liệu phương pháp, PROVISIONAL): bỏ bốn dòng 'chu kỳ: trung vị 5 năm' (tinh 'có*', mo_neo P50) ở thực đơn chung (P/E), xây dựng (P/B), bán lẻ (P/E), cao su (P/B); thứ tự các dòng sau dồn lên. Căn cứ backtest v9 (32-backtest-5-moc-acbs100-20261201/v9-diem-mo-0912, 12 ngày, 862 lượt chấm): dòng P50 luôn đứng sau dòng luật bội số cùng công cụ nên chưa lượt nào chọn (236 lượt của 21 mã); bỏ dòng thì IC 0,2591, đạt chặt 62,4%, sai số FA3 25,5%, nhãn giống hệt bản gốc. Không build công cụ khoá tại P50. Code vẫn đọc được dòng 'có*' (cờ MO_NEO_TAM) nếu sau này thêm lại.",
+ "nguon": "references/thuc-don-nganh.json (01/12/2026); backtest 32-backtest-5-moc-acbs100-20261201/v2/thu-thuc-don.json; BAO-CAO-DINH-GIA-BDS-CK-BH-02-12.md (luồng 6); bản đề xuất DX: 32-backtest-5-moc-acbs100-20261201/v2/thuc-don-nganh-de-xuat.json (02/12/2026)",
+ "_luat_chon": {
+  "bien_dong_lnst": "PROVISIONAL 16/12/2026. Sau T1 và T2, độ lệch chuẩn tăng trưởng LNST lịch sử (past_npat_yoy_std) trên 50% kích hoạt T3, ưu tiên P/B. Đúng 50% hoặc thiếu số thì xét các điều kiện khác.",
+  "mot_phuong_phap": "FA3 vẫn chọn đúng một phương pháp; không thêm phương pháp cần dự phóng mới; dự phóng lấy từ mô hình L1 có sẵn.",
+  "thu_tu": "Code duyệt thu_tu_code; T3 (lợi nhuận không đại diện) và EPS ≤ 0 bỏ phương pháp kiểu P/E; T1 bỏ phương pháp cần 5 năm lịch sử; giá trị ngoài 0,2–3 lần giá bỏ; hết thì dự phòng [pe, pb, pb_roe, residual_income]; hết nữa thì chỉ TA. Cách này cho cùng kết quả với luật e2 ở ngân hàng, T4 và T3 thường, chỉ khác ở chỗ lấp lỗ.",
+  "agent": "Ngành chon_boi = 'agent': thứ tự không vững qua bỏ từng ngày hoặc qua năm VN-Index tăng/giảm, hoặc dưới 40 lượt. Agent chỉ được bật thật khi chạy thử ở máy cho thấy agent hơn thu_tu_code trên cùng lượt (chưa có bằng chứng này)."
+ },
+ "_backtest_tong": {
+  "mau": "875 lượt, 95 mã, 10 ngày chạy 2021–2025 (bỏ PNJ)",
+  "thu_tu_code_moi_DX": {
+   "tat_ca": {
+    "de_xuat": {
+     "n": 875,
+     "diem": 0.3703,
+     "dung_dat": 0.5657,
+     "sai_chieu": 0.1954,
+     "sai_so_gmt": 0.2157,
+     "ic_ngay": 0.1406
+    },
+    "dang_chay": {
+     "n": 875,
+     "diem": 0.3177,
+     "dung_dat": 0.5303,
+     "sai_chieu": 0.2126,
+     "sai_so_gmt": 0.2326,
+     "ic_ngay": 0.0394
+    },
+    "ta": {
+     "n": 875,
+     "diem": 0.448,
+     "dung_dat": 0.6309,
+     "sai_chieu": 0.1829,
+     "sai_so_gmt": 0.2083,
+     "ic_ngay": 0.0453
+    },
+    "dung_yen": {
+     "n": 875,
+     "diem": 0.0171,
+     "dung_dat": 0.2629,
+     "sai_chieu": 0.2457,
+     "sai_so_gmt": 0.216,
+     "ic_ngay": null
+    },
+    "ngay_tho": {
+     "n": 875,
+     "diem": 0.7257,
+     "dung_dat": 0.8389,
+     "sai_chieu": 0.1131,
+     "sai_so_gmt": 0.2029,
+     "ic_ngay": null
+    }
+   },
+   "hoc": {
+    "de_xuat": {
+     "n": 507,
+     "diem": 0.3077,
+     "dung_dat": 0.5385,
+     "sai_chieu": 0.2308,
+     "sai_so_gmt": 0.2612,
+     "ic_ngay": 0.0945
+    },
+    "dang_chay": {
+     "n": 507,
+     "diem": 0.2446,
+     "dung_dat": 0.5069,
+     "sai_chieu": 0.2623,
+     "sai_so_gmt": 0.2871,
+     "ic_ngay": -0.0207
+    },
+    "ta": {
+     "n": 507,
+     "diem": 0.4398,
+     "dung_dat": 0.6529,
+     "sai_chieu": 0.213,
+     "sai_so_gmt": 0.2722,
+     "ic_ngay": 0.1179
+    },
+    "dung_yen": {
+     "n": 507,
+     "diem": -0.1243,
+     "dung_dat": 0.1933,
+     "sai_chieu": 0.3176,
+     "sai_so_gmt": 0.2629,
+     "ic_ngay": null
+    },
+    "ngay_tho": {
+     "n": 507,
+     "diem": 0.7061,
+     "dung_dat": 0.8343,
+     "sai_chieu": 0.1282,
+     "sai_so_gmt": 0.2629,
+     "ic_ngay": null
+    }
+   },
+   "kiem": {
+    "de_xuat": {
+     "n": 368,
+     "diem": 0.4565,
+     "dung_dat": 0.6033,
+     "sai_chieu": 0.1467,
+     "sai_so_gmt": 0.1645,
+     "ic_ngay": 0.2097
+    },
+    "dang_chay": {
+     "n": 368,
+     "diem": 0.4185,
+     "dung_dat": 0.5625,
+     "sai_chieu": 0.144,
+     "sai_so_gmt": 0.1632,
+     "ic_ngay": 0.1296
+    },
+    "ta": {
+     "n": 368,
+     "diem": 0.4592,
+     "dung_dat": 0.6005,
+     "sai_chieu": 0.1413,
+     "sai_so_gmt": 0.16,
+     "ic_ngay": -0.0635
+    },
+    "dung_yen": {
+     "n": 368,
+     "diem": 0.212,
+     "dung_dat": 0.3587,
+     "sai_chieu": 0.1467,
+     "sai_so_gmt": 0.1642,
+     "ic_ngay": null
+    },
+    "ngay_tho": {
+     "n": 368,
+     "diem": 0.7527,
+     "dung_dat": 0.8451,
+     "sai_chieu": 0.0924,
+     "sai_so_gmt": 0.1525,
+     "ic_ngay": null
+    }
+   },
+   "vni_giam": {
+    "de_xuat": {
+     "n": 245,
+     "diem": 0.0245,
+     "dung_dat": 0.4245,
+     "sai_chieu": 0.4,
+     "sai_so_gmt": 0.3348,
+     "ic_ngay": 0.0941
+    },
+    "dang_chay": {
+     "n": 245,
+     "diem": -0.0612,
+     "dung_dat": 0.3837,
+     "sai_chieu": 0.4449,
+     "sai_so_gmt": 0.3545,
+     "ic_ngay": -0.0936
+    },
+    "ta": {
+     "n": 245,
+     "diem": 0.1592,
+     "dung_dat": 0.5265,
+     "sai_chieu": 0.3673,
+     "sai_so_gmt": 0.3835,
+     "ic_ngay": -0.1494
+    },
+    "dung_yen": {
+     "n": 245,
+     "diem": -0.3796,
+     "dung_dat": 0.1918,
+     "sai_chieu": 0.5714,
+     "sai_so_gmt": 0.2586,
+     "ic_ngay": null
+    },
+    "ngay_tho": {
+     "n": 245,
+     "diem": 0.5061,
+     "dung_dat": 0.7306,
+     "sai_chieu": 0.2245,
+     "sai_so_gmt": 0.3298,
+     "ic_ngay": null
+    }
+   },
+   "vni_tang": {
+    "de_xuat": {
+     "n": 630,
+     "diem": 0.5048,
+     "dung_dat": 0.6206,
+     "sai_chieu": 0.1159,
+     "sai_so_gmt": 0.1858,
+     "ic_ngay": 0.1605
+    },
+    "dang_chay": {
+     "n": 630,
+     "diem": 0.4651,
+     "dung_dat": 0.5873,
+     "sai_chieu": 0.1222,
+     "sai_so_gmt": 0.1941,
+     "ic_ngay": 0.0965
+    },
+    "ta": {
+     "n": 630,
+     "diem": 0.5603,
+     "dung_dat": 0.6714,
+     "sai_chieu": 0.1111,
+     "sai_so_gmt": 0.176,
+     "ic_ngay": 0.1288
+    },
+    "dung_yen": {
+     "n": 630,
+     "diem": 0.1714,
+     "dung_dat": 0.2905,
+     "sai_chieu": 0.119,
+     "sai_so_gmt": 0.1957,
+     "ic_ngay": null
+    },
+    "ngay_tho": {
+     "n": 630,
+     "diem": 0.8111,
+     "dung_dat": 0.881,
+     "sai_chieu": 0.0698,
+     "sai_so_gmt": 0.1827,
+     "ic_ngay": null
+    }
+   }
+  },
+  "boot_tat_ca": {
+   "chenh_diem": 0.0526,
+   "p5": 0.0236,
+   "p95": 0.0826,
+   "ty_le_duong": 0.999
+  },
+  "boot_kiem": {
+   "chenh_diem": 0.038,
+   "p5": -0.0054,
+   "p95": 0.0804,
+   "ty_le_duong": 0.922
+  },
+  "chi_72_ma_L1": {
+   "hoc": {
+    "de_xuat": {
+     "n": 375,
+     "diem": 0.2933,
+     "dung_dat": 0.5333,
+     "sai_chieu": 0.24,
+     "sai_so_gmt": 0.2469,
+     "sai_so_fa": 0.2848,
+     "bao_tang": 223,
+     "btmg": 43,
+     "ic_ngay": -0.0164,
+     "so_ngay_ic": 6,
+     "ic_ngay_duong": 2,
+     "ic_khu_ngay": -0.0402
+    },
+    "dang_chay": {
+     "n": 375,
+     "diem": 0.264,
+     "dung_dat": 0.5067,
+     "sai_chieu": 0.2427,
+     "sai_so_gmt": 0.2677,
+     "sai_so_fa": 0.3142,
+     "bao_tang": 217,
+     "btmg": 43,
+     "ic_ngay": 0.0075,
+     "so_ngay_ic": 6,
+     "ic_ngay_duong": 2,
+     "ic_khu_ngay": -0.0338
+    }
+   },
+   "kiem": {
+    "de_xuat": {
+     "n": 264,
+     "diem": 0.4545,
+     "dung_dat": 0.5871,
+     "sai_chieu": 0.1326,
+     "sai_so_gmt": 0.1695,
+     "sai_so_fa": 0.1769,
+     "bao_tang": 136,
+     "btmg": 9,
+     "ic_ngay": 0.1516,
+     "so_ngay_ic": 4,
+     "ic_ngay_duong": 4,
+     "ic_khu_ngay": 0.1229
+    },
+    "dang_chay": {
+     "n": 264,
+     "diem": 0.4394,
+     "dung_dat": 0.5795,
+     "sai_chieu": 0.1402,
+     "sai_so_gmt": 0.1671,
+     "sai_so_fa": 0.1831,
+     "bao_tang": 138,
+     "btmg": 9,
+     "ic_ngay": 0.1446,
+     "so_ngay_ic": 4,
+     "ic_ngay_duong": 4,
+     "ic_khu_ngay": 0.1302
+    }
+   },
+   "tat_ca": {
+    "de_xuat": {
+     "n": 639,
+     "diem": 0.3599,
+     "dung_dat": 0.5556,
+     "sai_chieu": 0.1956,
+     "sai_so_gmt": 0.213,
+     "sai_so_fa": 0.2439,
+     "bao_tang": 359,
+     "btmg": 52,
+     "ic_ngay": 0.0508,
+     "so_ngay_ic": 10,
+     "ic_ngay_duong": 6,
+     "ic_khu_ngay": 0.0152
+    },
+    "dang_chay": {
+     "n": 639,
+     "diem": 0.3365,
+     "dung_dat": 0.5368,
+     "sai_chieu": 0.2003,
+     "sai_so_gmt": 0.2195,
+     "sai_so_fa": 0.2615,
+     "bao_tang": 355,
+     "btmg": 52,
+     "ic_ngay": 0.0623,
+     "so_ngay_ic": 10,
+     "ic_ngay_duong": 6,
+     "ic_khu_ngay": 0.0231
+    }
+   },
+   "vni_giam": {
+    "de_xuat": {
+     "n": 182,
+     "diem": -0.044,
+     "dung_dat": 0.3791,
+     "sai_chieu": 0.4231,
+     "sai_so_gmt": 0.3253,
+     "sai_so_fa": 0.2981,
+     "bao_tang": 97,
+     "btmg": 38,
+     "ic_ngay": -0.1791,
+     "so_ngay_ic": 3,
+     "ic_ngay_duong": 0,
+     "ic_khu_ngay": -0.2255
+    },
+    "dang_chay": {
+     "n": 182,
+     "diem": -0.0604,
+     "dung_dat": 0.3571,
+     "sai_chieu": 0.4176,
+     "sai_so_gmt": 0.3152,
+     "sai_so_fa": 0.3449,
+     "bao_tang": 94,
+     "btmg": 38,
+     "ic_ngay": -0.106,
+     "so_ngay_ic": 3,
+     "ic_ngay_duong": 0,
+     "ic_khu_ngay": -0.1607
+    }
+   },
+   "vni_tang": {
+    "de_xuat": {
+     "n": 457,
+     "diem": 0.5208,
+     "dung_dat": 0.6258,
+     "sai_chieu": 0.105,
+     "sai_so_gmt": 0.1824,
+     "sai_so_fa": 0.2122,
+     "bao_tang": 262,
+     "btmg": 14,
+     "ic_ngay": 0.1493,
+     "so_ngay_ic": 7,
+     "ic_ngay_duong": 6,
+     "ic_khu_ngay": 0.1194
+    },
+    "dang_chay": {
+     "n": 457,
+     "diem": 0.4945,
+     "dung_dat": 0.6083,
+     "sai_chieu": 0.1138,
+     "sai_so_gmt": 0.1857,
+     "sai_so_fa": 0.2313,
+     "bao_tang": 261,
+     "btmg": 14,
+     "ic_ngay": 0.1345,
+     "so_ngay_ic": 7,
+     "ic_ngay_duong": 6,
+     "ic_khu_ngay": 0.1095
+    }
+   }
+  },
+  "boot_L1_tat_ca": {
+   "chenh_diem": 0.0235,
+   "p5": 0.003,
+   "p95": 0.0476,
+   "ty_le_duong": 0.961
+  },
+  "boot_L1_kiem": {
+   "chenh_diem": 0.0152,
+   "p5": -0.0193,
+   "p95": 0.0547,
+   "ty_le_duong": 0.732
+  },
+  "chon_thu_tu_bang_du_lieu": {
+   "chon_hoc_cham_kiem": {
+    "thu_tu_hoc": 0.3533,
+    "dang_chay": 0.4185
+   },
+   "bo_tung_ngay": {
+    "thu_tu_chon_lai": 0.3326,
+    "dang_chay": 0.3177
+   },
+   "ket_luan": "Xếp lại thứ tự theo dữ liệu từng ngành không thắng ngoài mẫu; chỉ dùng để gợi ý phương pháp cho agent."
+  }
+ },
+ "chung": {
+  "nganh": "Thực đơn chung (mã không có khoá; pharma, water; nhóm 'ngành khác' FPT, GEE, GEX, HHS, SCS, VPL)",
+  "pp": [
+   {
+    "thu_tu": 1,
+    "ten": "P/E theo lịch sử 5 năm của chính mã (luật bội số)",
+    "cong_cu": "pe",
+    "tinh": "có",
+    "trang_thai": "tính ngay",
+    "du_lieu_can": "EPS 12 tháng tới (mô hình L1), chuỗi P/E 5 năm (đã có trong công cụ)",
+    "cong_suc": "không",
+    "backtest": "34 lượt: điểm 26,5%, sai số giá mục tiêu 28,5%, IC khử ngày -6,3%"
+   },
+   {
+    "thu_tu": 2,
+    "ten": "P/B theo lịch sử 5 năm của chính mã (luật bội số)",
+    "cong_cu": "pb",
+    "tinh": "có",
+    "trang_thai": "tính ngay",
+    "du_lieu_can": "BVPS 12 tháng tới (mô hình L1), chuỗi P/B 5 năm (đã có)",
+    "cong_suc": "không",
+    "backtest": "36 lượt: điểm 16,7%, sai số giá mục tiêu 28,4%, IC khử ngày -8,5%"
+   },
+   {
+    "thu_tu": 3,
+    "ten": "P/B theo ROE × BVPS (Gordon)",
+    "cong_cu": "pb_roe",
+    "tinh": "có",
+    "trang_thai": "tính ngay",
+    "du_lieu_can": "ROE dự phóng, beta 2 năm, rf 3,95%, ERP 8,13%, g 3% (đã có)",
+    "cong_suc": "không",
+    "backtest": "32 lượt: điểm 18,8%, sai số giá mục tiêu 30,2%, IC khử ngày -15,1%"
+   }
+  ],
+  "thu_tu_code": [
+   "pe",
+   "pb",
+   "pb_roe",
+   "residual_income"
+  ],
+  "chon_boi": "luat",
+  "ly_do_chon_boi": [
+   "năm VN-Index giảm chỉ 12 lượt, chưa xét được"
+  ],
+  "thi_truong": [
+   {
+    "nguon": "DSC, FPT 06/2025 [Đ]",
+    "url": "https://www.dsc.com.vn/bao-cao-phan-tich/fpt-khuyennghi-25q1",
+    "tom_y": "DCF và P/E 50/50."
+   },
+   {
+    "nguon": "MBS, FPT 08/2025 [TK]",
+    "url": "https://mbs.com.vn/files/uploads/2025/08/FPT_BCPT_20250827.pdf",
+    "tom_y": "P/E áp riêng cho từng mảng."
+   }
+  ],
+  "backtest": {
+   "so_luot": 42,
+   "so_ma": 5,
+   "so_luot_T3": 3,
+   "dung_dau_10_ngay": "pe_p50",
+   "dung_dau_hoc_2021_2023": "pb_p50",
+   "bo_tung_ngay_giu_nguyen": "10/10",
+   "dung_dau_nam_vni_giam": "pe_cb (12 lượt)",
+   "dung_dau_nam_vni_tang": "pe_p50 (30 lượt)",
+   "ngoai_mau_bo_tung_ngay": "thứ tự chọn lại điểm 45,2% so với đang chạy 35,7%",
+   "thu_tu_code_moi_vs_dang_chay": "10 ngày: điểm 35,7% / sai số 26,8% so với 35,7% / 27,4%; kiểm 2024–2025: 12,5% / 31,3% so với 12,5% / 31,4%"
+  }
+ },
+ "nganh": {
+  "bank": {
+   "nganh": "Ngân hàng",
+   "pp": [
+    {
+     "thu_tu": 1,
+     "ten": "P/B theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pb",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "BVPS 12 tháng tới (mô hình L1), chuỗi P/B 5 năm (đã có)",
+     "cong_suc": "không",
+     "backtest": "140 lượt: điểm 52,1%, sai số giá mục tiêu 18,0%, IC khử ngày 27,4%",
+     "ghi_chu": "Đổi tên: thực đơn cũ ghi 'neo trung vị nhóm so sánh' (có*), công cụ thật ra neo lịch sử 5 năm của chính mã."
+    },
+    {
+     "thu_tu": 2,
+     "ten": "P/B theo ROE × BVPS (Gordon)",
+     "cong_cu": "pb_roe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "ROE dự phóng, beta 2 năm, rf 3,95%, ERP 8,13%, g 3% (đã có)",
+     "cong_suc": "không",
+     "backtest": "138 lượt: điểm 44,9%, sai số giá mục tiêu 19,4%, IC khử ngày 33,0%"
+    },
+    {
+     "thu_tu": 3,
+     "ten": "P/E theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "EPS 12 tháng tới (mô hình L1), chuỗi P/E 5 năm (đã có trong công cụ)",
+     "cong_suc": "không",
+     "backtest": "140 lượt: điểm 42,1%, sai số giá mục tiêu 17,6%, IC khử ngày 28,0%"
+    },
+    {
+     "thu_tu": 4,
+     "ten": "Lợi nhuận thặng dư (RIM)",
+     "cong_cu": "residual_income",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "LNST, vốn chủ dự phóng, beta (đã có)",
+     "cong_suc": "không",
+     "backtest": "134 lượt: điểm 40,3%, sai số giá mục tiêu 20,5%, IC khử ngày 29,3%"
+    },
+    {
+     "thu_tu": 5,
+     "ten": "P/B trung vị nhóm ngành cùng ngày",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "pb_nganh",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "như P/E trung vị nhóm, dùng P/B",
+     "cong_suc": "thấp–vừa",
+     "muc_dang_build": 2,
+     "backtest": "141 lượt: điểm 38,3%, sai số giá mục tiêu 19,8%, IC khử ngày 32,7%",
+     "ghi_chu": "Mỏ neo gốc của thực đơn ngân hàng (sectors.json); đưa vào như phương pháp riêng khi dựng được trung vị nhóm."
+    }
+   ],
+   "thu_tu_code": [
+    "pb",
+    "pb_roe",
+    "pe",
+    "residual_income"
+   ],
+   "chon_boi": "agent",
+   "ly_do_chon_boi": [
+    "năm VN-Index giảm: tốt nhất là rim, pb kém 69,0%"
+   ],
+   "so_pp_tinh_ngay": 4,
+   "thi_truong": [
+    {
+     "nguon": "Shinhan, VCB 11/2025 [Đ]",
+     "url": "https://shinhansec.com.vn/en/research-center/2376/vcbbuy-tp-vnd-72000-214-asset-quality-remains-top-tier.html",
+     "tom_y": "Thu nhập thặng dư kết hợp so sánh P/B."
+    },
+    {
+     "nguon": "DSC, VCB Q3/2025 [TK]",
+     "url": "https://extgw.dsc.com.vn/eback/uploads/VCB_Q3_25_a9d39c4757.pdf",
+     "tom_y": "P/B dự phóng 2,75x, dưới trung bình 5 năm."
+    },
+    {
+     "nguon": "VNDirect, TCB 10/2021 [TK]",
+     "url": "https://www.vndirect.com.vn/cmsupload/beta/TCB_BCCapnhat_20211029.pdf",
+     "tom_y": "P/BV 2,1x kết hợp thu nhập thặng dư."
+    },
+    {
+     "nguon": "Damodaran, blog 03/2011 [Đ], trích nguyên văn",
+     "url": "https://aswathdamodaran.blogspot.com/2011/03/breach-of-trust-bank-valuation-after.html",
+     "tom_y": "\"price to book ratios (with returns on equity as companion variables)\""
+    }
+   ],
+   "backtest": {
+    "so_luot": 146,
+    "so_ma": 16,
+    "so_luot_T3": 0,
+    "dung_dau_10_ngay": "pb",
+    "dung_dau_hoc_2021_2023": "pb_roe_cb",
+    "bo_tung_ngay_giu_nguyen": "8/10",
+    "dung_dau_nam_vni_giam": "rim (42 lượt)",
+    "dung_dau_nam_vni_tang": "pb (104 lượt)",
+    "ngoai_mau_bo_tung_ngay": "thứ tự chọn lại điểm 36,3% so với đang chạy 47,9%",
+    "thu_tu_code_moi_vs_dang_chay": "10 ngày: điểm 48,6% / sai số 18,6% so với 47,9% / 18,2%; kiểm 2024–2025: 85,0% / 12,7% so với 86,7% / 11,6%"
+   }
+  },
+  "securities": {
+   "nganh": "Chứng khoán",
+   "pp": [
+    {
+     "thu_tu": 1,
+     "ten": "P/B chu kỳ (trung vị 5 năm) × BVPS đã công bố",
+     "cong_cu": "pb_cong_bo_p50",
+     "cong_cu_de_xuat": "pb_cong_bo_p50",
+     "tinh": "có",
+     "trang_thai": "tính ngay (nhánh định giá không dự phóng, lô 38)",
+     "du_lieu_can": "BVPS = vốn chủ sở hữu của cổ đông công ty mẹ (vốn chủ − lợi ích cổ đông không kiểm soát) của quý BCTC mới nhất trong bundle (fundamentals_quarterly.csv) ÷ số cổ phiếu của share basis; chuỗi P/B 5 năm của chính mã: valuation_history.csv của bundle (FIIN ANL_V_METRIC_DAILY PB_TTM theo ngày), độc lập với lượt mô hình L1",
+     "cong_suc": "thấp: nhánh dự phòng không dự phóng",
+     "muc_dang_build": 1,
+     "backtest": "114 lượt: điểm 48,2%, sai số giá mục tiêu 24,6%, IC khử ngày 50,1%",
+     "ghi_chu": "Hai luồng thử (luồng 6 và luồng này) cùng chọn cho chứng khoán."
+    },
+    {
+     "thu_tu": 2,
+     "ten": "P/B theo luật bội số × BVPS đã công bố",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "pb_cong_bo",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "như trên",
+     "cong_suc": "thấp (cùng nhánh)",
+     "muc_dang_build": 1,
+     "backtest": "114 lượt: điểm 21,1%, sai số giá mục tiêu 29,3%, IC khử ngày 47,8%"
+    },
+    {
+     "thu_tu": 3,
+     "ten": "P/E theo luật bội số × EPS 4 quý đã công bố",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "pe_cong_bo",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "EPS 4 quý gần nhất đã công bố, chuỗi P/E 5 năm",
+     "cong_suc": "thấp (cùng nhánh)",
+     "muc_dang_build": 1,
+     "backtest": "108 lượt: điểm 28,7%, sai số giá mục tiêu 28,3%, IC khử ngày 14,5%"
+    },
+    {
+     "thu_tu": 4,
+     "ten": "P/B theo ROE 4 quý đã công bố × BVPS đã công bố",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "pb_roe_cong_bo",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "EPS 4 quý, BVPS đã công bố, beta",
+     "cong_suc": "thấp (cùng nhánh)",
+     "muc_dang_build": 1,
+     "backtest": "87 lượt: điểm 1,1%, sai số giá mục tiêu 42,4%, IC khử ngày 18,1%"
+    },
+    {
+     "thu_tu": 5,
+     "ten": "P/E lợi nhuận cốt lõi (bỏ tự doanh, đánh giá lại danh mục)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "pe_loi_ck",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "BCTC công ty chứng khoán: lãi môi giới, cho vay ký quỹ, lãi/lỗ FVTPL, AFS (FIIN); chuỗi P/E lõi 5 năm tự dựng",
+     "cong_suc": "vừa",
+     "muc_dang_build": 5
+    }
+   ],
+   "thu_tu_code": [
+    "pb_cong_bo_p50",
+    "pb_cong_bo",
+    "pe_cong_bo",
+    "pb_roe_cong_bo"
+   ],
+   "chon_boi": "agent",
+   "ly_do_chon_boi": [
+    "năm VN-Index tăng: tốt nhất là pb_nganh_cb, pb_cb_p50 kém 10,7%"
+   ],
+   "so_pp_tinh_ngay": 1,
+   "thi_truong": [
+    {
+     "nguon": "DSC, SSI Q3/2025 [TK]",
+     "url": "https://extgw.dsc.com.vn/eback/uploads/SSI_Q3_25_cfaa7e6d57.pdf",
+     "tom_y": "P/B 2,0x neo trung bình 2020–2025."
+    },
+    {
+     "nguon": "Vietcap, SSI 06/2025 [TK]",
+     "url": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202506/SSI-20250604-OP.pdf",
+     "tom_y": "P/B mục tiêu = trung bình 5 năm + 1 độ lệch chuẩn."
+    },
+    {
+     "nguon": "HSC, ngành chứng khoán 04/2025 [TK, bản sao bên thứ ba]",
+     "url": "https://pub-ab53b1eb21cf4bde977a49303cac98b3.r2.dev/sector/Financial_Services/Financial_Services-20250402-HSC-1723-Nganh-Chung-khoan-Lac-quan-mot-cach-than-trong-ve-thanh-khoa.pdf",
+     "tom_y": "Bội số mục tiêu = trung bình quá khứ + 0,3–0,7 độ lệch chuẩn."
+    }
+   ],
+   "backtest": {
+    "so_luot": 114,
+    "so_ma": 13,
+    "so_luot_T3": 4,
+    "dung_dau_10_ngay": "pb_cb_p50",
+    "dung_dau_hoc_2021_2023": "pb_cb_p50",
+    "bo_tung_ngay_giu_nguyen": "10/10",
+    "dung_dau_nam_vni_giam": "pb_cb_p50 (30 lượt)",
+    "dung_dau_nam_vni_tang": "pb_nganh_cb (84 lượt)",
+    "ngoai_mau_bo_tung_ngay": "thứ tự chọn lại điểm 48,2% so với đang chạy 28,1%",
+    "thu_tu_code_moi_vs_dang_chay": "10 ngày: điểm 48,2% / sai số 24,6% so với 28,1% / 29,3%; kiểm 2024–2025: 40,4% / 14,2% so với 42,3% / 11,7%"
+   },
+   "luu_y_nen_tang": "Ngành không có dự phóng L1 trên nền tảng (FAMILY_UNSUPPORTED). Từ lô 38: nhánh định giá không dự phóng tính phương pháp đầu (P/B trung vị 5 năm × BVPS theo P/B của FIIN) ngay ở op start (chứng khoán, bảo hiểm: không chạy ztools; bất động sản: đi thẳng, không chạy ZT-95, review 02/12); dưới 250 phiên P/B trong 5 năm, BVPS không dương hoặc giá trị ngoài 0,2–3 lần giá thì không có giá mục tiêu, ghi lý do. Các phương pháp ghép khác chưa build."
+  },
+  "insurance": {
+   "nganh": "Bảo hiểm",
+   "pp": [
+    {
+     "thu_tu": 1,
+     "ten": "P/B chu kỳ (trung vị 5 năm) × BVPS đã công bố",
+     "cong_cu": "pb_cong_bo_p50",
+     "cong_cu_de_xuat": "pb_cong_bo_p50",
+     "tinh": "có",
+     "trang_thai": "tính ngay (nhánh định giá không dự phóng, lô 38)",
+     "du_lieu_can": "BVPS = vốn chủ sở hữu của cổ đông công ty mẹ (vốn chủ − lợi ích cổ đông không kiểm soát) của quý BCTC mới nhất trong bundle (fundamentals_quarterly.csv) ÷ số cổ phiếu của share basis; chuỗi P/B 5 năm của chính mã: valuation_history.csv của bundle (FIIN ANL_V_METRIC_DAILY PB_TTM theo ngày), độc lập với lượt mô hình L1",
+     "cong_suc": "thấp: nhánh dự phòng không dự phóng",
+     "muc_dang_build": 1,
+     "backtest": "10 lượt: điểm 60,0%, sai số giá mục tiêu 8,7%, IC khử ngày 26,1%"
+    },
+    {
+     "thu_tu": 2,
+     "ten": "P/B theo luật bội số × BVPS đã công bố",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "pb_cong_bo",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "như trên",
+     "cong_suc": "thấp (cùng nhánh)",
+     "muc_dang_build": 1,
+     "backtest": "10 lượt: điểm 20,0%, sai số giá mục tiêu 14,3%, IC khử ngày 16,4%"
+    },
+    {
+     "thu_tu": 3,
+     "ten": "P/E theo luật bội số × EPS 4 quý đã công bố",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "pe_cong_bo",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "EPS 4 quý gần nhất đã công bố, chuỗi P/E 5 năm",
+     "cong_suc": "thấp (cùng nhánh)",
+     "muc_dang_build": 1,
+     "backtest": "10 lượt: điểm 30,0%, sai số giá mục tiêu 15,2%, IC khử ngày -5,5%"
+    },
+    {
+     "thu_tu": 4,
+     "ten": "P/B theo ROE 4 quý đã công bố × BVPS đã công bố",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "pb_roe_cong_bo",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "EPS 4 quý, BVPS đã công bố, beta",
+     "cong_suc": "thấp (cùng nhánh)",
+     "muc_dang_build": 1,
+     "backtest": "9 lượt: điểm -22,2%, sai số giá mục tiêu 33,7%, IC khử ngày 30,0%"
+    },
+    {
+     "thu_tu": 5,
+     "ten": "P/EV (giá trị nội tại bảo hiểm nhân thọ)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "p_ev",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "embedded value (PVFP + ANAV), giá trị hợp đồng mới; BVH không công bố",
+     "cong_suc": "rất cao, hiện không khả thi",
+     "muc_dang_build": 9
+    }
+   ],
+   "thu_tu_code": [
+    "pb_cong_bo_p50",
+    "pb_cong_bo",
+    "pe_cong_bo",
+    "pb_roe_cong_bo"
+   ],
+   "chon_boi": "agent",
+   "ly_do_chon_boi": [
+    "chỉ 10 lượt (1 mã), dưới 40",
+    "năm VN-Index giảm chỉ 3 lượt, chưa xét được",
+    "năm VN-Index tăng chỉ 7 lượt, chưa xét được"
+   ],
+   "so_pp_tinh_ngay": 1,
+   "thi_truong": [
+    {
+     "nguon": "VNDirect, BVH 02/2023 [TK]",
+     "url": "https://www.vndirect.com.vn/cmsupload/beta/BVH_BCCapnhat_20230217.pdf",
+     "tom_y": "Luận điểm dựa trên P/B 1,6x đang thấp."
+    },
+    {
+     "nguon": "Embedded value, Wikipedia [Đ]",
+     "url": "https://en.wikipedia.org/wiki/Embedded_value",
+     "tom_y": "EV = PVFP + ANAV theo chuẩn CFO Forum."
+    },
+    {
+     "nguon": "Swiss Re 07/2016 [Đ]",
+     "url": "https://www.swissre.com/en/china/news-insights/articles/evm-the-application-of-value-appraisal-of-insurance-companies-china.html",
+     "tom_y": "EV phản ánh giá trị kinh tế tốt hơn P/B, ROE kế toán."
+    }
+   ],
+   "backtest": {
+    "so_luot": 10,
+    "so_ma": 1,
+    "so_luot_T3": 0,
+    "dung_dau_10_ngay": "pb_cb_p50",
+    "dung_dau_hoc_2021_2023": "pb_cb_p50",
+    "bo_tung_ngay_giu_nguyen": "10/10",
+    "dung_dau_nam_vni_giam": "pb_cb_p50 (3 lượt)",
+    "dung_dau_nam_vni_tang": "pb_cb_p50 (7 lượt)",
+    "ngoai_mau_bo_tung_ngay": "thứ tự chọn lại điểm 60,0% so với đang chạy 20,0%",
+    "thu_tu_code_moi_vs_dang_chay": "10 ngày: điểm 60,0% / sai số 8,7% so với 20,0% / 16,3%; kiểm 2024–2025: 75,0% / 13,4% so với 0,0% / 17,6%"
+   },
+   "luu_y_nen_tang": "Ngành không có dự phóng L1 trên nền tảng (FAMILY_UNSUPPORTED). Từ lô 38: nhánh định giá không dự phóng tính phương pháp đầu (P/B trung vị 5 năm × BVPS theo P/B của FIIN) ngay ở op start (chứng khoán, bảo hiểm: không chạy ztools; bất động sản: đi thẳng, không chạy ZT-95, review 02/12); dưới 250 phiên P/B trong 5 năm, BVPS không dương hoặc giá trị ngoài 0,2–3 lần giá thì không có giá mục tiêu, ghi lý do. Các phương pháp ghép khác chưa build."
+  },
+  "realestate": {
+   "nganh": "Bất động sản",
+   "pp": [
+    {
+     "thu_tu": 1,
+     "ten": "P/B chu kỳ (trung vị 5 năm) × BVPS đã công bố",
+     "cong_cu": "pb_cong_bo_p50",
+     "cong_cu_de_xuat": "pb_cong_bo_p50",
+     "tinh": "có",
+     "trang_thai": "tính ngay (nhánh định giá không dự phóng, lô 38)",
+     "du_lieu_can": "BVPS = vốn chủ sở hữu của cổ đông công ty mẹ (vốn chủ − lợi ích cổ đông không kiểm soát) của quý BCTC mới nhất trong bundle (fundamentals_quarterly.csv) ÷ số cổ phiếu của share basis; chuỗi P/B 5 năm của chính mã: valuation_history.csv của bundle (FIIN ANL_V_METRIC_DAILY PB_TTM theo ngày), độc lập với lượt mô hình L1",
+     "cong_suc": "thấp: nhánh dự phòng không dự phóng",
+     "muc_dang_build": 1,
+     "backtest": "105 lượt: điểm 31,4%, sai số giá mục tiêu 19,4%, IC khử ngày 16,0%"
+    },
+    {
+     "thu_tu": 2,
+     "ten": "P/B theo luật bội số × BVPS đã công bố",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "pb_cong_bo",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "như trên",
+     "cong_suc": "thấp (cùng nhánh)",
+     "muc_dang_build": 1,
+     "backtest": "106 lượt: điểm 18,9%, sai số giá mục tiêu 20,8%, IC khử ngày 21,0%",
+     "ghi_chu": "Luồng 6 đề xuất cách này cho bất động sản (chọn sau khi xem phần kiểm); backtest luồng này nghiêng về P50."
+    },
+    {
+     "thu_tu": 3,
+     "ten": "P/E theo luật bội số × EPS 4 quý đã công bố",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "pe_cong_bo",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "EPS 4 quý gần nhất đã công bố, chuỗi P/E 5 năm",
+     "cong_suc": "thấp (cùng nhánh)",
+     "muc_dang_build": 1,
+     "backtest": "104 lượt: điểm 22,1%, sai số giá mục tiêu 20,2%, IC khử ngày 18,3%"
+    },
+    {
+     "thu_tu": 4,
+     "ten": "RNAV theo dự án",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "rnav",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "danh mục dự án, diện tích, giá bán, tiến độ, pháp lý, chiết khấu RNAV",
+     "cong_suc": "cao: dữ liệu dự án nhập tay; chiết khấu RNAV chủ quan",
+     "muc_dang_build": 6,
+     "ghi_chu": "Phương pháp chính của thị trường; skill dinh-gia-bds làm được bằng tay, chưa tự động."
+    },
+    {
+     "thu_tu": 5,
+     "ten": "P/B điều chỉnh theo quỹ đất (giá trị sổ sách đánh giá lại)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "pb_dieu_chinh",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "diện tích quỹ đất, giá thị trường khu vực, giá vốn trên sổ",
+     "cong_suc": "cao: dữ liệu quỹ đất nhập tay",
+     "muc_dang_build": 6
+    }
+   ],
+   "thu_tu_code": [
+    "pb_cong_bo_p50",
+    "pb_cong_bo",
+    "pe_cong_bo",
+    "pb_roe_cong_bo"
+   ],
+   "chon_boi": "agent",
+   "ly_do_chon_boi": [
+    "năm VN-Index giảm: tốt nhất là pb_roe_cb, pb_cb_p50 kém 33,3%"
+   ],
+   "so_pp_tinh_ngay": 1,
+   "thi_truong": [
+    {
+     "nguon": "DSC, KDH 03/2026 [Đ]",
+     "url": "https://www.dsc.com.vn/bao-cao-phan-tich/kdh-capnhat25q4",
+     "tom_y": "RNAV và P/B, tỷ trọng ngang nhau."
+    },
+    {
+     "nguon": "Vietcap, VHM 05/2025 [Đ]",
+     "url": "https://trading.vietcap.com.vn/iq/report-detail/en/vhm-market-perform-9-3-upcoming-southern-projects-to-drive-presales-in-2025-26f-update",
+     "tom_y": "RNAV; chiết khấu RNAV hạ từ 45% xuống 20%."
+    },
+    {
+     "nguon": "DSC, KBC Q3/2025 [TK]",
+     "url": "https://extgw.dsc.com.vn/eback/uploads/KBC_Q3_2025_02470de5cb.pdf",
+     "tom_y": "RNAV và P/B 50/50; dự án gần theo DCF."
+    },
+    {
+     "nguon": "EY 2025 [Đ]",
+     "url": "https://ey.com/en_be/insights/real-estate-hospitality-construction/real-estate-developers-valuation-bridging-portfolio-to-full-company-value",
+     "tom_y": "NAV cần cộng giá trị doanh nghiệp hoạt động liên tục."
+    }
+   ],
+   "backtest": {
+    "so_luot": 112,
+    "so_ma": 12,
+    "so_luot_T3": 55,
+    "dung_dau_10_ngay": "pb_cb_p50",
+    "dung_dau_hoc_2021_2023": "pb_roe_cb",
+    "bo_tung_ngay_giu_nguyen": "10/10",
+    "dung_dau_nam_vni_giam": "pb_roe_cb (30 lượt)",
+    "dung_dau_nam_vni_tang": "pb_cb_p50 (82 lượt)",
+    "ngoai_mau_bo_tung_ngay": "thứ tự chọn lại điểm 29,5% so với đang chạy 25,9%",
+    "thu_tu_code_moi_vs_dang_chay": "10 ngày: điểm 29,5% / sai số 20,7% so với 25,9% / 27,2%; kiểm 2024–2025: 50,0% / 14,7% so với 33,3% / 14,1%"
+   },
+   "luu_y_nen_tang": "Ngành không có dự phóng L1 trên nền tảng (FAMILY_UNSUPPORTED). Từ lô 38: nhánh định giá không dự phóng tính phương pháp đầu (P/B trung vị 5 năm × BVPS theo P/B của FIIN) ngay ở op start (chứng khoán, bảo hiểm: không chạy ztools; bất động sản: đi thẳng, không chạy ZT-95, review 02/12); dưới 250 phiên P/B trong 5 năm, BVPS không dương hoặc giá trị ngoài 0,2–3 lần giá thì không có giá mục tiêu, ghi lý do. Các phương pháp ghép khác chưa build."
+  },
+  "construction": {
+   "nganh": "Xây dựng & Vật liệu",
+   "pp": [
+    {
+     "thu_tu": 1,
+     "ten": "P/E theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "EPS 12 tháng tới (mô hình L1), chuỗi P/E 5 năm (đã có trong công cụ)",
+     "cong_suc": "không",
+     "backtest": "45 lượt: điểm 4,4%, sai số giá mục tiêu 23,7%, IC khử ngày 12,8%"
+    },
+    {
+     "thu_tu": 2,
+     "ten": "P/B theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pb",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "BVPS 12 tháng tới (mô hình L1), chuỗi P/B 5 năm (đã có)",
+     "cong_suc": "không",
+     "backtest": "56 lượt: điểm 21,4%, sai số giá mục tiêu 23,6%, IC khử ngày 22,9%"
+    },
+    {
+     "thu_tu": 3,
+     "ten": "P/B theo ROE × BVPS (Gordon)",
+     "cong_cu": "pb_roe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "ROE dự phóng, beta 2 năm, rf 3,95%, ERP 8,13%, g 3% (đã có)",
+     "cong_suc": "không",
+     "backtest": "36 lượt: điểm -2,8%, sai số giá mục tiêu 38,2%, IC khử ngày 17,6%"
+    },
+    {
+     "thu_tu": 4,
+     "ten": "DCF dòng tiền dự án / nhà máy (theo vòng đời, hợp đồng PPA, BOT)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "dcf_du_an",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "danh mục nhà máy/dự án, công suất, giá bán theo hợp đồng, thời hạn, nợ dự án",
+     "cong_suc": "cao: dữ liệu dự án nhập tay, phải cập nhật",
+     "muc_dang_build": 8
+    }
+   ],
+   "thu_tu_code": [
+    "pe",
+    "pb",
+    "pb_roe",
+    "residual_income"
+   ],
+   "chon_boi": "agent",
+   "ly_do_chon_boi": [
+    "năm VN-Index giảm: tốt nhất là pb_roe_ck, pb kém 26,7%"
+   ],
+   "so_pp_tinh_ngay": 4,
+   "thi_truong": [
+    {
+     "nguon": "DSC, VCG 06/2025 [Đ]",
+     "url": "https://www.dsc.com.vn/bao-cao-phan-tich/vcg-khuyennghi-25q1",
+     "tom_y": "DCF và P/B, tỷ trọng ngang nhau."
+    },
+    {
+     "nguon": "BVSC, CTD 09/2025 [Đ, qua Elibook]",
+     "url": "https://elibook.vn/?p=109073",
+     "tom_y": "DCF và P/E so sánh ngành."
+    },
+    {
+     "nguon": "BSC, HHV 04/2025 [TK]",
+     "url": "https://new.bsc.com.vn/Report/ReportFile/12764216",
+     "tom_y": "SOTP: xây lắp theo P/E, BOT theo DCF."
+    }
+   ],
+   "backtest": {
+    "so_luot": 60,
+    "so_ma": 7,
+    "so_luot_T3": 30,
+    "dung_dau_10_ngay": "pb",
+    "dung_dau_hoc_2021_2023": "pb_nganh",
+    "bo_tung_ngay_giu_nguyen": "8/10",
+    "dung_dau_nam_vni_giam": "pb_roe_ck (15 lượt)",
+    "dung_dau_nam_vni_tang": "pb (45 lượt)",
+    "ngoai_mau_bo_tung_ngay": "thứ tự chọn lại điểm 10,0% so với đang chạy 10,0%",
+    "thu_tu_code_moi_vs_dang_chay": "10 ngày: điểm 11,7% / sai số 23,6% so với 10,0% / 23,8%; kiểm 2024–2025: 3,6% / 19,6% so với 3,6% / 19,6%"
+   }
+  },
+  "metals": {
+   "nganh": "Kim loại",
+   "pp": [
+    {
+     "thu_tu": 1,
+     "ten": "P/B theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pb",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "BVPS 12 tháng tới (mô hình L1), chuỗi P/B 5 năm (đã có)",
+     "cong_suc": "không",
+     "backtest": "10 lượt: điểm 50,0%, sai số giá mục tiêu 17,0%, IC khử ngày 37,0%",
+     "ghi_chu": "P/B chu kỳ theo luật bội số; thay P/B theo ROE dự phóng (từng cho giá trị vô lý, ví dụ HPG 30/06/2023 786 đ/cp)."
+    },
+    {
+     "thu_tu": 2,
+     "ten": "P/E theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "EPS 12 tháng tới (mô hình L1), chuỗi P/E 5 năm (đã có trong công cụ)",
+     "cong_suc": "không",
+     "backtest": "9 lượt: điểm 11,1%, sai số giá mục tiêu 21,0%, IC khử ngày -6,7%"
+    },
+    {
+     "thu_tu": 3,
+     "ten": "P/B theo ROE chu kỳ (ROE bình quân 5 năm)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "pb_roe_ck",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "ROE 4 năm lịch sử + năm dự phóng (đã có trong mô hình), beta",
+     "cong_suc": "thấp: tham số số năm lấy bình quân ROE cho pb_roe",
+     "muc_dang_build": 3,
+     "backtest": "8 lượt: điểm 62,5%, sai số giá mục tiêu 17,3%, IC khử ngày -28,6%"
+    },
+    {
+     "thu_tu": 4,
+     "ten": "EV/EBITDA giữa chu kỳ (EBITDA bình quân 3 năm)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "ev_ebitda_giua_chu_ky",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "như EV/EBITDA, thêm EBITDA 12 quý",
+     "cong_suc": "vừa; phải kiểm ngoài mẫu (cách này chọn sau khi xem lỗi ở lượt thử 01/12)",
+     "muc_dang_build": 4,
+     "backtest": "6 lượt: điểm 66,7%, sai số giá mục tiêu 5,3%, IC khử ngày —"
+    },
+    {
+     "thu_tu": 5,
+     "ten": "DCF/FCFF",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "dcf_fcff",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "dòng tiền tự do nhiều năm (capex, vốn lưu động), WACC",
+     "cong_suc": "cao: cần dự phóng dòng tiền nhiều năm mà L1 chưa có; không tự làm dự phóng",
+     "muc_dang_build": 8
+    }
+   ],
+   "thu_tu_code": [
+    "pb",
+    "pe",
+    "pb_roe",
+    "residual_income"
+   ],
+   "chon_boi": "agent",
+   "ly_do_chon_boi": [
+    "chỉ 10 lượt (1 mã), dưới 40",
+    "năm VN-Index giảm chỉ 3 lượt, chưa xét được",
+    "năm VN-Index tăng chỉ 7 lượt, chưa xét được"
+   ],
+   "so_pp_tinh_ngay": 2,
+   "thi_truong": [
+    {
+     "nguon": "DSC, HPG Q3/2025 [TK]",
+     "url": "https://extgw.dsc.com.vn/eback/uploads/HPG_Q3_2025_1d87117c59.pdf",
+     "tom_y": "DCF, P/E, P/B theo tỷ trọng 50:25:25."
+    },
+    {
+     "nguon": "Vietcap, HPG 11/2024 [TK]",
+     "url": "https://vietcap.com.vn/api/cms-api/uploads/file/202412/HPG-20241107-MUA.pdf",
+     "tom_y": "So P/E mục tiêu với trung bình 10 năm."
+    },
+    {
+     "nguon": "Damodaran, Little Book [Đ]",
+     "url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/littlebook/commoditycompanies.htm",
+     "tom_y": "Chuẩn hoá lợi nhuận qua chu kỳ cho công ty hàng hoá."
+    }
+   ],
+   "backtest": {
+    "so_luot": 10,
+    "so_ma": 1,
+    "so_luot_T3": 6,
+    "dung_dau_10_ngay": "pb_roe_ck",
+    "dung_dau_hoc_2021_2023": "pb_roe_ck",
+    "bo_tung_ngay_giu_nguyen": "9/10",
+    "dung_dau_nam_vni_giam": "pb_roe_ck (3 lượt)",
+    "dung_dau_nam_vni_tang": "pe (7 lượt)",
+    "ngoai_mau_bo_tung_ngay": "thứ tự chọn lại điểm 50,0% so với đang chạy -10,0%",
+    "thu_tu_code_moi_vs_dang_chay": "10 ngày: điểm 50,0% / sai số 17,0% so với -10,0% / 34,3%; kiểm 2024–2025: 50,0% / 6,8% so với -50,0% / 31,1%"
+   }
+  },
+  "retail": {
+   "nganh": "Bán lẻ",
+   "pp": [
+    {
+     "thu_tu": 1,
+     "ten": "P/E theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "EPS 12 tháng tới (mô hình L1), chuỗi P/E 5 năm (đã có trong công cụ)",
+     "cong_suc": "không",
+     "backtest": "37 lượt: điểm 40,5%, sai số giá mục tiêu 30,7%, IC khử ngày -18,8%"
+    },
+    {
+     "thu_tu": 2,
+     "ten": "P/B theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pb",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "BVPS 12 tháng tới (mô hình L1), chuỗi P/B 5 năm (đã có)",
+     "cong_suc": "không",
+     "backtest": "40 lượt: điểm 37,5%, sai số giá mục tiêu 25,8%, IC khử ngày -4,7%"
+    },
+    {
+     "thu_tu": 3,
+     "ten": "SOTP (tổng các phần)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "sotp",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "kết quả từng mảng/công ty con, tỷ lệ sở hữu, bội số hoặc DCF cho từng mảng",
+     "cong_suc": "cao: mỗi mã một cấu trúc, phải cập nhật khi đổi sở hữu",
+     "muc_dang_build": 7
+    },
+    {
+     "thu_tu": 4,
+     "ten": "DCF/FCFF",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "dcf_fcff",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "dòng tiền tự do nhiều năm (capex, vốn lưu động), WACC",
+     "cong_suc": "cao: cần dự phóng dòng tiền nhiều năm mà L1 chưa có; không tự làm dự phóng",
+     "muc_dang_build": 8
+    }
+   ],
+   "thu_tu_code": [
+    "pe",
+    "pb",
+    "pb_roe",
+    "residual_income"
+   ],
+   "chon_boi": "luat",
+   "ly_do_chon_boi": [
+    "năm VN-Index giảm chỉ 12 lượt, chưa xét được"
+   ],
+   "so_pp_tinh_ngay": 3,
+   "thi_truong": [
+    {
+     "nguon": "MBS, MWG 10/2026 [Đ, qua Stockbiz]",
+     "url": "https://stockbiz.vn/en/markets/research/85143",
+     "tom_y": "SOTP."
+    },
+    {
+     "nguon": "MBS, PNJ 06/2025 [TK]",
+     "url": "https://mbs.com.vn/files/uploads/2025/06/PNJ_Update_20250610.pdf",
+     "tom_y": "P/E 15x (50%) và DCF (50%)."
+    },
+    {
+     "nguon": "DSC, PNJ 12/2025 [Đ]",
+     "url": "https://dsc.com.vn/bao-cao-phan-tich/khuyennghipnj-q3-2025",
+     "tom_y": "DCF và P/E."
+    }
+   ],
+   "backtest": {
+    "so_luot": 40,
+    "so_ma": 4,
+    "so_luot_T3": 23,
+    "dung_dau_10_ngay": "pe_p50",
+    "dung_dau_hoc_2021_2023": "pe_p50",
+    "bo_tung_ngay_giu_nguyen": "8/10",
+    "dung_dau_nam_vni_giam": "pe_nganh (12 lượt)",
+    "dung_dau_nam_vni_tang": "pe_p50 (28 lượt)",
+    "ngoai_mau_bo_tung_ngay": "thứ tự chọn lại điểm 47,5% so với đang chạy 45,0%",
+    "thu_tu_code_moi_vs_dang_chay": "10 ngày: điểm 47,5% / sai số 29,7% so với 45,0% / 33,4%; kiểm 2024–2025: 56,2% / 16,6% so với 50,0% / 19,1%"
+   }
+  },
+  "electric": {
+   "nganh": "Điện",
+   "pp": [
+    {
+     "thu_tu": 1,
+     "ten": "P/E theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "EPS 12 tháng tới (mô hình L1), chuỗi P/E 5 năm (đã có trong công cụ)",
+     "cong_suc": "không",
+     "backtest": "37 lượt: điểm 24,3%, sai số giá mục tiêu 21,7%, IC khử ngày -1,2%"
+    },
+    {
+     "thu_tu": 2,
+     "ten": "P/B theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pb",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "BVPS 12 tháng tới (mô hình L1), chuỗi P/B 5 năm (đã có)",
+     "cong_suc": "không",
+     "backtest": "40 lượt: điểm 25,0%, sai số giá mục tiêu 20,0%, IC khử ngày -3,8%"
+    },
+    {
+     "thu_tu": 3,
+     "ten": "EV/EBITDA trung vị 5 năm (nợ ròng trừ tiền gửi HTM)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "ev_ebitda",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "EBITDA 4 quý (ISA5 + ISA9 + ISA10 + CFA2), vay, tiền, HTM (BSB108 + BSA165), NCI (GBQ FIIN); chuỗi EV/EBITDA RTD30 (chỉ có từ 2020)",
+     "cong_suc": "vừa: dựng chuỗi bội số cùng định nghĩa; loại mã nợ vay lớn/BOT và tài sản chưa tạo EBITDA",
+     "muc_dang_build": 4,
+     "backtest": "24 lượt: điểm 33,3%, sai số giá mục tiêu 14,6%, IC khử ngày -44,2%"
+    },
+    {
+     "thu_tu": 4,
+     "ten": "DCF dòng tiền dự án / nhà máy (theo vòng đời, hợp đồng PPA, BOT)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "dcf_du_an",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "danh mục nhà máy/dự án, công suất, giá bán theo hợp đồng, thời hạn, nợ dự án",
+     "cong_suc": "cao: dữ liệu dự án nhập tay, phải cập nhật",
+     "muc_dang_build": 8
+    },
+    {
+     "thu_tu": 5,
+     "ten": "SOTP (tổng các phần)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "sotp",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "kết quả từng mảng/công ty con, tỷ lệ sở hữu, bội số hoặc DCF cho từng mảng",
+     "cong_suc": "cao: mỗi mã một cấu trúc, phải cập nhật khi đổi sở hữu",
+     "muc_dang_build": 7
+    }
+   ],
+   "thu_tu_code": [
+    "pe",
+    "pb",
+    "pb_roe",
+    "residual_income"
+   ],
+   "chon_boi": "agent",
+   "ly_do_chon_boi": [
+    "bỏ ra từng ngày: phương pháp chính giữ nguyên 7/10 lần",
+    "năm VN-Index giảm chỉ 12 lượt, chưa xét được",
+    "năm VN-Index tăng: tốt nhất là pb_nganh, pe_nganh kém 3,6%"
+   ],
+   "so_pp_tinh_ngay": 2,
+   "thi_truong": [
+    {
+     "nguon": "Shinhan, NT2 02/2026 [Đ]",
+     "url": "https://shinhansec.com.vn/en/research-center/2541/nt2buytp-vnd-31900179-a-leap-by-mutiples.html",
+     "tom_y": "FCFF và EV/EBITDA."
+    },
+    {
+     "nguon": "VDSC, NT2 09/2026 [Đ, qua Elibook]",
+     "url": "https://elibook.vn/2026/10/22/nt2-lai-quy-3-vuot-60-du-bao-dua-con-giu-vi-tien-cho-pow/",
+     "tom_y": "DCF và EV/EBITDA 50:50."
+    },
+    {
+     "nguon": "KBSV, POW 09/2025 [TK]",
+     "url": "https://kbsec.com.vn/pic/Service/KBSV_Baocaocapnhat_POW_20250915.pdf",
+     "tom_y": "SOTP và EV/EBITDA."
+    },
+    {
+     "nguon": "ACBS, POW 11/2025 [TK]",
+     "url": "https://acbs.com.vn/acbsmedia/2025/11/POW_VN_Update_Q3_2025-1.pdf",
+     "tom_y": "FCFF."
+    }
+   ],
+   "backtest": {
+    "so_luot": 40,
+    "so_ma": 4,
+    "so_luot_T3": 15,
+    "dung_dau_10_ngay": "pe_nganh",
+    "dung_dau_hoc_2021_2023": "pb_roe_ck",
+    "bo_tung_ngay_giu_nguyen": "7/10",
+    "dung_dau_nam_vni_giam": "pb_roe_ck (12 lượt)",
+    "dung_dau_nam_vni_tang": "pb_nganh (28 lượt)",
+    "ngoai_mau_bo_tung_ngay": "thứ tự chọn lại điểm 12,5% so với đang chạy 15,0%",
+    "thu_tu_code_moi_vs_dang_chay": "10 ngày: điểm 17,5% / sai số 19,8% so với 15,0% / 19,8%; kiểm 2024–2025: 12,5% / 19,0% so với 12,5% / 19,0%"
+   }
+  },
+  "oilgas": {
+   "nganh": "Dầu khí",
+   "pp": [
+    {
+     "thu_tu": 1,
+     "ten": "P/E theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "EPS 12 tháng tới (mô hình L1), chuỗi P/E 5 năm (đã có trong công cụ)",
+     "cong_suc": "không",
+     "backtest": "45 lượt: điểm 44,4%, sai số giá mục tiêu 16,0%, IC khử ngày -40,7%"
+    },
+    {
+     "thu_tu": 2,
+     "ten": "P/B theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pb",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "BVPS 12 tháng tới (mô hình L1), chuỗi P/B 5 năm (đã có)",
+     "cong_suc": "không",
+     "backtest": "60 lượt: điểm 30,0%, sai số giá mục tiêu 19,6%, IC khử ngày -17,6%"
+    },
+    {
+     "thu_tu": 3,
+     "ten": "EV/EBITDA giữa chu kỳ (EBITDA bình quân 3 năm)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "ev_ebitda_giua_chu_ky",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "như EV/EBITDA, thêm EBITDA 12 quý",
+     "cong_suc": "vừa; phải kiểm ngoài mẫu (cách này chọn sau khi xem lỗi ở lượt thử 01/12)",
+     "muc_dang_build": 4,
+     "backtest": "36 lượt: điểm 47,2%, sai số giá mục tiêu 17,1%, IC khử ngày 41,0%"
+    },
+    {
+     "thu_tu": 4,
+     "ten": "P/B theo ROE chu kỳ (ROE bình quân 5 năm)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "pb_roe_ck",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "ROE 4 năm lịch sử + năm dự phóng (đã có trong mô hình), beta",
+     "cong_suc": "thấp: tham số số năm lấy bình quân ROE cho pb_roe",
+     "muc_dang_build": 3,
+     "backtest": "48 lượt: điểm 22,9%, sai số giá mục tiêu 24,5%, IC khử ngày -8,5%"
+    },
+    {
+     "thu_tu": 5,
+     "ten": "DCF/FCFF",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "dcf_fcff",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "dòng tiền tự do nhiều năm (capex, vốn lưu động), WACC",
+     "cong_suc": "cao: cần dự phóng dòng tiền nhiều năm mà L1 chưa có; không tự làm dự phóng",
+     "muc_dang_build": 8
+    }
+   ],
+   "thu_tu_code": [
+    "pe",
+    "pb",
+    "pb_roe",
+    "residual_income"
+   ],
+   "chon_boi": "agent",
+   "ly_do_chon_boi": [
+    "bỏ ra từng ngày: phương pháp chính giữ nguyên 4/10 lần",
+    "năm VN-Index giảm: tốt nhất là pb_roe_ck, pe kém 27,8%",
+    "năm VN-Index tăng: tốt nhất là pb_nganh, pe kém 4,8%"
+   ],
+   "so_pp_tinh_ngay": 2,
+   "thi_truong": [
+    {
+     "nguon": "DSC, GAS 12/2025 [Đ]",
+     "url": "https://www.dsc.com.vn/bao-cao-phan-tich/khuyennghigas-25q3",
+     "tom_y": "P/E và P/B 50:50."
+    },
+    {
+     "nguon": "VNDirect, BSR (VnBusiness 08/2026) [Đ]",
+     "url": "https://vnbusiness.vn//bsr-co-the-lap-ky-luc-loi-nhuan-25300-ty-co-phieu-ra-sao.html",
+     "tom_y": "DCF và EV/EBITDA 50/50."
+    },
+    {
+     "nguon": "ACBS, PVS Q2/2025 [TK]",
+     "url": "https://acbs.com.vn/acbsmedia/2025/08/PVS_Cap-nhat-Q2-2025.pdf",
+     "tom_y": "DCF."
+    }
+   ],
+   "backtest": {
+    "so_luot": 60,
+    "so_ma": 6,
+    "so_luot_T3": 31,
+    "dung_dau_10_ngay": "pe",
+    "dung_dau_hoc_2021_2023": "pe_cb",
+    "bo_tung_ngay_giu_nguyen": "4/10",
+    "dung_dau_nam_vni_giam": "pb_roe_ck (18 lượt)",
+    "dung_dau_nam_vni_tang": "pb_nganh (42 lượt)",
+    "ngoai_mau_bo_tung_ngay": "thứ tự chọn lại điểm 20,0% so với đang chạy 30,0%",
+    "thu_tu_code_moi_vs_dang_chay": "10 ngày: điểm 33,3% / sai số 19,5% so với 30,0% / 21,2%; kiểm 2024–2025: 33,3% / 19,3% so với 25,0% / 17,7%"
+   }
+  },
+  "fertilizer": {
+   "nganh": "Phân bón & hóa chất",
+   "pp": [
+    {
+     "thu_tu": 1,
+     "ten": "P/E theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "EPS 12 tháng tới (mô hình L1), chuỗi P/E 5 năm (đã có trong công cụ)",
+     "cong_suc": "không",
+     "backtest": "34 lượt: điểm 20,6%, sai số giá mục tiêu 32,2%, IC khử ngày -23,9%"
+    },
+    {
+     "thu_tu": 2,
+     "ten": "P/B theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pb",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "BVPS 12 tháng tới (mô hình L1), chuỗi P/B 5 năm (đã có)",
+     "cong_suc": "không",
+     "backtest": "38 lượt: điểm 36,8%, sai số giá mục tiêu 28,4%, IC khử ngày -3,5%"
+    },
+    {
+     "thu_tu": 3,
+     "ten": "EV/EBITDA giữa chu kỳ (EBITDA bình quân 3 năm)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "ev_ebitda_giua_chu_ky",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "như EV/EBITDA, thêm EBITDA 12 quý",
+     "cong_suc": "vừa; phải kiểm ngoài mẫu (cách này chọn sau khi xem lỗi ở lượt thử 01/12)",
+     "muc_dang_build": 4,
+     "backtest": "23 lượt: điểm 65,2%, sai số giá mục tiêu 13,3%, IC khử ngày 15,8%"
+    },
+    {
+     "thu_tu": 4,
+     "ten": "P/B trung vị nhóm ngành cùng ngày",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "pb_nganh",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "như P/E trung vị nhóm, dùng P/B",
+     "cong_suc": "thấp–vừa",
+     "muc_dang_build": 2,
+     "backtest": "37 lượt: điểm 51,3%, sai số giá mục tiêu 24,4%, IC khử ngày 19,8%"
+    },
+    {
+     "thu_tu": 5,
+     "ten": "DCF/FCFF",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "dcf_fcff",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "dòng tiền tự do nhiều năm (capex, vốn lưu động), WACC",
+     "cong_suc": "cao: cần dự phóng dòng tiền nhiều năm mà L1 chưa có; không tự làm dự phóng",
+     "muc_dang_build": 8
+    }
+   ],
+   "thu_tu_code": [
+    "pe",
+    "pb",
+    "pb_roe",
+    "residual_income"
+   ],
+   "chon_boi": "agent",
+   "ly_do_chon_boi": [
+    "chỉ 38 lượt (4 mã), dưới 40",
+    "năm VN-Index giảm chỉ 11 lượt, chưa xét được"
+   ],
+   "so_pp_tinh_ngay": 2,
+   "thi_truong": [
+    {
+     "nguon": "Vietcap, DCM 07/2025 [Đ]",
+     "url": "https://www.vietcap.com.vn/en/research-center/dcm-buy-26-3-npat-growth-on-strong-urea-asp-npk-volume-tax-savings-update",
+     "tom_y": "EV/EBITDA so với trung bình 5 năm nhóm ngành."
+    },
+    {
+     "nguon": "DSC, DPM 06/2025 [Đ]",
+     "url": "https://www.dsc.com.vn/bao-cao-phan-tich/dpm-khuyennghi-25q1",
+     "tom_y": "DCF và P/B (P/B mục tiêu 1,45x)."
+    },
+    {
+     "nguon": "MBS, DCM 10/2025 [TK]",
+     "url": "https://mbs.com.vn/files/uploads/2025/10/DCM_BCPT_20251006.pdf",
+     "tom_y": "FCFF 50% và P/E 50%."
+    }
+   ],
+   "backtest": {
+    "so_luot": 38,
+    "so_ma": 4,
+    "so_luot_T3": 23,
+    "dung_dau_10_ngay": "pb_nganh",
+    "dung_dau_hoc_2021_2023": "pe_cb",
+    "bo_tung_ngay_giu_nguyen": "9/10",
+    "dung_dau_nam_vni_giam": "pb_roe_cb (11 lượt)",
+    "dung_dau_nam_vni_tang": "pb_nganh (27 lượt)",
+    "ngoai_mau_bo_tung_ngay": "thứ tự chọn lại điểm 42,1% so với đang chạy 31,6%",
+    "thu_tu_code_moi_vs_dang_chay": "10 ngày: điểm 31,6% / sai số 34,1% so với 31,6% / 34,8%; kiểm 2024–2025: 46,7% / 19,4% so với 46,7% / 18,5%"
+   }
+  },
+  "logistics": {
+   "nganh": "Logistics",
+   "pp": [
+    {
+     "thu_tu": 1,
+     "ten": "P/E theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "EPS 12 tháng tới (mô hình L1), chuỗi P/E 5 năm (đã có trong công cụ)",
+     "cong_suc": "không",
+     "backtest": "38 lượt: điểm 23,7%, sai số giá mục tiêu 23,4%, IC khử ngày 10,0%"
+    },
+    {
+     "thu_tu": 2,
+     "ten": "P/B theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pb",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "BVPS 12 tháng tới (mô hình L1), chuỗi P/B 5 năm (đã có)",
+     "cong_suc": "không",
+     "backtest": "43 lượt: điểm 27,9%, sai số giá mục tiêu 24,0%, IC khử ngày 1,1%"
+    },
+    {
+     "thu_tu": 3,
+     "ten": "P/E trung vị nhóm ngành cùng ngày",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "pe_nganh",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "bảng mã → sector_key (9-chu-ky-nganh/ma-sector-key.md, 1.921 mã), P/E hôm nay của các mã cùng ngành (GBQ RATIO_TTM_DAILY)",
+     "cong_suc": "thấp–vừa: một truy vấn mỗi ngày chạy; phải giữ bảng nhóm ngành",
+     "muc_dang_build": 2,
+     "backtest": "34 lượt: điểm 17,6%, sai số giá mục tiêu 35,0%, IC khử ngày -6,3%",
+     "ghi_chu": "Đứng đầu backtest logistics 10/10 lần nhưng ngoài mẫu kém bản đang chạy (22,7% so với 27,3%); để agent thử."
+    },
+    {
+     "thu_tu": 4,
+     "ten": "EV/EBITDA trung vị 5 năm (nợ ròng trừ tiền gửi HTM)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "ev_ebitda",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "EBITDA 4 quý (ISA5 + ISA9 + ISA10 + CFA2), vay, tiền, HTM (BSB108 + BSA165), NCI (GBQ FIIN); chuỗi EV/EBITDA RTD30 (chỉ có từ 2020)",
+     "cong_suc": "vừa: dựng chuỗi bội số cùng định nghĩa; loại mã nợ vay lớn/BOT và tài sản chưa tạo EBITDA",
+     "muc_dang_build": 4,
+     "backtest": "26 lượt: điểm 34,6%, sai số giá mục tiêu 19,6%, IC khử ngày 19,7%"
+    },
+    {
+     "thu_tu": 5,
+     "ten": "SOTP (tổng các phần)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "sotp",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "kết quả từng mảng/công ty con, tỷ lệ sở hữu, bội số hoặc DCF cho từng mảng",
+     "cong_suc": "cao: mỗi mã một cấu trúc, phải cập nhật khi đổi sở hữu",
+     "muc_dang_build": 7
+    }
+   ],
+   "thu_tu_code": [
+    "pe",
+    "pb",
+    "pb_roe",
+    "residual_income"
+   ],
+   "chon_boi": "luat",
+   "ly_do_chon_boi": [
+    "năm VN-Index giảm chỉ 12 lượt, chưa xét được"
+   ],
+   "so_pp_tinh_ngay": 2,
+   "thi_truong": [
+    {
+     "nguon": "Shinhan, GMD 11/2025 [Đ]",
+     "url": "https://shinhansec.com.vn/en/research-center/2377/gmdbuytp-vnd-79100154-the-acceleration-of-key-projects.html",
+     "tom_y": "SOTP; cảng theo DCF."
+    },
+    {
+     "nguon": "DSC, HAH 08/2025 [Đ]",
+     "url": "https://www.dsc.com.vn/bao-cao-phan-tich/HAH-capnhat25q2",
+     "tom_y": "FCFF và P/E."
+    },
+    {
+     "nguon": "VNDirect, GMD 08/2025 [TK]",
+     "url": "https://www.vndirect.com.vn/cmsupload/beta/GMD_BCCapnhat_20250814.pdf",
+     "tom_y": "Giá mục tiêu tương ứng P/B 2,3x."
+    }
+   ],
+   "backtest": {
+    "so_luot": 44,
+    "so_ma": 5,
+    "so_luot_T3": 26,
+    "dung_dau_10_ngay": "pe_nganh",
+    "dung_dau_hoc_2021_2023": "pb_nganh",
+    "bo_tung_ngay_giu_nguyen": "10/10",
+    "dung_dau_nam_vni_giam": "pb_nganh (12 lượt)",
+    "dung_dau_nam_vni_tang": "pe_nganh (32 lượt)",
+    "ngoai_mau_bo_tung_ngay": "thứ tự chọn lại điểm 22,7% so với đang chạy 27,3%",
+    "thu_tu_code_moi_vs_dang_chay": "10 ngày: điểm 27,3% / sai số 24,1% so với 27,3% / 22,0%; kiểm 2024–2025: 30,0% / 21,5% so với 25,0% / 20,3%"
+   }
+  },
+  "seafood": {
+   "nganh": "Thủy sản",
+   "pp": [
+    {
+     "thu_tu": 1,
+     "ten": "P/E theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "EPS 12 tháng tới (mô hình L1), chuỗi P/E 5 năm (đã có trong công cụ)",
+     "cong_suc": "không",
+     "backtest": "7 lượt: điểm 14,3%, sai số giá mục tiêu 24,3%, IC khử ngày —"
+    },
+    {
+     "thu_tu": 2,
+     "ten": "P/B theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pb",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "BVPS 12 tháng tới (mô hình L1), chuỗi P/B 5 năm (đã có)",
+     "cong_suc": "không",
+     "backtest": "7 lượt: điểm 57,1%, sai số giá mục tiêu 16,2%, IC khử ngày —"
+    },
+    {
+     "thu_tu": 3,
+     "ten": "P/B theo ROE chu kỳ (ROE bình quân 5 năm)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "pb_roe_ck",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "ROE 4 năm lịch sử + năm dự phóng (đã có trong mô hình), beta",
+     "cong_suc": "thấp: tham số số năm lấy bình quân ROE cho pb_roe",
+     "muc_dang_build": 3,
+     "backtest": "7 lượt: điểm 71,4%, sai số giá mục tiêu 16,5%, IC khử ngày —"
+    },
+    {
+     "thu_tu": 4,
+     "ten": "DCF/FCFF",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "dcf_fcff",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "dòng tiền tự do nhiều năm (capex, vốn lưu động), WACC",
+     "cong_suc": "cao: cần dự phóng dòng tiền nhiều năm mà L1 chưa có; không tự làm dự phóng",
+     "muc_dang_build": 8
+    }
+   ],
+   "thu_tu_code": [
+    "pe",
+    "pb",
+    "pb_roe",
+    "residual_income"
+   ],
+   "chon_boi": "agent",
+   "ly_do_chon_boi": [
+    "chỉ 7 lượt (1 mã), dưới 40",
+    "năm VN-Index giảm chỉ 3 lượt, chưa xét được",
+    "năm VN-Index tăng chỉ 4 lượt, chưa xét được"
+   ],
+   "so_pp_tinh_ngay": 2,
+   "thi_truong": [
+    {
+     "nguon": "Shinhan, VHC Q3/2025 [TK]",
+     "url": "https://shinhansec.com.vn/uploads/report/VHC_Update_Q3_2025_VN.pdf",
+     "tom_y": "DCF và P/E 50:50."
+    },
+    {
+     "nguon": "VNDirect, VHC 09/2025 [Đ, qua Stockbiz]",
+     "url": "https://stockbiz.vn/en/markets/research?ma=VHC&trang=2",
+     "tom_y": "P/E mục tiêu 11,4x."
+    }
+   ],
+   "backtest": {
+    "so_luot": 7,
+    "so_ma": 1,
+    "so_luot_T3": 2,
+    "dung_dau_10_ngay": "pb_roe_ck",
+    "dung_dau_hoc_2021_2023": "pb_roe_ck",
+    "bo_tung_ngay_giu_nguyen": "6/7",
+    "dung_dau_nam_vni_giam": "pb_roe_ck (3 lượt)",
+    "dung_dau_nam_vni_tang": "pb_roe_ck (4 lượt)",
+    "ngoai_mau_bo_tung_ngay": "thứ tự chọn lại điểm 57,1% so với đang chạy 14,3%",
+    "thu_tu_code_moi_vs_dang_chay": "10 ngày: điểm 14,3% / sai số 24,3% so với 14,3% / 24,3%; kiểm 2024–2025: 100,0% / 3,5% so với 100,0% / 3,5%"
+   }
+  },
+  "textile": {
+   "nganh": "Dệt may",
+   "pp": [
+    {
+     "thu_tu": 1,
+     "ten": "P/E theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "EPS 12 tháng tới (mô hình L1), chuỗi P/E 5 năm (đã có trong công cụ)",
+     "cong_suc": "không",
+     "backtest": "20 lượt: điểm 35,0%, sai số giá mục tiêu 28,2%, IC khử ngày 47,1%"
+    },
+    {
+     "thu_tu": 2,
+     "ten": "P/B theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pb",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "BVPS 12 tháng tới (mô hình L1), chuỗi P/B 5 năm (đã có)",
+     "cong_suc": "không",
+     "backtest": "20 lượt: điểm 25,0%, sai số giá mục tiêu 17,7%, IC khử ngày 52,9%"
+    },
+    {
+     "thu_tu": 3,
+     "ten": "Lợi nhuận thặng dư (RIM)",
+     "cong_cu": "residual_income",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "LNST, vốn chủ dự phóng, beta (đã có)",
+     "cong_suc": "không",
+     "backtest": "18 lượt: điểm 77,8%, sai số giá mục tiêu 15,9%, IC khử ngày 49,9%",
+     "ghi_chu": "Đứng đầu backtest dệt may (20 lượt) 8/10 lần."
+    },
+    {
+     "thu_tu": 4,
+     "ten": "P/B theo ROE × BVPS (Gordon)",
+     "cong_cu": "pb_roe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "ROE dự phóng, beta 2 năm, rf 3,95%, ERP 8,13%, g 3% (đã có)",
+     "cong_suc": "không",
+     "backtest": "20 lượt: điểm 65,0%, sai số giá mục tiêu 16,1%, IC khử ngày 44,1%"
+    },
+    {
+     "thu_tu": 5,
+     "ten": "DCF/FCFF",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "dcf_fcff",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "dòng tiền tự do nhiều năm (capex, vốn lưu động), WACC",
+     "cong_suc": "cao: cần dự phóng dòng tiền nhiều năm mà L1 chưa có; không tự làm dự phóng",
+     "muc_dang_build": 8
+    }
+   ],
+   "thu_tu_code": [
+    "pe",
+    "pb",
+    "pb_roe",
+    "residual_income"
+   ],
+   "chon_boi": "agent",
+   "ly_do_chon_boi": [
+    "chỉ 20 lượt (2 mã), dưới 40",
+    "năm VN-Index giảm chỉ 6 lượt, chưa xét được",
+    "năm VN-Index tăng chỉ 14 lượt, chưa xét được"
+   ],
+   "so_pp_tinh_ngay": 4,
+   "thi_truong": [
+    {
+     "nguon": "VNDirect, TCM 03/2025 [TK]",
+     "url": "https://vndirect.com.vn/cmsupload/beta/TCM_BCCapnhat_20250305.pdf",
+     "tom_y": "P/E mục tiêu so với trung bình 10 năm."
+    },
+    {
+     "nguon": "BSC, TNG 07/2025 [Đ, qua Elibook]",
+     "url": "https://elibook.vn/2025/07/23/tng-huong-loi-tu-on-dinh-chinh-sach-va-da-dang-hoa-thi-truong-loi-nhuan-quy-2-tang-39-so-voi-cung-ky/",
+     "tom_y": "P/E dự phóng."
+    },
+    {
+     "nguon": "FPTS, TNG 06/2025 [TK]",
+     "url": "https://file.fpts.com.vn/FileStore2/File/2025/06/27/TNG_-_InitialValuationReport_-_Jun2025_96c58b58.pdf",
+     "tom_y": "FCFF, tách mảng dệt may và cho thuê."
+    }
+   ],
+   "backtest": {
+    "so_luot": 20,
+    "so_ma": 2,
+    "so_luot_T3": 5,
+    "dung_dau_10_ngay": "rim",
+    "dung_dau_hoc_2021_2023": "rim",
+    "bo_tung_ngay_giu_nguyen": "8/10",
+    "dung_dau_nam_vni_giam": "rim (6 lượt)",
+    "dung_dau_nam_vni_tang": "pb_roe (14 lượt)",
+    "ngoai_mau_bo_tung_ngay": "thứ tự chọn lại điểm 50,0% so với đang chạy 25,0%",
+    "thu_tu_code_moi_vs_dang_chay": "10 ngày: điểm 30,0% / sai số 16,9% so với 25,0% / 21,4%; kiểm 2024–2025: 12,5% / 20,9% so với 12,5% / 23,4%"
+   }
+  },
+  "plastics": {
+   "nganh": "Nhựa",
+   "pp": [
+    {
+     "thu_tu": 1,
+     "ten": "P/E theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "EPS 12 tháng tới (mô hình L1), chuỗi P/E 5 năm (đã có trong công cụ)",
+     "cong_suc": "không",
+     "backtest": "24 lượt: điểm 58,3%, sai số giá mục tiêu 24,7%, IC khử ngày 4,7%"
+    },
+    {
+     "thu_tu": 2,
+     "ten": "P/B theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pb",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "BVPS 12 tháng tới (mô hình L1), chuỗi P/B 5 năm (đã có)",
+     "cong_suc": "không",
+     "backtest": "25 lượt: điểm 48,0%, sai số giá mục tiêu 23,1%, IC khử ngày 15,3%"
+    },
+    {
+     "thu_tu": 3,
+     "ten": "P/E trung vị nhóm ngành cùng ngày",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "pe_nganh",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "bảng mã → sector_key (9-chu-ky-nganh/ma-sector-key.md, 1.921 mã), P/E hôm nay của các mã cùng ngành (GBQ RATIO_TTM_DAILY)",
+     "cong_suc": "thấp–vừa: một truy vấn mỗi ngày chạy; phải giữ bảng nhóm ngành",
+     "muc_dang_build": 2,
+     "backtest": "18 lượt: điểm 55,6%, sai số giá mục tiêu 18,3%, IC khử ngày -15,2%"
+    },
+    {
+     "thu_tu": 4,
+     "ten": "EV/EBITDA trung vị 5 năm (nợ ròng trừ tiền gửi HTM)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "ev_ebitda",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "EBITDA 4 quý (ISA5 + ISA9 + ISA10 + CFA2), vay, tiền, HTM (BSB108 + BSA165), NCI (GBQ FIIN); chuỗi EV/EBITDA RTD30 (chỉ có từ 2020)",
+     "cong_suc": "vừa: dựng chuỗi bội số cùng định nghĩa; loại mã nợ vay lớn/BOT và tài sản chưa tạo EBITDA",
+     "muc_dang_build": 4,
+     "backtest": "13 lượt: điểm 69,2%, sai số giá mục tiêu 26,8%, IC khử ngày 55,5%"
+    },
+    {
+     "thu_tu": 5,
+     "ten": "DCF/FCFF",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "dcf_fcff",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "dòng tiền tự do nhiều năm (capex, vốn lưu động), WACC",
+     "cong_suc": "cao: cần dự phóng dòng tiền nhiều năm mà L1 chưa có; không tự làm dự phóng",
+     "muc_dang_build": 8
+    }
+   ],
+   "thu_tu_code": [
+    "pe",
+    "pb",
+    "pb_roe",
+    "residual_income"
+   ],
+   "chon_boi": "agent",
+   "ly_do_chon_boi": [
+    "chỉ 26 lượt (3 mã), dưới 40",
+    "năm VN-Index giảm chỉ 6 lượt, chưa xét được",
+    "năm VN-Index tăng: tốt nhất là pb_roe_ck, pe_nganh kém 5,0%"
+   ],
+   "so_pp_tinh_ngay": 2,
+   "thi_truong": [
+    {
+     "nguon": "Shinhan, BMP 12/2025 [Đ]",
+     "url": "https://shinhansec.com.vn/en/research-center/2453/bmpbuytp-vnd-18910019-benefit-from-low-pvc-input-prices.html",
+     "tom_y": "P/E 50% và DCF 50%."
+    },
+    {
+     "nguon": "DSC, BMP Q3/2025 [TK]",
+     "url": "https://extgw.dsc.com.vn/eback/uploads/BMP_Q3_2025_b733f7efc9.pdf",
+     "tom_y": "Chỉ dùng P/E 12x."
+    }
+   ],
+   "backtest": {
+    "so_luot": 26,
+    "so_ma": 3,
+    "so_luot_T3": 13,
+    "dung_dau_10_ngay": "pe_nganh",
+    "dung_dau_hoc_2021_2023": "rim",
+    "bo_tung_ngay_giu_nguyen": "8/10",
+    "dung_dau_nam_vni_giam": "pe (6 lượt)",
+    "dung_dau_nam_vni_tang": "pb_roe_ck (20 lượt)",
+    "ngoai_mau_bo_tung_ngay": "thứ tự chọn lại điểm 46,2% so với đang chạy 53,8%",
+    "thu_tu_code_moi_vs_dang_chay": "10 ngày: điểm 53,8% / sai số 23,6% so với 53,8% / 24,7%; kiểm 2024–2025: 41,7% / 23,6% so với 58,3% / 19,8%"
+   }
+  },
+  "paper": {
+   "nganh": "Giấy",
+   "pp": [
+    {
+     "thu_tu": 1,
+     "ten": "P/E theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "EPS 12 tháng tới (mô hình L1), chuỗi P/E 5 năm (đã có trong công cụ)",
+     "cong_suc": "không"
+    },
+    {
+     "thu_tu": 2,
+     "ten": "P/B theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pb",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "BVPS 12 tháng tới (mô hình L1), chuỗi P/B 5 năm (đã có)",
+     "cong_suc": "không"
+    },
+    {
+     "thu_tu": 3,
+     "ten": "EV/EBITDA trung vị 5 năm (nợ ròng trừ tiền gửi HTM)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "ev_ebitda",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "EBITDA 4 quý (ISA5 + ISA9 + ISA10 + CFA2), vay, tiền, HTM (BSB108 + BSA165), NCI (GBQ FIIN); chuỗi EV/EBITDA RTD30 (chỉ có từ 2020)",
+     "cong_suc": "vừa: dựng chuỗi bội số cùng định nghĩa; loại mã nợ vay lớn/BOT và tài sản chưa tạo EBITDA",
+     "muc_dang_build": 4
+    },
+    {
+     "thu_tu": 4,
+     "ten": "DCF/FCFF",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "dcf_fcff",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "dòng tiền tự do nhiều năm (capex, vốn lưu động), WACC",
+     "cong_suc": "cao: cần dự phóng dòng tiền nhiều năm mà L1 chưa có; không tự làm dự phóng",
+     "muc_dang_build": 8
+    }
+   ],
+   "thu_tu_code": [
+    "pe",
+    "pb",
+    "pb_roe",
+    "residual_income"
+   ],
+   "chon_boi": "agent",
+   "ly_do_chon_boi": [
+    "không có lượt backtest"
+   ],
+   "so_pp_tinh_ngay": 2,
+   "thi_truong": [
+    {
+     "nguon": "BSC, DHC 05/2026 [Đ, qua Stockbiz]",
+     "url": "https://stockbiz.vn/tin-tuc/dhc-co-phieu-dhc-duoc-khuyen-nghi-mua/40066753",
+     "tom_y": "FCFF và P/E."
+    },
+    {
+     "nguon": "HSC, DHC 09/2026 [Đ, qua Elibook]",
+     "url": "https://elibook.vn/2026/09/05/mzg-va-dhc-cung-cuoi-con-sot-thieu-cung-giay-bao-bi-nhung-vi-sao-fpts-chi-dam-theo-doi-con-hsc-ho-mua-vao/",
+     "tom_y": "DCF, WACC 12,2%."
+    }
+   ],
+   "backtest": {
+    "ghi": "không có mã trong 100 mã backtest"
+   }
+  },
+  "rubber": {
+   "nganh": "Cao su",
+   "pp": [
+    {
+     "thu_tu": 1,
+     "ten": "P/B theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pb",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "BVPS 12 tháng tới (mô hình L1), chuỗi P/B 5 năm (đã có)",
+     "cong_suc": "không",
+     "backtest": "30 lượt: điểm 43,3%, sai số giá mục tiêu 19,5%, IC khử ngày 19,9%",
+     "ghi_chu": "Giữ P/B trước như thực đơn cũ (tài sản đất, vườn cây); backtest cũng xếp P/B đầu 6/10 lần."
+    },
+    {
+     "thu_tu": 2,
+     "ten": "P/E theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "EPS 12 tháng tới (mô hình L1), chuỗi P/E 5 năm (đã có trong công cụ)",
+     "cong_suc": "không",
+     "backtest": "30 lượt: điểm 20,0%, sai số giá mục tiêu 23,9%, IC khử ngày 11,5%"
+    },
+    {
+     "thu_tu": 3,
+     "ten": "SOTP (tổng các phần)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "sotp",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "kết quả từng mảng/công ty con, tỷ lệ sở hữu, bội số hoặc DCF cho từng mảng",
+     "cong_suc": "cao: mỗi mã một cấu trúc, phải cập nhật khi đổi sở hữu",
+     "muc_dang_build": 7
+    },
+    {
+     "thu_tu": 4,
+     "ten": "RNAV theo dự án",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "rnav",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "danh mục dự án, diện tích, giá bán, tiến độ, pháp lý, chiết khấu RNAV",
+     "cong_suc": "cao: dữ liệu dự án nhập tay; chiết khấu RNAV chủ quan",
+     "muc_dang_build": 6
+    }
+   ],
+   "thu_tu_code": [
+    "pb",
+    "pe",
+    "pb_roe",
+    "residual_income"
+   ],
+   "chon_boi": "agent",
+   "ly_do_chon_boi": [
+    "chỉ 30 lượt (3 mã), dưới 40",
+    "bỏ ra từng ngày: phương pháp chính giữ nguyên 6/10 lần",
+    "năm VN-Index giảm chỉ 9 lượt, chưa xét được",
+    "năm VN-Index tăng: tốt nhất là pb_p50, pb kém 4,8%"
+   ],
+   "so_pp_tinh_ngay": 3,
+   "thi_truong": [
+    {
+     "nguon": "DSC, PHR 08/2026 [Đ]",
+     "url": "https://dsc.com.vn/bao-cao-phan-tich/phr-capnhat26q2",
+     "tom_y": "SOTP: lõi theo P/E 11x, đền bù đất theo FCFE."
+    },
+    {
+     "nguon": "MBS, GVR 05/2025 [TK]",
+     "url": "https://mbs.com.vn/files/uploads/2025/05/GVR_BCPT_20250526.pdf",
+     "tom_y": "SOTP."
+    }
+   ],
+   "backtest": {
+    "so_luot": 30,
+    "so_ma": 3,
+    "so_luot_T3": 11,
+    "dung_dau_10_ngay": "pb",
+    "dung_dau_hoc_2021_2023": "pe_nganh",
+    "bo_tung_ngay_giu_nguyen": "6/10",
+    "dung_dau_nam_vni_giam": "pe_nganh (9 lượt)",
+    "dung_dau_nam_vni_tang": "pb_p50 (21 lượt)",
+    "ngoai_mau_bo_tung_ngay": "thứ tự chọn lại điểm 23,3% so với đang chạy 43,3%",
+    "thu_tu_code_moi_vs_dang_chay": "10 ngày: điểm 43,3% / sai số 19,5% so với 43,3% / 19,5%; kiểm 2024–2025: 41,7% / 13,1% so với 41,7% / 13,1%"
+   }
+  },
+  "sugar": {
+   "nganh": "Đường",
+   "pp": [
+    {
+     "thu_tu": 1,
+     "ten": "P/E theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "EPS 12 tháng tới (mô hình L1), chuỗi P/E 5 năm (đã có trong công cụ)",
+     "cong_suc": "không",
+     "backtest": "10 lượt: điểm 30,0%, sai số giá mục tiêu 21,0%, IC khử ngày 47,9%"
+    },
+    {
+     "thu_tu": 2,
+     "ten": "P/B theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pb",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "BVPS 12 tháng tới (mô hình L1), chuỗi P/B 5 năm (đã có)",
+     "cong_suc": "không",
+     "backtest": "10 lượt: điểm 30,0%, sai số giá mục tiêu 20,5%, IC khử ngày 35,8%"
+    },
+    {
+     "thu_tu": 3,
+     "ten": "P/B theo ROE × BVPS (Gordon)",
+     "cong_cu": "pb_roe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "ROE dự phóng, beta 2 năm, rf 3,95%, ERP 8,13%, g 3% (đã có)",
+     "cong_suc": "không",
+     "backtest": "9 lượt: điểm 33,3%, sai số giá mục tiêu 23,4%, IC khử ngày 40,0%"
+    },
+    {
+     "thu_tu": 4,
+     "ten": "DCF/FCFF",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "dcf_fcff",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "dòng tiền tự do nhiều năm (capex, vốn lưu động), WACC",
+     "cong_suc": "cao: cần dự phóng dòng tiền nhiều năm mà L1 chưa có; không tự làm dự phóng",
+     "muc_dang_build": 8
+    }
+   ],
+   "thu_tu_code": [
+    "pe",
+    "pb",
+    "pb_roe",
+    "residual_income"
+   ],
+   "chon_boi": "agent",
+   "ly_do_chon_boi": [
+    "chỉ 10 lượt (1 mã), dưới 40",
+    "bỏ ra từng ngày: phương pháp chính giữ nguyên 5/10 lần",
+    "năm VN-Index giảm chỉ 3 lượt, chưa xét được",
+    "năm VN-Index tăng chỉ 7 lượt, chưa xét được"
+   ],
+   "so_pp_tinh_ngay": 3,
+   "thi_truong": [
+    {
+     "nguon": "Yuanta, SBT 11/2026 [Đ]",
+     "url": "https://24hmoney.vn/bao-cao-phan-tich/sbt-khuyen-nghi-mua-voi-gia-muc-tieu-26-500-dong-co-phieu-rpid6317.html",
+     "tom_y": "Không nêu phương pháp; chỉ nêu P/E dự phóng."
+    },
+    {
+     "nguon": "Báo cáo ngành mía đường 2019 [TK, cũ]",
+     "url": "https://finance.vietstock.vn/downloadedoc/6760",
+     "tom_y": "50% P/B và 50% FCFF."
+    }
+   ],
+   "backtest": {
+    "so_luot": 10,
+    "so_ma": 1,
+    "so_luot_T3": 1,
+    "dung_dau_10_ngay": "pe",
+    "dung_dau_hoc_2021_2023": "pb_roe",
+    "bo_tung_ngay_giu_nguyen": "5/10",
+    "dung_dau_nam_vni_giam": "pb_roe (3 lượt)",
+    "dung_dau_nam_vni_tang": "pe (7 lượt)",
+    "ngoai_mau_bo_tung_ngay": "thứ tự chọn lại điểm -30,0% so với đang chạy 40,0%",
+    "thu_tu_code_moi_vs_dang_chay": "10 ngày: điểm 40,0% / sai số 15,7% so với 40,0% / 15,7%; kiểm 2024–2025: 75,0% / 20,4% so với 75,0% / 20,4%"
+   }
+  },
+  "conglomerate": {
+   "nganh": "Tập đoàn đa ngành (holding)",
+   "pp": [
+    {
+     "thu_tu": 1,
+     "ten": "P/E theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "EPS 12 tháng tới (mô hình L1), chuỗi P/E 5 năm (đã có trong công cụ)",
+     "cong_suc": "không",
+     "backtest": "9 lượt: điểm -33,3%, sai số giá mục tiêu 41,3%, IC khử ngày -28,3%"
+    },
+    {
+     "thu_tu": 2,
+     "ten": "P/B theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pb",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "BVPS 12 tháng tới (mô hình L1), chuỗi P/B 5 năm (đã có)",
+     "cong_suc": "không",
+     "backtest": "10 lượt: điểm -10,0%, sai số giá mục tiêu 27,3%, IC khử ngày -73,3%"
+    },
+    {
+     "thu_tu": 3,
+     "ten": "P/B theo luật bội số × BVPS đã công bố",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "pb_cong_bo",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "như trên",
+     "cong_suc": "thấp (cùng nhánh)",
+     "muc_dang_build": 1,
+     "backtest": "10 lượt: điểm 0,0%, sai số giá mục tiêu 23,8%, IC khử ngày -39,4%",
+     "ghi_chu": "Đứng đầu backtest MSN (10 lượt) 9/10 lần; quá ít lượt để tin."
+    },
+    {
+     "thu_tu": 4,
+     "ten": "SOTP (tổng các phần)",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "sotp",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "kết quả từng mảng/công ty con, tỷ lệ sở hữu, bội số hoặc DCF cho từng mảng",
+     "cong_suc": "cao: mỗi mã một cấu trúc, phải cập nhật khi đổi sở hữu",
+     "muc_dang_build": 7
+    }
+   ],
+   "thu_tu_code": [
+    "pe",
+    "pb",
+    "pb_roe",
+    "residual_income"
+   ],
+   "chon_boi": "agent",
+   "ly_do_chon_boi": [
+    "chỉ 10 lượt (1 mã), dưới 40",
+    "năm VN-Index giảm chỉ 3 lượt, chưa xét được",
+    "năm VN-Index tăng chỉ 7 lượt, chưa xét được"
+   ],
+   "so_pp_tinh_ngay": 2,
+   "thi_truong": [
+    {
+     "nguon": "KBSV, MSN 3Q25 [TK]",
+     "url": "https://www.kbsec.com.vn/pic/Service/KBSV_MSN_3Q25Update_Eng.pdf",
+     "tom_y": "SOTP."
+    },
+    {
+     "nguon": "J.P. Morgan, MSN (Tuổi Trẻ 10/2024) [Đ]",
+     "url": "https://news.tuoitre.vn/jp-morgan-prices-msn-at-vnd94640-per-share-10382255.htm",
+     "tom_y": "SOTP."
+    }
+   ],
+   "backtest": {
+    "so_luot": 10,
+    "so_ma": 1,
+    "so_luot_T3": 8,
+    "dung_dau_10_ngay": "pb_cb",
+    "dung_dau_hoc_2021_2023": "pb_roe_ck",
+    "bo_tung_ngay_giu_nguyen": "9/10",
+    "dung_dau_nam_vni_giam": "pb_roe_ck (3 lượt)",
+    "dung_dau_nam_vni_tang": "pb_cb (7 lượt)",
+    "ngoai_mau_bo_tung_ngay": "thứ tự chọn lại điểm -10,0% so với đang chạy -20,0%",
+    "thu_tu_code_moi_vs_dang_chay": "10 ngày: điểm -20,0% / sai số 29,1% so với -20,0% / 38,4%; kiểm 2024–2025: 50,0% / 8,7% so với 75,0% / 8,2%"
+   }
+  },
+  "fnb": {
+   "nganh": "Thực phẩm, đồ uống (mới, trước dùng thực đơn chung)",
+   "pp": [
+    {
+     "thu_tu": 1,
+     "ten": "P/E theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "EPS 12 tháng tới (mô hình L1), chuỗi P/E 5 năm (đã có trong công cụ)",
+     "cong_suc": "không",
+     "backtest": "51 lượt: điểm 45,1%, sai số giá mục tiêu 21,2%, IC khử ngày -2,6%"
+    },
+    {
+     "thu_tu": 2,
+     "ten": "P/B theo lịch sử 5 năm của chính mã (luật bội số)",
+     "cong_cu": "pb",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "BVPS 12 tháng tới (mô hình L1), chuỗi P/B 5 năm (đã có)",
+     "cong_suc": "không",
+     "backtest": "56 lượt: điểm 39,3%, sai số giá mục tiêu 19,8%, IC khử ngày -5,8%"
+    },
+    {
+     "thu_tu": 3,
+     "ten": "P/E trung vị nhóm ngành cùng ngày",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "pe_nganh",
+     "tinh": "không",
+     "trang_thai": "ghép từ số có sẵn",
+     "du_lieu_can": "bảng mã → sector_key (9-chu-ky-nganh/ma-sector-key.md, 1.921 mã), P/E hôm nay của các mã cùng ngành (GBQ RATIO_TTM_DAILY)",
+     "cong_suc": "thấp–vừa: một truy vấn mỗi ngày chạy; phải giữ bảng nhóm ngành",
+     "muc_dang_build": 2,
+     "backtest": "51 lượt: điểm 49,0%, sai số giá mục tiêu 23,1%, IC khử ngày 29,4%",
+     "ghi_chu": "Đứng đầu backtest 7/10 lần; ngoài mẫu không hơn (41,1% so với 42,9%)."
+    },
+    {
+     "thu_tu": 4,
+     "ten": "P/B theo ROE × BVPS (Gordon)",
+     "cong_cu": "pb_roe",
+     "tinh": "có",
+     "trang_thai": "tính ngay",
+     "du_lieu_can": "ROE dự phóng, beta 2 năm, rf 3,95%, ERP 8,13%, g 3% (đã có)",
+     "cong_suc": "không",
+     "backtest": "46 lượt: điểm 43,5%, sai số giá mục tiêu 17,0%, IC khử ngày 19,2%"
+    },
+    {
+     "thu_tu": 5,
+     "ten": "DCF/FCFF",
+     "cong_cu": null,
+     "cong_cu_de_xuat": "dcf_fcff",
+     "tinh": "không",
+     "trang_thai": "cần build",
+     "du_lieu_can": "dòng tiền tự do nhiều năm (capex, vốn lưu động), WACC",
+     "cong_suc": "cao: cần dự phóng dòng tiền nhiều năm mà L1 chưa có; không tự làm dự phóng",
+     "muc_dang_build": 8
+    }
+   ],
+   "thu_tu_code": [
+    "pe",
+    "pb",
+    "pb_roe",
+    "residual_income"
+   ],
+   "chon_boi": "agent",
+   "ly_do_chon_boi": [
+    "bỏ ra từng ngày: phương pháp chính giữ nguyên 7/10 lần",
+    "năm VN-Index giảm: tốt nhất là rim, pe_nganh kém 13,3%"
+   ],
+   "so_pp_tinh_ngay": 3,
+   "thi_truong": [
+    {
+     "nguon": "ACBS, VNM 11/2025 [Đ]",
+     "url": "https://acbs.com.vn/?p=27771",
+     "tom_y": "DCF và P/E."
+    },
+    {
+     "nguon": "Shinhan, VNM 06/2025 [Đ]",
+     "url": "https://shinhansec.com.vn/en/research-center/2111/vnmbuytp-vnd-72700-308-a-bright-spot-in-exports.html",
+     "tom_y": "FCFF và P/E."
+    }
+   ],
+   "backtest": {
+    "so_luot": 56,
+    "so_ma": 6,
+    "so_luot_T3": 18,
+    "dung_dau_10_ngay": "pe_nganh",
+    "dung_dau_hoc_2021_2023": "pe_nganh",
+    "bo_tung_ngay_giu_nguyen": "7/10",
+    "dung_dau_nam_vni_giam": "rim (15 lượt)",
+    "dung_dau_nam_vni_tang": "pe_nganh (41 lượt)",
+    "ngoai_mau_bo_tung_ngay": "thứ tự chọn lại điểm 41,1% so với đang chạy 42,9%",
+    "thu_tu_code_moi_vs_dang_chay": "10 ngày: điểm 46,4% / sai số 17,9% so với 42,9% / 15,6%; kiểm 2024–2025: 62,5% / 10,6% so với 62,5% / 12,5%"
+   }
+  }
+ },
+ "_doi": [
+  {
+   "nganh": "Ngân hàng",
+   "khoa": "bank",
+   "cu": "P/B theo ROE × BVPS (có); P/B mục tiêu, neo trung vị nhóm so sánh (có*); P/E mục tiêu, neo trung vị nhóm so sánh (có*); Lợi nhuận thặng dư (RIM) (có)",
+   "moi": "P/B theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B theo ROE × BVPS (Gordon) (tính ngay); P/E theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); Lợi nhuận thặng dư (RIM) (tính ngay); P/B trung vị nhóm ngành cùng ngày (ghép từ số có sẵn)",
+   "thay_doi": "Giữ thứ tự thật của code (P/B trước), thêm RIM và P/B trung vị nhóm như phương pháp riêng.",
+   "ly_do_bang_chung": "Backtest: P/B đứng đầu 8/10 lần; năm VN-Index giảm RIM và P/B theo ROE thắng vì cho giá trị thấp (trung vị −39% và −32% so với giá). Thị trường: P/B kết hợp RI (Shinhan, VNDirect).",
+   "chon_boi": "agent"
+  },
+  {
+   "nganh": "Chứng khoán",
+   "khoa": "securities",
+   "cu": "P/B theo ROE (có); P/E forward (có)",
+   "moi": "P/B chu kỳ (trung vị 5 năm) × BVPS đã công bố (ghép từ số có sẵn); P/B theo luật bội số × BVPS đã công bố (ghép từ số có sẵn); P/E theo luật bội số × EPS 4 quý đã công bố (ghép từ số có sẵn); P/B theo ROE 4 quý đã công bố × BVPS đã công bố (ghép từ số có sẵn); P/E lợi nhuận cốt lõi (bỏ tự doanh, đánh giá lại danh mục) (cần build)",
+   "thay_doi": "Nhánh không dự phóng: P/B trung vị 5 năm × BVPS công bố đứng đầu; thêm P/B luật, P/E 4 quý, P/B theo ROE 4 quý; P/E lõi cần build.",
+   "ly_do_bang_chung": "Backtest: đứng đầu 10/10 lần; 10 ngày điểm 48,2% so với FA3 ép L1 28,1% (nền tảng hiện không có giá). Thị trường: P/B neo trung bình lịch sử ± độ lệch chuẩn (DSC, Vietcap, HSC).",
+   "chon_boi": "agent"
+  },
+  {
+   "nganh": "Bảo hiểm",
+   "khoa": "insurance",
+   "cu": "P/B (có); P/EV (không)",
+   "moi": "P/B chu kỳ (trung vị 5 năm) × BVPS đã công bố (ghép từ số có sẵn); P/B theo luật bội số × BVPS đã công bố (ghép từ số có sẵn); P/E theo luật bội số × EPS 4 quý đã công bố (ghép từ số có sẵn); P/B theo ROE 4 quý đã công bố × BVPS đã công bố (ghép từ số có sẵn); P/EV (giá trị nội tại bảo hiểm nhân thọ) (cần build)",
+   "thay_doi": "Như chứng khoán; P/EV giữ tên, cần build, xếp cuối.",
+   "ly_do_bang_chung": "1 mã, 10 lượt: không kết luận bằng số. Thị trường Việt Nam chỉ dùng P/B cho BVH; P/EV là chuẩn quốc tế nhưng BVH không công bố EV.",
+   "chon_boi": "agent"
+  },
+  {
+   "nganh": "Bất động sản",
+   "khoa": "realestate",
+   "cu": "RNAV theo dự án (không); P/B ±1σ (có*)",
+   "moi": "P/B chu kỳ (trung vị 5 năm) × BVPS đã công bố (ghép từ số có sẵn); P/B theo luật bội số × BVPS đã công bố (ghép từ số có sẵn); P/E theo luật bội số × EPS 4 quý đã công bố (ghép từ số có sẵn); RNAV theo dự án (cần build); P/B điều chỉnh theo quỹ đất (giá trị sổ sách đánh giá lại) (cần build)",
+   "thay_doi": "Nhánh không dự phóng: P/B trung vị 5 năm × BVPS công bố, rồi P/B luật; RNAV và P/B điều chỉnh quỹ đất giữ, cần build.",
+   "ly_do_bang_chung": "Backtest: đứng đầu 10/10 lần; kiểm 2024–2025 điểm 53,3% so với P/B luật 39,1% (sai số 13,1% so với 12,8%). Luồng 6 nghiêng về P/B luật. Thị trường: RNAV + P/B 50/50 (DSC).",
+   "chon_boi": "agent"
+  },
+  {
+   "nganh": "Xây dựng & Vật liệu",
+   "khoa": "construction",
+   "cu": "P/E (có); P/B (có); EV/EBITDA (không)",
+   "moi": "P/E theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B theo ROE × BVPS (Gordon) (tính ngay); P/B chu kỳ: trung vị 5 năm của chính mã (tính ngay); DCF dòng tiền dự án / nhà máy (theo vòng đời, hợp đồng PPA, BOT) (cần build)",
+   "thay_doi": "Thêm P/B theo ROE, P/B chu kỳ; bỏ EV/EBITDA (thay bằng DCF dự án/BOT, cần build).",
+   "ly_do_bang_chung": "EV/EBITDA thử 2023–2025 kém ở xây dựng (sai số 29,2% so với 21,4%), mã nợ lớn, BOT nhạy bội số. Thị trường: DCF + P/E hoặc P/B; BOT theo DCF dự án.",
+   "chon_boi": "agent"
+  },
+  {
+   "nganh": "Kim loại",
+   "khoa": "metals",
+   "cu": "P/B theo ROE chu kỳ (có*); EV/EBITDA (không)",
+   "moi": "P/B theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/E theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B theo ROE chu kỳ (ROE bình quân 5 năm) (ghép từ số có sẵn); EV/EBITDA giữa chu kỳ (EBITDA bình quân 3 năm) (ghép từ số có sẵn); DCF/FCFF (cần build)",
+   "thay_doi": "P/B theo ROE dự phóng → P/B chu kỳ (luật bội số) đứng đầu, thêm P/E, P/B theo ROE chu kỳ, EV/EBITDA giữa chu kỳ.",
+   "ly_do_bang_chung": "Thực đơn cũ chỉ có P/B theo ROE (cho giá trị vô lý ở HPG). HPG 10 lượt: thứ tự mới 50,0% so với −10,0%. Thị trường: DCF, P/E, P/B (DSC 50:25:25); Damodaran chuẩn hoá qua chu kỳ.",
+   "chon_boi": "agent"
+  },
+  {
+   "nganh": "Bán lẻ",
+   "khoa": "retail",
+   "cu": "P/E (có); SOTP chuỗi (không)",
+   "moi": "P/E theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/E chu kỳ: trung vị 5 năm của chính mã (tính ngay); SOTP (tổng các phần) (cần build); DCF/FCFF (cần build)",
+   "thay_doi": "Thêm P/B (lấp T3), P/E chu kỳ; SOTP, DCF giữ, cần build.",
+   "ly_do_bang_chung": "Lỗ 1: T3 phải dùng P/E. Thứ tự mới 47,5% / 29,7% so với 45,0% / 33,4%. Thị trường: MWG SOTP, PNJ P/E + DCF.",
+   "chon_boi": "luat"
+  },
+  {
+   "nganh": "Điện",
+   "khoa": "electric",
+   "cu": "EV/EBITDA (không); DCF nhà máy (không)",
+   "moi": "P/E theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); EV/EBITDA trung vị 5 năm (nợ ròng trừ tiền gửi HTM) (ghép từ số có sẵn); DCF dòng tiền dự án / nhà máy (theo vòng đời, hợp đồng PPA, BOT) (cần build); SOTP (tổng các phần) (cần build)",
+   "thay_doi": "Đưa P/E, P/B vào thực đơn (hết 'ngoài thực đơn'); EV/EBITDA thành ghép từ số có sẵn; DCF nhà máy, SOTP cần build.",
+   "ly_do_bang_chung": "Lỗ 2. Kết quả FA3 gần như không đổi (cùng giá trị). EV/EBITDA 2023–2025: điểm 33,3% so với 12,5% nhưng IC −44%. Thị trường: FCFF + EV/EBITDA.",
+   "chon_boi": "agent"
+  },
+  {
+   "nganh": "Dầu khí",
+   "khoa": "oilgas",
+   "cu": "EV/EBITDA (không); P/E (có)",
+   "moi": "P/E theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); EV/EBITDA giữa chu kỳ (EBITDA bình quân 3 năm) (ghép từ số có sẵn); P/B theo ROE chu kỳ (ROE bình quân 5 năm) (ghép từ số có sẵn); DCF/FCFF (cần build)",
+   "thay_doi": "Thêm P/B (lấp T3) lên thứ hai; EV/EBITDA giữa chu kỳ, P/B theo ROE chu kỳ ghép; DCF cần build.",
+   "ly_do_bang_chung": "Lỗ 1: T3 dùng P/E. Thứ tự mới 33,3% / 19,5% so với 30,0% / 21,2%. EV/EBITDA giữa chu kỳ 2023–2025: 47,2% so với 22,2%. Thị trường: P/E + P/B (DSC GAS), DCF + EV/EBITDA (BSR).",
+   "chon_boi": "agent"
+  },
+  {
+   "nganh": "Phân bón & hóa chất",
+   "khoa": "fertilizer",
+   "cu": "P/E (có); EV/EBITDA (không); P/B chu kỳ (có*)",
+   "moi": "P/E theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); EV/EBITDA giữa chu kỳ (EBITDA bình quân 3 năm) (ghép từ số có sẵn); P/B trung vị nhóm ngành cùng ngày (ghép từ số có sẵn); DCF/FCFF (cần build)",
+   "thay_doi": "Giữ P/E, P/B; EV/EBITDA giữa chu kỳ, P/B trung vị nhóm ghép; thêm DCF cần build.",
+   "ly_do_bang_chung": "Thứ tự code không đổi. P/B trung vị nhóm đứng đầu 9/10 lần (38 lượt). EV/EBITDA giữa chu kỳ 2023–2025: 68,2% so với 50,0%. Thị trường: EV/EBITDA, DCF + P/B, FCFF + P/E.",
+   "chon_boi": "agent"
+  },
+  {
+   "nganh": "Logistics",
+   "khoa": "logistics",
+   "cu": "EV/EBITDA (không); SOTP cảng (không); DCF (không)",
+   "moi": "P/E theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/E trung vị nhóm ngành cùng ngày (ghép từ số có sẵn); EV/EBITDA trung vị 5 năm (nợ ròng trừ tiền gửi HTM) (ghép từ số có sẵn); SOTP (tổng các phần) (cần build)",
+   "thay_doi": "Đưa P/E, P/B vào thực đơn; P/E trung vị nhóm, EV/EBITDA ghép; SOTP/DCF cảng cần build.",
+   "ly_do_bang_chung": "Lỗ 2. P/E trung vị nhóm đứng đầu 10/10 lần nhưng ngoài mẫu kém. EV/EBITDA 2023–2025 không hơn (34,6% so với 38,5%). Thị trường: GMD SOTP, HAH FCFF + P/E.",
+   "chon_boi": "luat"
+  },
+  {
+   "nganh": "Thủy sản",
+   "khoa": "seafood",
+   "cu": "P/E (có); P/B (có)",
+   "moi": "P/E theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B theo ROE chu kỳ (ROE bình quân 5 năm) (ghép từ số có sẵn); DCF/FCFF (cần build)",
+   "thay_doi": "Thêm P/B theo ROE chu kỳ, DCF.",
+   "ly_do_bang_chung": "1 mã, 7 lượt. Thị trường: DCF + P/E 50:50.",
+   "chon_boi": "agent"
+  },
+  {
+   "nganh": "Dệt may",
+   "khoa": "textile",
+   "cu": "P/E (có); P/B (có)",
+   "moi": "P/E theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); Lợi nhuận thặng dư (RIM) (tính ngay); P/B theo ROE × BVPS (Gordon) (tính ngay); DCF/FCFF (cần build)",
+   "thay_doi": "Thêm RIM, P/B theo ROE, FCFF.",
+   "ly_do_bang_chung": "20 lượt: RIM đứng đầu 8/10 lần. Thị trường: P/E so trung bình 10 năm, FCFF.",
+   "chon_boi": "agent"
+  },
+  {
+   "nganh": "Nhựa",
+   "khoa": "plastics",
+   "cu": "P/E (có); EV/EBITDA (không)",
+   "moi": "P/E theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/E trung vị nhóm ngành cùng ngày (ghép từ số có sẵn); EV/EBITDA trung vị 5 năm (nợ ròng trừ tiền gửi HTM) (ghép từ số có sẵn); DCF/FCFF (cần build)",
+   "thay_doi": "Thêm P/B (lấp T3), P/E trung vị nhóm; EV/EBITDA thành ghép; DCF cần build.",
+   "ly_do_bang_chung": "Lỗ 1. 26 lượt; kiểm 2024–2025 thứ tự mới kém (41,7% so với 58,3%, 12 lượt). Thị trường: P/E + DCF 50:50.",
+   "chon_boi": "agent"
+  },
+  {
+   "nganh": "Giấy",
+   "khoa": "paper",
+   "cu": "EV/EBITDA (không); P/E (có)",
+   "moi": "P/E theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); EV/EBITDA trung vị 5 năm (nợ ròng trừ tiền gửi HTM) (ghép từ số có sẵn); DCF/FCFF (cần build)",
+   "thay_doi": "Thêm P/E, P/B tính ngay trước EV/EBITDA; DCF cần build.",
+   "ly_do_bang_chung": "Không có mã trong backtest. Thị trường: FCFF + P/E, DCF.",
+   "chon_boi": "agent"
+  },
+  {
+   "nganh": "Cao su",
+   "khoa": "rubber",
+   "cu": "SOTP (không); P/B (có)",
+   "moi": "P/B theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/E theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B chu kỳ: trung vị 5 năm của chính mã (tính ngay); SOTP (tổng các phần) (cần build); RNAV theo dự án (cần build)",
+   "thay_doi": "Thêm P/E, P/B chu kỳ; SOTP giữ, thêm RNAV đất chuyển đổi, cần build.",
+   "ly_do_bang_chung": "Thực đơn cũ chỉ P/B tính được. Code giữ P/B trước: kết quả không đổi (43,3%). Thị trường: SOTP (PHR, GVR).",
+   "chon_boi": "agent"
+  },
+  {
+   "nganh": "Đường",
+   "khoa": "sugar",
+   "cu": "P/E (có); P/B (có)",
+   "moi": "P/E theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B theo ROE × BVPS (Gordon) (tính ngay); DCF/FCFF (cần build)",
+   "thay_doi": "Thêm P/B theo ROE, DCF.",
+   "ly_do_bang_chung": "1 mã, 10 lượt. Thị trường: thiếu nguồn mới.",
+   "chon_boi": "agent"
+  },
+  {
+   "nganh": "Tập đoàn đa ngành (holding)",
+   "khoa": "conglomerate",
+   "cu": "SOTP (không); P/E hợp nhất (có)",
+   "moi": "P/E theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B theo luật bội số × BVPS đã công bố (ghép từ số có sẵn); SOTP (tổng các phần) (cần build)",
+   "thay_doi": "Thêm P/B (lấp T3), P/B công bố; SOTP giữ, cần build.",
+   "ly_do_bang_chung": "Lỗ 1. MSN 10 lượt; kiểm 50,0% so với 75,0% (4 lượt). Thị trường: SOTP.",
+   "chon_boi": "agent"
+  },
+  {
+   "nganh": "Thực phẩm, đồ uống (mới, trước dùng thực đơn chung)",
+   "khoa": "fnb",
+   "cu": "thực đơn chung (P/E; P/B)",
+   "moi": "P/E theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/B theo lịch sử 5 năm của chính mã (luật bội số) (tính ngay); P/E trung vị nhóm ngành cùng ngày (ghép từ số có sẵn); P/B theo ROE × BVPS (Gordon) (tính ngay); DCF/FCFF (cần build)",
+   "thay_doi": "Ngành mới (trước dùng thực đơn chung): P/E, P/B, P/E trung vị nhóm, P/B theo ROE, DCF.",
+   "ly_do_bang_chung": "Code không đổi so với thực đơn chung. Thị trường: DCF + P/E (VNM, SAB).",
+   "chon_boi": "agent"
+  },
+  {
+   "nganh": "Thực đơn chung",
+   "khoa": "chung",
+   "cu": "P/E; P/B",
+   "moi": "P/E; P/B; P/E chu kỳ (P50); P/B theo ROE",
+   "thay_doi": "Thêm P/E chu kỳ và P/B theo ROE.",
+   "ly_do_bang_chung": "Nhóm 'ngành khác' (42 lượt): P/E chu kỳ đứng đầu 10/10 lần, ngoài mẫu 45,2% so với 35,7%. Thị trường: FPT DCF + P/E.",
+   "chon_boi": "luat"
+  }
+ ],
+ "_can_build": [
+  {
+   "hang": 1,
+   "phuong_phap": "Nhánh không dự phóng: P/B (P50 và luật), P/E, P/B theo ROE × số đã công bố",
+   "trang_thai": "ghép từ số có sẵn",
+   "nganh": "chứng khoán, bất động sản, bảo hiểm (28 mã chưa có giá mục tiêu)",
+   "cong_suc": "thấp",
+   "ly_do": "Lấp lỗ 3; P/B neo lịch sử là cách CTCK dùng cho chứng khoán, bảo hiểm; ổn định 10/10 lần ở chứng khoán, bất động sản.",
+   "da_build": "02/12/2026 lô 38: pb_cong_bo_p50 (P/B trung vị 5 năm × BVPS đã công bố) ở nhánh định giá không dự phóng; pb_cong_bo, pe_cong_bo, pb_roe_cong_bo chưa build"
+  },
+  {
+   "hang": 2,
+   "phuong_phap": "P/E, P/B trung vị nhóm ngành",
+   "trang_thai": "ghép từ số có sẵn",
+   "nganh": "ngân hàng, thực phẩm, logistics, phân bón, nhựa",
+   "cong_suc": "thấp–vừa (giữ bảng nhóm ngành)",
+   "ly_do": "Mỏ neo gốc của thực đơn ngân hàng; đứng đầu toàn mẫu ở 4 ngành nhưng chưa thắng ngoài mẫu: cho agent dùng."
+  },
+  {
+   "hang": 3,
+   "phuong_phap": "P/B theo ROE chu kỳ (ROE bình quân 5 năm)",
+   "trang_thai": "ghép từ số có sẵn",
+   "nganh": "thép, dầu khí, thuỷ sản",
+   "cong_suc": "thấp",
+   "ly_do": "Đúng ý 'P/B chu kỳ' của thực đơn cũ cho thép; đứng đầu năm VN-Index giảm ở 6 ngành (vì cho giá trị thấp)."
+  },
+  {
+   "hang": 4,
+   "phuong_phap": "EV/EBITDA (trừ HTM) và EV/EBITDA giữa chu kỳ",
+   "trang_thai": "ghép từ số có sẵn",
+   "nganh": "dầu khí, phân bón, điện, logistics, nhựa, giấy, thép",
+   "cong_suc": "vừa",
+   "ly_do": "CTCK dùng làm phương pháp phụ rộng rãi. Trên giá mục tiêu 50/50 (2023–2025) hơn bản đang chạy ở dầu khí, phân bón, điện, nhựa; nhưng sai số giá trị riêng kém FA3 (lượt thử 01/12). Chỉ build kèm sửa HTM, loại mã nợ lớn/BOT, kiểm ngoài mẫu."
+  },
+  {
+   "hang": 5,
+   "phuong_phap": "P/E lợi nhuận cốt lõi chứng khoán (bỏ tự doanh)",
+   "trang_thai": "cần build",
+   "nganh": "chứng khoán",
+   "cong_suc": "vừa",
+   "ly_do": "Dữ liệu có trong BCTC công ty chứng khoán; không tìm được CTCK Việt Nam nào dùng; chưa backtest được."
+  },
+  {
+   "hang": 6,
+   "phuong_phap": "RNAV theo dự án; P/B điều chỉnh quỹ đất",
+   "trang_thai": "cần build",
+   "nganh": "bất động sản, cao su (đất KCN)",
+   "cong_suc": "cao",
+   "ly_do": "Phương pháp chính của thị trường cho bất động sản, nhưng dữ liệu dự án nhập tay, chiết khấu chủ quan, bảo trì nặng: hợp với agent + skill dinh-gia-bds hơn code."
+  },
+  {
+   "hang": 7,
+   "phuong_phap": "SOTP",
+   "trang_thai": "cần build",
+   "nganh": "tập đoàn, bán lẻ (MWG), cao su, cảng (GMD), điện (REE, POW)",
+   "cong_suc": "cao",
+   "ly_do": "Thị trường dùng phổ biến; mỗi mã một cấu trúc, đổi khi đổi sở hữu."
+  },
+  {
+   "hang": 8,
+   "phuong_phap": "DCF/FCFF, DCF dự án",
+   "trang_thai": "cần build",
+   "nganh": "điện, dầu khí, xây dựng BOT, thực phẩm, bán lẻ, dệt may, thuỷ sản, nhựa, giấy",
+   "cong_suc": "cao",
+   "ly_do": "Phương pháp chính của nhiều CTCK, nhưng cần dự phóng dòng tiền nhiều năm mà mô hình L1 chưa có; trái nguyên tắc không tự làm dự phóng."
+  },
+  {
+   "hang": 9,
+   "phuong_phap": "P/EV",
+   "trang_thai": "cần build",
+   "nganh": "bảo hiểm (BVH)",
+   "cong_suc": "rất cao",
+   "ly_do": "Không tìm được CTCK Việt Nam nào dùng; BVH không công bố embedded value."
+  }
+ ]
+}

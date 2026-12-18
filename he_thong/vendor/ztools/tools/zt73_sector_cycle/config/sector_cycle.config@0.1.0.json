@@ -1,0 +1,3278 @@
+{
+ "version": "0.1.0",
+ "note": "PROVISIONAL (docs/native/roles/DECISIONS-sector_cycle.md). ZT-73 sector_cycle: an INTERIM, transparent, rule-based detector of a sector's cycle phase as of data_as_of, from past values only (no forecast), until the model team's sector cycle model replaces it (the `layer` block; switched off by `layer.enabled`, never deleted). Values from the research document chu-ky-nganh.md section 16 (proposed, not backtested; snapshot sha256 in `source`); the decision rule of the brief (weighted vote with hysteresis) unchanged. 17/11/2026: input cycle_group and the cycle_groups map (D-sector_cycle-19), sector `consumer` reachable through it.",
+ "source": {
+  "research": "9-chu-ky-nganh/chu-ky-nganh.md mục 16 (bản sớm 16/11/2026, đề xuất, chưa backtest)",
+  "research_sha256": "ed27ed0c6761ecd972391967c3222ae6f0509861dfee3a723a48a17b627660b0",
+  "catalogue": "9-chu-ky-nganh/danh-muc-chuoi-e04.csv",
+  "catalogue_sha256": "dd5a9e81b61896ce810d038b27a5e8a65c364069ea0eb8e3d11f919bba86f5d9",
+  "read_on": "2026-11-16",
+  "field_check": "mã FIIN đối chiếu với providers/gbq_fiin.py và knowledge/gbq/code-dictionary.json của engine 0.6.4 (khoá) và dictionaries/GBQ_fields.csv của fixtures; không truy vấn"
+ },
+ "layer": {
+  "layer_id": "sector_cycle_rules",
+  "enabled": true,
+  "status": "live",
+  "lifecycle": "temporary",
+  "visibility": "client",
+  "replaced_by": {
+   "layer_id": "sector_cycle_model",
+   "status": "empty_slot",
+   "note": "mô hình chu kỳ ngành của nhóm mô hình; chưa có. Khi có: layer.enabled = false ở lớp này"
+  },
+  "switch": "layer.enabled = false: công cụ từ chối LAYER_DISABLED; mã và kiểm thử giữ nguyên, không xoá",
+  "forecast": false,
+  "words": "Lớp tạm thời theo luật, minh bạch: phân loại pha chu kỳ ngành tại data_as_of từ số liệu quá khứ; không phải dự báo; sẽ được thay bằng mô hình của nhóm mô hình."
+ },
+ "fields": {
+  "revenue": {
+   "kind": "flow",
+   "unit": "bn_vnd",
+   "fiin": "ISA3",
+   "check": "engine",
+   "label": "Doanh số thuần"
+  },
+  "cogs": {
+   "kind": "flow",
+   "unit": "bn_vnd",
+   "fiin": "ISA4",
+   "check": "engine",
+   "label": "Giá vốn hàng bán"
+  },
+  "gross_profit": {
+   "kind": "flow",
+   "unit": "bn_vnd",
+   "fiin": "ISA5",
+   "check": "engine",
+   "label": "Lãi gộp"
+  },
+  "selling_exp": {
+   "kind": "flow",
+   "unit": "bn_vnd",
+   "fiin": "ISA9",
+   "check": "engine",
+   "label": "Chi phí bán hàng"
+  },
+  "pbt": {
+   "kind": "flow",
+   "unit": "bn_vnd",
+   "fiin": "ISA16",
+   "check": "engine",
+   "label": "Lãi/(lỗ) ròng trước thuế"
+  },
+  "npat_parent": {
+   "kind": "flow",
+   "unit": "bn_vnd",
+   "fiin": "ISA22",
+   "check": "engine",
+   "label": "Cổ đông của Công ty mẹ"
+  },
+  "cfo": {
+   "kind": "flow",
+   "unit": "bn_vnd",
+   "fiin": "CFA18",
+   "check": "engine",
+   "label": "Lưu chuyển tiền tệ ròng từ các hoạt động sản xuất kinh doanh"
+  },
+  "capex": {
+   "kind": "flow",
+   "unit": "bn_vnd",
+   "fiin": "CFA19",
+   "check": "engine",
+   "label": "Tiền mua tài sản cố định và các tài sản dài hạn khác"
+  },
+  "inventory": {
+   "kind": "balance",
+   "unit": "bn_vnd",
+   "fiin": "BSA15",
+   "check": "engine",
+   "label": "Hàng tồn kho, ròng"
+  },
+  "trade_receivables_st": {
+   "kind": "balance",
+   "unit": "bn_vnd",
+   "fiin": "BSA9",
+   "check": "engine",
+   "label": "Phải thu khách hàng"
+  },
+  "advances_from_customers": {
+   "kind": "balance",
+   "unit": "bn_vnd",
+   "fiin": "BSA58",
+   "check": "engine",
+   "label": "Người mua trả tiền trước"
+  },
+  "advances_lt": {
+   "kind": "balance",
+   "unit": "bn_vnd",
+   "fiin": "BSA170",
+   "check": "dictionary",
+   "label": "Người mua trả tiền trước dài hạn"
+  },
+  "unearned_st": {
+   "kind": "balance",
+   "unit": "bn_vnd",
+   "fiin": "BSA167",
+   "check": "dictionary",
+   "label": "Doanh thu chưa thực hiện ngắn hạn"
+  },
+  "total_assets": {
+   "kind": "balance",
+   "unit": "bn_vnd",
+   "fiin": "BSA53",
+   "check": "engine",
+   "label": "TỔNG CỘNG TÀI SẢN"
+  },
+  "st_debt": {
+   "kind": "balance",
+   "unit": "bn_vnd",
+   "fiin": "BSA56",
+   "check": "engine",
+   "label": "Vay ngắn hạn"
+  },
+  "lt_debt": {
+   "kind": "balance",
+   "unit": "bn_vnd",
+   "fiin": "BSA71",
+   "check": "engine",
+   "label": "Vay dài hạn"
+  },
+  "equity_total": {
+   "kind": "balance",
+   "unit": "bn_vnd",
+   "fiin": "BSA78",
+   "check": "engine",
+   "label": "VỐN CHỦ SỞ HỮU"
+  },
+  "minority_bs": {
+   "kind": "balance",
+   "unit": "bn_vnd",
+   "fiin": "BSA210",
+   "check": "engine",
+   "label": "lợi ích cổ đông không kiểm soát"
+  },
+  "equity_parent": {
+   "kind": "balance",
+   "unit": "bn_vnd",
+   "fiin": "BSA78-BSA210",
+   "check": "derived",
+   "label": "vốn chủ cổ đông công ty mẹ = BSA78 − BSA210 (engine v0.6.3)"
+  },
+  "loans_gross": {
+   "kind": "balance",
+   "unit": "bn_vnd",
+   "fiin": "BSB104",
+   "check": "engine",
+   "label": "Cho vay khách hàng (BSB103 cùng tên: đối chiếu)"
+  },
+  "deposits": {
+   "kind": "balance",
+   "unit": "bn_vnd",
+   "fiin": "BSB113",
+   "check": "engine",
+   "label": "Tiền gửi của khách hàng"
+  },
+  "interbank_assets": {
+   "kind": "balance",
+   "unit": "bn_vnd",
+   "fiin": "BSB98",
+   "check": "engine",
+   "label": "tiền gửi và cho vay các TCTD khác"
+  },
+  "investment_securities": {
+   "kind": "balance",
+   "unit": "bn_vnd",
+   "fiin": "BSB106",
+   "check": "engine",
+   "label": "chứng khoán đầu tư"
+  },
+  "nii": {
+   "kind": "flow",
+   "unit": "bn_vnd",
+   "fiin": "ISB27",
+   "check": "engine",
+   "label": "Thu nhập lãi thuần"
+  },
+  "ppop": {
+   "kind": "flow",
+   "unit": "bn_vnd",
+   "fiin": "ISB40",
+   "check": "engine",
+   "label": "LN thuần từ hoạt động kinh doanh trước CF dự phòng rủi ro tín dụng"
+  },
+  "provision": {
+   "kind": "flow",
+   "unit": "bn_vnd",
+   "fiin": "ISB41",
+   "check": "engine",
+   "label": "Chi phí dự phòng rủi ro tín dụng"
+  },
+  "nim": {
+   "kind": "ratio",
+   "unit": "%",
+   "fiin": "RTQ44",
+   "check": "dictionary",
+   "label": "Net Interest Margin (NIM), RATIO_TTM; quý 4 là dòng năm (LENGTH_REPORT 5, MRY) của bảng"
+  },
+  "cof": {
+   "kind": "ratio",
+   "unit": "%",
+   "fiin": "-RTQ46",
+   "check": "dictionary",
+   "label": "Average Cost of Financing (COF), RATIO_TTM; COF = −RTQ46 (cột FIIN ghi chi phí âm; quy tắc ratios.csv của engine, ZT-07 ghi −RTQ46)"
+  },
+  "npl_amount": {
+   "kind": "balance",
+   "unit": "bn_vnd",
+   "fiin": "RTQ69",
+   "check": "dictionary",
+   "label": "Nợ xấu (bảng RATIO_TTM; số tiền hay tỷ lệ: đối chiếu)"
+  },
+  "npl_ratio_reported": {
+   "kind": "ratio",
+   "unit": "%",
+   "fiin": "RTQ136",
+   "check": "dictionary",
+   "label": "Nợ xấu (3-5)/Tổng dư nợ"
+  },
+  "debt_ebitda": {
+   "kind": "ratio",
+   "unit": "x",
+   "fiin": "RTQ94",
+   "check": "dictionary",
+   "label": "Total debt/EBITDA"
+  },
+  "receivable_days": {
+   "kind": "ratio",
+   "unit": "ngày",
+   "fiin": "RTQ16",
+   "check": "dictionary",
+   "label": "Thời gian trung bình thu tiền khách hàng"
+  },
+  "brokerage_revenue": {
+   "kind": "flow",
+   "unit": "bn_vnd",
+   "fiin": "ISS42",
+   "check": "dictionary",
+   "label": "Doanh thu hoạt động môi giới chứng khoán"
+  },
+  "margin_loans": {
+   "kind": "balance",
+   "unit": "bn_vnd",
+   "fiin": "BSS215",
+   "check": "column_only",
+   "label": "dư nợ cho vay (margin, ứng trước) theo nghiên cứu; nhãn chưa thấy"
+  },
+  "lending_income": {
+   "kind": "flow",
+   "unit": "bn_vnd",
+   "fiin": "ISS120",
+   "check": "dictionary",
+   "label": "Lãi từ các khoản cho vay và phải thu"
+  },
+  "fvtpl_gain": {
+   "kind": "flow",
+   "unit": "bn_vnd",
+   "fiin": "ISS115",
+   "check": "dictionary",
+   "label": "Lãi từ các tài sản tài chính FVTPL"
+  },
+  "fvtpl_loss": {
+   "kind": "flow",
+   "unit": "bn_vnd",
+   "fiin": "ISS124",
+   "check": "dictionary",
+   "label": "Lỗ các tài sản tài chính FVTPL (dấu khi ghi: đối chiếu)"
+  },
+  "premium_revenue": {
+   "kind": "flow",
+   "unit": "bn_vnd",
+   "fiin": "ISI103",
+   "check": "dictionary",
+   "label": "Doanh thu phí bảo hiểm"
+  },
+  "claims": {
+   "kind": "flow",
+   "unit": "bn_vnd",
+   "fiin": "ISI111",
+   "check": "dictionary",
+   "label": "Tổng chi bồi thường bảo hiểm (dấu khi ghi: đối chiếu)"
+  },
+  "net_premium": {
+   "kind": "flow",
+   "unit": "bn_vnd",
+   "fiin": "ISI105",
+   "check": "dictionary",
+   "label": "Doanh thu phí bảo hiểm thuần"
+  },
+  "insurance_fin_profit": {
+   "kind": "flow",
+   "unit": "bn_vnd",
+   "fiin": "ISI100",
+   "check": "dictionary",
+   "label": "Lợi nhuận hoạt động tài chính"
+  },
+  "technical_reserves": {
+   "kind": "balance",
+   "unit": "bn_vnd",
+   "fiin": "BSI202",
+   "check": "column_only",
+   "label": "dự phòng nghiệp vụ theo nghiên cứu; nhãn chưa thấy"
+  }
+ },
+ "never_read": {
+  "fields": [
+   "credit_growth",
+   "deposit_growth",
+   "revenue_growth",
+   "npat_growth",
+   "gross_profit_growth",
+   "asset_growth"
+  ],
+  "prefixes": [
+   "RTQ"
+  ],
+  "note": "cột tăng trưởng của nhà cung cấp không bao giờ được đọc (tăng trưởng tính từ giá trị như ZT-64); trường của bảng số liệu đặt tên theo `fields`, không theo mã FIIN"
+ },
+ "panel": {
+  "columns": [
+   "ticker",
+   "icb_code",
+   "period",
+   "field",
+   "value",
+   "unit",
+   "as_of",
+   "source"
+  ],
+  "optional_columns": [
+   "company_type"
+  ],
+  "availability": "ZT-26 scores' ruleset data.quarter_availability.publication_lag_days (imported): a row is used when its quarter ended on or before data_as_of and (its as_of is on or before data_as_of, or the quarter end plus the lag is); of several rows of one cell the newest usable as_of wins; two newest rows with different values: the cell is missing (conflict)"
+ },
+ "coverage": {
+  "min_companies": 5,
+  "min_size_share": 0.7,
+  "period_min_share": 0.5,
+  "note": "mục 16.1: ≥ 5 công ty và ≥ 70% tổng doanh thu (tài chính: tổng tài sản) của nhóm ở quý tham chiếu"
+ },
+ "parent_subsidiary_pairs": {
+  "status": "pending: danh sách cặp mẹ–con cùng niêm yết chưa lập (mục 16.13)",
+  "pairs": []
+ },
+ "level": {
+  "method": "zscore",
+  "history_window_quarters": 20,
+  "min_history_points": 12,
+  "mad_scale": 1.4826,
+  "high_from_z": 0,
+  "high_from": 0.5
+ },
+ "momentum": {
+  "epsilon": 0.15
+ },
+ "phases": {
+  "codes": [
+   "phuc_hoi",
+   "mo_rong",
+   "chung_lai",
+   "suy_giam"
+  ],
+  "words": {
+   "phuc_hoi": "phục hồi",
+   "mo_rong": "mở rộng",
+   "chung_lai": "chững lại",
+   "suy_giam": "suy giảm"
+  },
+  "quadrant": {
+   "phuc_hoi": {
+    "level": "low",
+    "direction": "up_or_flat"
+   },
+   "mo_rong": {
+    "level": "high",
+    "direction": "up"
+   },
+   "chung_lai": {
+    "level": "high",
+    "direction": "flat_or_down"
+   },
+   "suy_giam": {
+    "level": "low",
+    "direction": "down"
+   }
+  },
+  "clock_next": {
+   "phuc_hoi": "mo_rong",
+   "mo_rong": "chung_lai",
+   "chung_lai": "suy_giam",
+   "suy_giam": "phuc_hoi"
+  },
+  "rules": [
+   {
+    "level": "high",
+    "direction": "up",
+    "phase": "mo_rong"
+   },
+   {
+    "level": "high",
+    "direction": "flat",
+    "phase": "chung_lai"
+   },
+   {
+    "level": "high",
+    "direction": "down",
+    "phase": "chung_lai"
+   },
+   {
+    "level": "low",
+    "direction": "down",
+    "phase": "suy_giam"
+   },
+   {
+    "level": "low",
+    "direction": "flat",
+    "phase": "phuc_hoi"
+   },
+   {
+    "level": "low",
+    "direction": "up",
+    "phase": "phuc_hoi"
+   }
+  ],
+  "five": {
+   "codes": [
+    "day",
+    "phuc_hoi",
+    "mo_rong",
+    "chung_lai",
+    "suy_giam"
+   ],
+   "numbers": {
+    "day": "01",
+    "phuc_hoi": "02",
+    "mo_rong": "03",
+    "chung_lai": "04",
+    "suy_giam": "05"
+   },
+   "words": {
+    "day": "đáy",
+    "phuc_hoi": "phục hồi",
+    "mo_rong": "mở rộng",
+    "chung_lai": "chững lại / đỉnh",
+    "suy_giam": "suy giảm"
+   }
+  },
+  "rules_five": [
+   {
+    "level": "high",
+    "direction": "up",
+    "phase": "mo_rong"
+   },
+   {
+    "level": "high",
+    "direction": "flat",
+    "phase": "chung_lai"
+   },
+   {
+    "level": "high",
+    "direction": "down",
+    "phase": "chung_lai"
+   },
+   {
+    "level": "low",
+    "direction": "down",
+    "phase": "suy_giam"
+   },
+   {
+    "level": "low",
+    "direction": "flat",
+    "phase": "day"
+   },
+   {
+    "level": "low",
+    "direction": "up",
+    "phase": "phuc_hoi"
+   }
+  ],
+  "level_words": {
+   "high": "trên trung vị lịch sử của chính chỉ số",
+   "low": "dưới trung vị lịch sử của chính chỉ số"
+  },
+  "direction_words": {
+   "up": "đang lên",
+   "down": "đang xuống",
+   "flat": "đi ngang"
+  },
+  "undetermined": {
+   "tie": {
+    "code": "hoa_phieu",
+    "words": "hòa phiếu giữa các pha"
+   },
+   "coverage": {
+    "code": "thieu_chi_so",
+    "words": "không đủ chỉ số có số đọc"
+   },
+   "none": {
+    "code": "chua_xac_dinh",
+    "words": "chưa xác định pha"
+   }
+  }
+ },
+ "roles": {
+  "dan_bao": {
+   "code": "D",
+   "words": "dẫn báo",
+   "share": 0.3
+  },
+  "dong_hanh": {
+   "code": "C",
+   "words": "đồng hành",
+   "share": 0.5
+  },
+  "tre": {
+   "code": "L",
+   "words": "trễ",
+   "share": 0.2
+  }
+ },
+ "blocks": {
+  "statements": 0.5,
+  "macro": 0.5,
+  "macro_min_coverage": 0.6,
+  "note": "mục 16.1: khi khối vĩ mô có số đọc cho ≥ 60% trọng số của nó, điểm ngành = 50% khối BCTC + 50% khối vĩ mô; không thì 100% BCTC"
+ },
+ "vote": {
+  "min_coverage": 0.5
+ },
+ "hysteresis": {
+  "hold_quarters": 2,
+  "margin": 0.3
+ },
+ "confidence": {
+  "high_from": 0.7,
+  "medium_from": 0.5,
+  "full_history_points": 20,
+  "words": {
+   "cao": "cao",
+   "trung_binh": "trung bình",
+   "thap": "thấp"
+  }
+ },
+ "valuation": {
+  "index_base": 100,
+  "market_cap_unit": "bn_vnd",
+  "indicators": [
+   {
+    "id": "price_index_yoy",
+    "label": "Thay đổi chỉ số giá ngành (vốn hoá gia quyền) so cùng kỳ",
+    "kind": "price_index_yoy",
+    "better": "higher",
+    "role": "dong_hanh",
+    "weight": 0
+   },
+   {
+    "id": "pe",
+    "label": "P/E ngành = tổng vốn hoá / tổng LNST cổ đông công ty mẹ 4 quý đã công bố",
+    "kind": "pe",
+    "better": "higher",
+    "role": "dong_hanh",
+    "weight": 0
+   },
+   {
+    "id": "pb",
+    "label": "P/B ngành = tổng vốn hoá / tổng vốn chủ sở hữu cổ đông công ty mẹ quý đã công bố",
+    "kind": "pb",
+    "better": "higher",
+    "role": "dong_hanh",
+    "weight": 0
+   }
+  ]
+ },
+ "macro": {
+  "work_item": "E-04",
+  "publication_lag_days": 45,
+  "to_quarter": "last",
+  "catalogue": {
+   "file": "9-chu-ky-nganh/danh-muc-chuoi-e04.csv và chu-ky-nganh.md mục 16 của phiên nghiên cứu",
+   "read_on": "2026-11-16",
+   "csv_sha256": "dd5a9e81b61896ce810d038b27a5e8a65c364069ea0eb8e3d11f919bba86f5d9",
+   "research_sha256": "ed27ed0c6761ecd972391967c3222ae6f0509861dfee3a723a48a17b627660b0",
+   "status": "đề xuất nghiên cứu, chưa chốt: mọi chuỗi ghi proposed, trọng số 0"
+  },
+  "series_by_sector": {
+   "bank": [
+    {
+     "id": "vn_credit_yoy",
+     "name": "Tín dụng so cùng kỳ",
+     "unit": "%",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_m2_ytd",
+     "name": "Tổng phương tiện thanh toán M2",
+     "unit": "%",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 1–2 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_dep12m_jsb_median",
+     "name": "Lãi suất huy động 12 tháng – trung vị NHTM cổ phần",
+     "unit": "%/năm",
+     "freq": "ngày",
+     "better": "lower",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 1–2 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_ib_on",
+     "name": "Lãi suất liên ngân hàng qua đêm",
+     "unit": "%/năm",
+     "freq": "ngày",
+     "better": "lower",
+     "role": "dan_bao",
+     "lead_lag": "dẫn khoảng 1 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_cpi_yoy",
+     "name": "CPI",
+     "unit": "%",
+     "freq": "tháng",
+     "better": "lower",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 2–3 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "us_fed_upper",
+     "name": "Lãi suất Fed (cận trên)",
+     "unit": "%",
+     "freq": "ngày",
+     "better": "lower",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 2–4 quý, qua tỷ giá",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_npl_onbs",
+     "name": "Tỷ lệ nợ xấu nội bảng toàn hệ thống",
+     "unit": "%",
+     "freq": "quý (không đều)",
+     "better": "lower",
+     "role": "tre",
+     "lead_lag": "trễ",
+     "status": "proposed",
+     "weight": 0
+    }
+   ],
+   "construction": [
+    {
+     "id": "vn_public_inv_disb_pct_plan",
+     "name": "Giải ngân đầu tư công so kế hoạch",
+     "unit": "%",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 1–2 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_re_projects_licensed",
+     "name": "Dự án nhà ở thương mại được cấp phép mới",
+     "unit": "dự án",
+     "freq": "quý",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn ≥ 4 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_cons_cement_domestic",
+     "name": "Tiêu thụ xi măng nội địa",
+     "unit": "triệu tấn",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_steel_sales_construction",
+     "name": "Tiêu thụ thép xây dựng",
+     "unit": "nghìn tấn",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_steel_rebar_dom",
+     "name": "Giá thép xây dựng trong nước",
+     "unit": "đồng/kg",
+     "freq": "tuần",
+     "better": "lower",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời (chi phí đầu vào)",
+     "status": "proposed",
+     "weight": 0
+    }
+   ],
+   "consumer": [
+    {
+     "id": "cmd_gdt_wmp",
+     "name": "Giá sữa bột nguyên kem (WMP)",
+     "unit": "USD/tấn",
+     "freq": "2 tuần",
+     "better": "lower",
+     "role": "dan_bao",
+     "lead_lag": "dẫn biên gộp 2–3 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "cmd_gdt_smp",
+     "name": "Giá sữa bột gầy (SMP)",
+     "unit": "USD/tấn",
+     "freq": "2 tuần",
+     "better": "lower",
+     "role": "dan_bao",
+     "lead_lag": "dẫn biên gộp 2–3 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "cmd_sugar",
+     "name": "Giá đường thế giới",
+     "unit": "US cent/lb",
+     "freq": "tháng",
+     "better": "lower",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 1–2 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_usdvnd_bank_sell",
+     "name": "Tỷ giá USD/VND bán ra NHTM",
+     "unit": "VND/USD",
+     "freq": "ngày",
+     "better": "lower",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 1 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_retail_food_yoy",
+     "name": "Bán lẻ lương thực, thực phẩm",
+     "unit": "%",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_retail_sales_real_yoy",
+     "name": "Tổng mức bán lẻ loại trừ yếu tố giá",
+     "unit": "%",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    }
+   ],
+   "electric": [
+    {
+     "id": "ind_pwr_output_yoy",
+     "name": "Tăng trưởng sản lượng điện hệ thống",
+     "unit": "%",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_pwr_fmp",
+     "name": "Giá thị trường điện toàn phần (FMP)",
+     "unit": "đồng/kWh",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "cmd_coal_newcastle",
+     "name": "Giá than nhiệt Úc",
+     "unit": "USD/tấn",
+     "freq": "tháng",
+     "better": "ambiguous",
+     "role": "dan_bao",
+     "lead_lag": "− với nhiệt điện, dẫn khoảng 1 quý (nhóm con)",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "cmd_lng_asia",
+     "name": "Giá LNG châu Á",
+     "unit": "USD/MMBtu",
+     "freq": "ngày / tháng",
+     "better": "ambiguous",
+     "role": "dan_bao",
+     "lead_lag": "− với nhiệt điện, dẫn khoảng 1 quý (nhóm con)",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_pwr_mix_hydro",
+     "name": "Tỷ trọng huy động thuỷ điện",
+     "unit": "%",
+     "freq": "tháng",
+     "better": "ambiguous",
+     "role": "dong_hanh",
+     "lead_lag": "± theo nhóm con",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "glb_enso_oni",
+     "name": "Chỉ số ENSO (ONI)",
+     "unit": "°C",
+     "freq": "tháng",
+     "better": "ambiguous",
+     "role": "dan_bao",
+     "lead_lag": "± theo nhóm con, dẫn 1–2 quý",
+     "status": "proposed",
+     "weight": 0
+    }
+   ],
+   "fertilizer": [
+    {
+     "id": "cmd_urea",
+     "name": "Giá urê quốc tế",
+     "unit": "USD/tấn",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_fert_urea_dom",
+     "name": "Giá urê bán buôn trong nước",
+     "unit": "đồng/kg",
+     "freq": "tuần",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "cmd_lng_asia",
+     "name": "Giá LNG châu Á",
+     "unit": "USD/MMBtu",
+     "freq": "ngày / tháng",
+     "better": "lower",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời (urê dùng khí)",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_fert_exports",
+     "name": "Xuất khẩu phân bón",
+     "unit": "nghìn tấn; triệu USD",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    }
+   ],
+   "industrial_park": [
+    {
+     "id": "vn_fdi_registered_ytd",
+     "name": "FDI đăng ký lũy kế",
+     "unit": "triệu USD",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 2–4 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_fdi_new_projects_ytd",
+     "name": "Số dự án FDI cấp mới",
+     "unit": "dự án",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 2–4 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_pmi_mfg",
+     "name": "PMI ngành sản xuất",
+     "unit": "điểm",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 1–2 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_ip_occupancy_north",
+     "name": "Tỷ lệ lấp đầy KCN phía Bắc",
+     "unit": "%",
+     "freq": "quý",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_ip_occupancy_south",
+     "name": "Tỷ lệ lấp đầy KCN phía Nam",
+     "unit": "%",
+     "freq": "quý",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "us_tariff_vn",
+     "name": "Thuế đối ứng Hoa Kỳ với hàng Việt Nam",
+     "unit": "%",
+     "freq": "sự kiện",
+     "better": "lower",
+     "role": "dan_bao",
+     "lead_lag": "dẫn",
+     "status": "proposed",
+     "weight": 0
+    }
+   ],
+   "insurance": [
+    {
+     "id": "ind_ins_new_business_life_yoy",
+     "name": "Phí khai thác mới bảo hiểm nhân thọ",
+     "unit": "%",
+     "freq": "quý",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 2–4 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_ins_premium_yoy",
+     "name": "Tăng trưởng doanh thu phí toàn thị trường",
+     "unit": "%",
+     "freq": "quý / tháng",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_gb10y",
+     "name": "Lợi suất TPCP 10 năm",
+     "unit": "%/năm",
+     "freq": "ngày",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 2–4 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_dep12m_soe",
+     "name": "Lãi suất huy động 12 tháng – NHTM nhà nước",
+     "unit": "%/năm",
+     "freq": "ngày",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 2–4 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "mkt_vnindex_close",
+     "name": "VN-Index",
+     "unit": "điểm",
+     "freq": "ngày",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    }
+   ],
+   "metals": [
+    {
+     "id": "ind_steel_spread_hrc",
+     "name": "Chênh lệch HRC – nguyên liệu",
+     "unit": "USD/tấn",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn biên gộp khoảng 1 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "cmd_hrc_shfe",
+     "name": "Giá HRC Thượng Hải",
+     "unit": "CNY/tấn",
+     "freq": "ngày",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "cn_steel_exports",
+     "name": "Xuất khẩu thép thành phẩm Trung Quốc",
+     "unit": "triệu tấn",
+     "freq": "tháng",
+     "better": "lower",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 1–2 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "cn_pmi_mfg",
+     "name": "PMI sản xuất Trung Quốc (NBS)",
+     "unit": "điểm",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 1–2 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_steel_sales",
+     "name": "Tiêu thụ thép thành phẩm toàn ngành",
+     "unit": "nghìn tấn",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_public_inv_disb_pct_plan",
+     "name": "Giải ngân đầu tư công so kế hoạch",
+     "unit": "%",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 1–2 quý",
+     "status": "proposed",
+     "weight": 0
+    }
+   ],
+   "oilgas": [
+    {
+     "id": "cmd_brent",
+     "name": "Giá dầu Brent",
+     "unit": "USD/thùng",
+     "freq": "ngày",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 1–2 quý với thượng nguồn, đồng thời với phân phối",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "cmd_lng_asia",
+     "name": "Giá LNG châu Á",
+     "unit": "USD/MMBtu",
+     "freq": "ngày / tháng",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_og_upstream_fid",
+     "name": "Mốc dự án thượng nguồn trọng điểm",
+     "unit": "mốc",
+     "freq": "sự kiện",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 4–8 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_prod_gas",
+     "name": "Sản lượng khí đốt thiên nhiên",
+     "unit": "%",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    }
+   ],
+   "realestate": [
+    {
+     "id": "ind_re_projects_licensed",
+     "name": "Dự án nhà ở thương mại được cấp phép mới",
+     "unit": "dự án",
+     "freq": "quý",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn ≥ 4 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_re_supply_new_nat",
+     "name": "Nguồn cung nhà ở thương mại mới (cả nước)",
+     "unit": "căn",
+     "freq": "quý",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 1–2 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_re_mortgage_rate",
+     "name": "Lãi suất cho vay mua nhà",
+     "unit": "%/năm",
+     "freq": "tháng",
+     "better": "lower",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 2–3 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_re_absorption_nat",
+     "name": "Tỷ lệ hấp thụ nhà ở mới",
+     "unit": "%",
+     "freq": "quý",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_re_transactions_nat",
+     "name": "Giao dịch nhà ở thành công (cả nước)",
+     "unit": "giao dịch",
+     "freq": "quý",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_credit_realestate",
+     "name": "Dư nợ tín dụng BĐS",
+     "unit": "nghìn tỷ đồng; %",
+     "freq": "quý (không đều)",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_re_bond_maturity_rem",
+     "name": "TPDN BĐS đáo hạn còn lại trong năm",
+     "unit": "tỷ đồng",
+     "freq": "quý",
+     "better": "lower",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 1–2 quý",
+     "status": "proposed",
+     "weight": 0
+    }
+   ],
+   "retail": [
+    {
+     "id": "vn_retail_sales_real_yoy",
+     "name": "Tổng mức bán lẻ loại trừ yếu tố giá",
+     "unit": "%",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_retail_household_yoy",
+     "name": "Bán lẻ đồ dùng, dụng cụ, trang thiết bị gia đình",
+     "unit": "%",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_cpi_yoy",
+     "name": "CPI",
+     "unit": "%",
+     "freq": "tháng",
+     "better": "lower",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 1–2 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_credit_consumer_ytd",
+     "name": "Tín dụng tiêu dùng",
+     "unit": "%",
+     "freq": "không đều",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 1 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_income_avg",
+     "name": "Thu nhập bình quân tháng của lao động",
+     "unit": "triệu đồng",
+     "freq": "quý",
+     "better": "higher",
+     "role": "tre",
+     "lead_lag": "trễ",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_gold_premium",
+     "name": "Chênh giá vàng trong nước – thế giới",
+     "unit": "triệu đồng/lượng",
+     "freq": "ngày",
+     "better": "ambiguous",
+     "role": "dong_hanh",
+     "lead_lag": "đọc riêng, không vào điểm chung (trang sức)",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "cmd_gold_usd",
+     "name": "Giá vàng thế giới",
+     "unit": "USD/oz",
+     "freq": "ngày / tháng",
+     "better": "ambiguous",
+     "role": "dong_hanh",
+     "lead_lag": "đọc riêng, không vào điểm chung (trang sức)",
+     "status": "proposed",
+     "weight": 0
+    }
+   ],
+   "seafood": [
+    {
+     "id": "ind_sea_exports",
+     "name": "Xuất khẩu thuỷ sản",
+     "unit": "triệu USD",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời theo tháng",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_sea_pangasius_raw",
+     "name": "Giá cá tra nguyên liệu",
+     "unit": "đồng/kg",
+     "freq": "tuần",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 1 quý (nhóm có vùng nuôi)",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_usdvnd_bank_sell",
+     "name": "Tỷ giá USD/VND bán ra NHTM",
+     "unit": "VND/USD",
+     "freq": "ngày",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "us_tariff_vn",
+     "name": "Thuế đối ứng Hoa Kỳ với hàng Việt Nam",
+     "unit": "%",
+     "freq": "sự kiện",
+     "better": "lower",
+     "role": "dan_bao",
+     "lead_lag": "dẫn",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_sea_us_ad_rate",
+     "name": "Thuế chống bán phá giá Hoa Kỳ với tôm, cá tra",
+     "unit": "%",
+     "freq": "sự kiện",
+     "better": "lower",
+     "role": "dan_bao",
+     "lead_lag": "dẫn",
+     "status": "proposed",
+     "weight": 0
+    }
+   ],
+   "securities": [
+    {
+     "id": "mkt_new_accounts",
+     "name": "Tài khoản nhà đầu tư mở mới",
+     "unit": "tài khoản",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 1–2 tháng",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_ib_on",
+     "name": "Lãi suất liên ngân hàng qua đêm",
+     "unit": "%/năm",
+     "freq": "ngày",
+     "better": "lower",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 1–2 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_dep12m_jsb_median",
+     "name": "Lãi suất huy động 12 tháng – trung vị NHTM cổ phần",
+     "unit": "%/năm",
+     "freq": "ngày",
+     "better": "lower",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 1–2 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "mkt_foreign_net_hose",
+     "name": "Giao dịch ròng khối ngoại HoSE",
+     "unit": "tỷ đồng",
+     "freq": "ngày / tháng",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "mkt_margin_outstanding",
+     "name": "Dư nợ cho vay ký quỹ toàn thị trường",
+     "unit": "nghìn tỷ đồng",
+     "freq": "quý",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "mkt_market_status",
+     "name": "Trạng thái xếp hạng thị trường",
+     "unit": "danh mục",
+     "freq": "sự kiện",
+     "better": "ambiguous",
+     "role": "dong_hanh",
+     "lead_lag": "sự kiện: + khi nâng hạng có hiệu lực",
+     "status": "proposed",
+     "weight": 0
+    }
+   ],
+   "textile": [
+    {
+     "id": "ind_tex_exports",
+     "name": "Xuất khẩu dệt may",
+     "unit": "triệu USD",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "us_apparel_imports_vn",
+     "name": "Nhập khẩu may mặc của Hoa Kỳ từ Việt Nam",
+     "unit": "%",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn 1–2 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "ind_tex_inputs_imports",
+     "name": "Nhập khẩu nguyên phụ liệu dệt may",
+     "unit": "triệu USD",
+     "freq": "tháng",
+     "better": "higher",
+     "role": "dan_bao",
+     "lead_lag": "dẫn khoảng 1 quý",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "vn_usdvnd_bank_sell",
+     "name": "Tỷ giá USD/VND bán ra NHTM",
+     "unit": "VND/USD",
+     "freq": "ngày",
+     "better": "higher",
+     "role": "dong_hanh",
+     "lead_lag": "đồng thời",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "cmd_cotton",
+     "name": "Giá bông",
+     "unit": "US cent/lb",
+     "freq": "tháng",
+     "better": "ambiguous",
+     "role": "dong_hanh",
+     "lead_lag": "− với may, + với sợi (nhóm con)",
+     "status": "proposed",
+     "weight": 0
+    },
+    {
+     "id": "us_tariff_vn",
+     "name": "Thuế đối ứng Hoa Kỳ với hàng Việt Nam",
+     "unit": "%",
+     "freq": "sự kiện",
+     "better": "lower",
+     "role": "dan_bao",
+     "lead_lag": "dẫn",
+     "status": "proposed",
+     "weight": 0
+    }
+   ]
+  }
+ },
+ "pending": [
+  {
+   "id": "16.13-1",
+   "what": "ánh xạ sector_key → danh sách mã: retail, industrial_park (tách khỏi BĐS), nhóm con điện, nhóm con dệt may, thuỷ sản; key consumer, industrial_park chưa có trong ZT-07"
+  },
+  {
+   "id": "16.13-2",
+   "what": "đối chiếu BSB103 / BSB104 (cùng tên 'Cho vay khách hàng'), mã doanh thu chưa thực hiện dài hạn, trường LNST mẫu BCTC chứng khoán và bảo hiểm, nhãn BSS215 và BSI202, dấu ISS124 và ISI111, RTQ69 là số tiền hay tỷ lệ"
+  },
+  {
+   "id": "16.13-3",
+   "what": "danh sách cặp mẹ–con cùng niêm yết để bỏ trùng (parent_subsidiary_pairs)"
+  },
+  {
+   "id": "16.13-4",
+   "what": "backtest trên các chu kỳ đã biết rồi chỉnh trọng số, ε và cửa sổ đà"
+  },
+  {
+   "id": "16.3-market",
+   "what": "GTGD khớp lệnh bình quân phiên (chứng khoán): chuỗi thị trường, chưa có nguồn trong bảng số liệu doanh nghiệp"
+  }
+ ],
+ "sectors": {
+  "bank": {
+   "template": "bank",
+   "icb_codes": [
+    "8355"
+   ],
+   "tickers": [],
+   "status": "configured"
+  },
+  "securities": {
+   "template": "securities",
+   "icb_codes": [
+    "8777"
+   ],
+   "tickers": [],
+   "status": "configured"
+  },
+  "insurance": {
+   "template": "insurance",
+   "icb_codes": [
+    "8532",
+    "8536",
+    "8538",
+    "8575"
+   ],
+   "tickers": [],
+   "status": "configured"
+  },
+  "realestate": {
+   "template": "realestate",
+   "icb_codes": [
+    "8633",
+    "8637"
+   ],
+   "tickers": [
+    "CEO",
+    "DIG",
+    "DXG",
+    "HDC",
+    "KDH",
+    "NLG",
+    "NTL",
+    "NVL",
+    "PDR",
+    "TCH",
+    "VHM",
+    "VRE"
+   ],
+   "status": "pending: loại các mã KCN khỏi nhóm khi có danh sách mã KCN (mục 16.5, 16.13)"
+  },
+  "construction": {
+   "template": "construction",
+   "icb_codes": [
+    "2353",
+    "2357"
+   ],
+   "tickers": [
+    "BCC",
+    "BTS",
+    "C4G",
+    "CTD",
+    "FCN",
+    "HHV",
+    "HT1",
+    "LCG",
+    "VCG",
+    "VCS"
+   ],
+   "status": "configured"
+  },
+  "metals": {
+   "template": "steel",
+   "icb_codes": [
+    "1753",
+    "1755",
+    "1757"
+   ],
+   "tickers": [
+    "HPG",
+    "HSG",
+    "NKG",
+    "POM",
+    "SMC",
+    "TLH"
+   ],
+   "status": "configured"
+  },
+  "retail": {
+   "template": "retail",
+   "icb_codes": [],
+   "tickers": [
+    "DGW",
+    "FRT",
+    "MWG",
+    "PET",
+    "PNJ"
+   ],
+   "status": "pending: danh sách mã tay theo mục 16.8, 16.13 (MWG, PNJ khác nhánh ICB); tạm dùng danh sách của engine"
+  },
+  "consumer": {
+   "name": "Tiêu dùng",
+   "template": "consumer",
+   "icb_codes": [
+    "3533",
+    "3535",
+    "3537",
+    "3577"
+   ],
+   "tickers": [
+    "IDP",
+    "KDC",
+    "MCH",
+    "MCM",
+    "QNS",
+    "SAB",
+    "VNM"
+   ],
+   "status": "PROVISIONAL 17/11/2026 (D-sector_cycle-19): nhóm chu kỳ `consumer` của nghiên cứu 16/11 (Tiêu dùng: thực phẩm, đồ uống, sữa); ICB cấp 4 bia, rượu, nước giải khát, thực phẩm như 9-chu-ky-nganh/ma-sector-key (bước nhóm chu kỳ) và rổ 7 mã của chu-ky-nganh.md mục 10.4; không có trong ZT-07, chỉ đến được qua đầu vào cycle_group; mã thuỷ sản, đường, holding cùng ICB 3577 chưa tách"
+  },
+  "electric": {
+   "template": "electric",
+   "icb_codes": [
+    "7535",
+    "7537"
+   ],
+   "tickers": [
+    "GEG",
+    "HDG",
+    "HND",
+    "NT2",
+    "POW",
+    "PPC",
+    "QTP",
+    "REE"
+   ],
+   "status": "pending: tách nhóm con thuỷ điện / nhiệt điện (mục 16.10, 16.13)"
+  },
+  "oilgas": {
+   "template": "oilgas",
+   "icb_codes": [
+    "0533",
+    "0537",
+    "0573"
+   ],
+   "tickers": [
+    "BSR",
+    "GAS",
+    "OIL",
+    "PLX",
+    "PVD",
+    "PVS",
+    "PVT"
+   ],
+   "status": "configured"
+  },
+  "fertilizer": {
+   "template": "fertilizer",
+   "icb_codes": [
+    "1353",
+    "1357"
+   ],
+   "tickers": [
+    "BFC",
+    "CSV",
+    "DCM",
+    "DGC",
+    "DPM",
+    "LAS"
+   ],
+   "status": "configured"
+  },
+  "seafood": {
+   "template": "seafood",
+   "icb_codes": [],
+   "tickers": [
+    "ANV",
+    "FMC",
+    "IDI",
+    "MPC",
+    "VHC"
+   ],
+   "status": "pending: danh sách mã tay (ICB gộp thuỷ sản vào thực phẩm, mục 16.12); tạm dùng danh sách của engine"
+  },
+  "textile": {
+   "template": "textile",
+   "icb_codes": [
+    "3763"
+   ],
+   "tickers": [
+    "GIL",
+    "MSH",
+    "STK",
+    "TCM",
+    "TNG",
+    "VGT"
+   ],
+   "status": "pending: tách nhóm sợi / may (mục 16.12, 16.13)"
+  }
+ },
+ "cycle_groups": {
+  "note": "PROVISIONAL 17/11/2026 (D-sector_cycle-19). Đầu vào cycle_group: nhóm chu kỳ của nghiên cứu 16/11 (cột nhom_chu_ky_tam của 9-chu-ky-nganh/ma-sector-key.csv) → mục `sectors` được đo. Dấu `mark` ở cuối = nhóm tạm, chờ chủ dự án duyệt (chủ dự án 17/11: FPT vào consumer, để dấu * để ghi chú). sector_key giữ các việc khác (kiểm ZT-07, khung báo cáo). industrial_park chưa có: chưa có danh sách mã KCN (pending 16.13-1).",
+  "source": "9-chu-ky-nganh/ma-sector-key.csv cột nhom_chu_ky_tam, sinh bởi _nguon/ma_sector_key.py (17/11/2026)",
+  "mark": "*",
+  "rule": "nhóm chu kỳ → mục sectors được đo; jewelry đo bằng retail, các nhóm con điện đo bằng electric; dấu * ở cuối: nhóm tạm, in kèm dấu",
+  "groups": {
+   "bank": "bank",
+   "securities": "securities",
+   "insurance": "insurance",
+   "realestate": "realestate",
+   "construction": "construction",
+   "metals": "metals",
+   "retail": "retail",
+   "jewelry": "retail",
+   "consumer": "consumer",
+   "seafood": "seafood",
+   "textile": "textile",
+   "electric_thermal": "electric",
+   "electric_hydro": "electric",
+   "electric_renew": "electric",
+   "electric_other": "electric",
+   "oilgas": "oilgas",
+   "fertilizer": "fertilizer"
+  }
+ },
+ "default_template": "generic",
+ "templates": {
+  "bank": {
+   "label": "Ngân hàng",
+   "company_types": [
+    "BANK"
+   ],
+   "period_key": "npat_parent",
+   "size_field": "total_assets",
+   "window_quarters": 2,
+   "indicators": [
+    {
+     "id": "credit_growth",
+     "label": "Tăng trưởng cho vay khách hàng so cùng kỳ (BSB104; đối chiếu BSB103)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.2,
+     "source": {
+      "field": "loans_gross"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "nii_growth",
+     "label": "Tăng trưởng thu nhập lãi thuần quý so cùng kỳ (ISB27)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "source": {
+      "field": "nii"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "nim",
+     "label": "NIM của nhà cung cấp (RTQ44), bình quân gia quyền theo tổng tài sản (BSA53)",
+     "kind": "weighted_mean",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.1,
+     "field": "nim",
+     "weight_field": "total_assets",
+     "unit": "%"
+    },
+    {
+     "id": "cof",
+     "label": "Chi phí vốn của nhà cung cấp (RTQ46), bình quân gia quyền theo tổng tài sản (BSA53)",
+     "kind": "weighted_mean",
+     "better": "lower",
+     "role": "D",
+     "weight": 0.15,
+     "field": "cof",
+     "weight_field": "total_assets",
+     "unit": "%"
+    },
+    {
+     "id": "ldr",
+     "label": "Cho vay / tiền gửi khách hàng (BSB104 / BSB113), tổng / tổng",
+     "kind": "ratio",
+     "better": "lower",
+     "role": "D",
+     "weight": 0.1,
+     "num": {
+      "field": "loans_gross"
+     },
+     "num_basis": "quarter",
+     "den": {
+      "field": "deposits"
+     },
+     "den_basis": "quarter",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "npl_ratio",
+     "label": "Tỷ lệ nợ xấu (RTQ69 / BSB104), tổng / tổng; thay thế: RTQ136",
+     "kind": "ratio",
+     "better": "lower",
+     "role": "L",
+     "weight": 0.1,
+     "num": {
+      "field": "npl_amount"
+     },
+     "num_basis": "quarter",
+     "den": {
+      "field": "loans_gross"
+     },
+     "den_basis": "quarter",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "credit_cost",
+     "label": "Chi phí dự phòng 4 quý / dư nợ cho vay (ISB41 TTM / BSB104)",
+     "kind": "ratio",
+     "better": "lower",
+     "role": "L",
+     "weight": 0.1,
+     "num": {
+      "field": "provision",
+      "negate": true
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "loans_gross"
+     },
+     "den_basis": "quarter",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "ppop_diffusion",
+     "label": "Tỷ lệ ngân hàng có lợi nhuận trước dự phòng quý tăng so cùng kỳ (ISB40)",
+     "kind": "diffusion",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.1,
+     "source": {
+      "field": "ppop"
+     },
+     "basis": "quarter",
+     "lag_quarters": 4
+    }
+   ]
+  },
+  "securities": {
+   "label": "Chứng khoán",
+   "company_types": [
+    "SECURITIES",
+    "COMPANY"
+   ],
+   "period_key": "npat_parent",
+   "size_field": "total_assets",
+   "window_quarters": 2,
+   "indicators": [
+    {
+     "id": "market_value_traded",
+     "label": "GTGD khớp lệnh bình quân phiên trong quý (MARKET_INDEX / STOCK_PRICE)",
+     "kind": "pending",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.2,
+     "reason": "chuỗi thị trường, không phải trường BCTC của doanh nghiệp: chờ đội tool nối nguồn thị trường"
+    },
+    {
+     "id": "brokerage_growth",
+     "label": "Tăng trưởng doanh thu môi giới quý so cùng kỳ (ISS42)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.2,
+     "source": {
+      "field": "brokerage_revenue"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "margin_growth",
+     "label": "Tăng trưởng dư nợ cho vay margin, ứng trước so cùng kỳ (BSS215: nhãn chưa đối chiếu)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "source": {
+      "field": "margin_loans"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "lending_income_growth",
+     "label": "Tăng trưởng lãi từ cho vay và phải thu quý so cùng kỳ (ISS120)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.1,
+     "source": {
+      "field": "lending_income"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "fvtpl_net_growth",
+     "label": "Tăng trưởng lãi FVTPL ròng quý so cùng kỳ (ISS115 − ISS124; dấu ISS124: đối chiếu)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.05,
+     "source": {
+      "sum": [
+       "fvtpl_gain",
+       "-fvtpl_loss"
+      ]
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "margin_to_equity",
+     "label": "Dư nợ margin / vốn chủ sở hữu (BSS215 / BSA78), tổng / tổng",
+     "kind": "ratio",
+     "better": "lower",
+     "role": "D",
+     "weight": 0.15,
+     "num": {
+      "field": "margin_loans"
+     },
+     "num_basis": "quarter",
+     "den": {
+      "field": "equity_total"
+     },
+     "den_basis": "quarter",
+     "scale": 1,
+     "unit": "x"
+    },
+    {
+     "id": "brokerage_diffusion",
+     "label": "Tỷ lệ công ty có doanh thu môi giới quý tăng so cùng kỳ (ISS42)",
+     "kind": "diffusion",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "source": {
+      "field": "brokerage_revenue"
+     },
+     "basis": "quarter",
+     "lag_quarters": 4
+    }
+   ]
+  },
+  "insurance": {
+   "label": "Bảo hiểm",
+   "company_types": [
+    "INSURANCE",
+    "COMPANY"
+   ],
+   "period_key": "npat_parent",
+   "size_field": "total_assets",
+   "window_quarters": 2,
+   "indicators": [
+    {
+     "id": "premium_growth",
+     "label": "Tăng trưởng doanh thu phí bảo hiểm quý so cùng kỳ (ISI103)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.3,
+     "source": {
+      "field": "premium_revenue"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "claims_ratio",
+     "label": "Tỷ lệ bồi thường 4 quý (|ISI111| / ISI105), tổng / tổng",
+     "kind": "ratio",
+     "better": "lower",
+     "role": "C",
+     "weight": 0.2,
+     "num": {
+      "field": "claims",
+      "abs": true
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "net_premium"
+     },
+     "den_basis": "ttm",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "fin_profit_growth",
+     "label": "Tăng trưởng lợi nhuận hoạt động tài chính quý so cùng kỳ (ISI100)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.2,
+     "source": {
+      "field": "insurance_fin_profit"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "reserves_growth",
+     "label": "Tăng trưởng dự phòng nghiệp vụ so cùng kỳ (BSI202: nhãn chưa đối chiếu)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "L",
+     "weight": 0.1,
+     "source": {
+      "field": "technical_reserves"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "premium_diffusion",
+     "label": "Tỷ lệ doanh nghiệp có doanh thu phí bảo hiểm quý tăng so cùng kỳ (ISI103)",
+     "kind": "diffusion",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.2,
+     "source": {
+      "field": "premium_revenue"
+     },
+     "basis": "quarter",
+     "lag_quarters": 4
+    }
+   ]
+  },
+  "realestate": {
+   "label": "Bất động sản nhà ở",
+   "company_types": [
+    "COMPANY"
+   ],
+   "period_key": "npat_parent",
+   "size_field": "revenue",
+   "window_quarters": 3,
+   "indicators": [
+    {
+     "id": "advances_growth",
+     "label": "Tăng trưởng người mua trả tiền trước so cùng kỳ (BSA58 + BSA170)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "D",
+     "weight": 0.25,
+     "source": {
+      "sum": [
+       "advances_from_customers",
+       "advances_lt"
+      ]
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "advances_to_inventory",
+     "label": "Người mua trả tiền trước / tồn kho ((BSA58 + BSA170) / BSA15), tổng / tổng",
+     "kind": "ratio",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "num": {
+      "sum": [
+       "advances_from_customers",
+       "advances_lt"
+      ]
+     },
+     "num_basis": "quarter",
+     "den": {
+      "field": "inventory"
+     },
+     "den_basis": "quarter",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "revenue_growth",
+     "label": "Tăng trưởng doanh thu thuần quý so cùng kỳ (ISA3)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "L",
+     "weight": 0.15,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "gross_margin",
+     "label": "Biên lợi nhuận gộp 4 quý (tổng lãi gộp / tổng doanh thu, ISA5 / ISA3)",
+     "kind": "ratio",
+     "better": "higher",
+     "role": "L",
+     "weight": 0.1,
+     "num": {
+      "field": "gross_profit"
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "revenue"
+     },
+     "den_basis": "ttm",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "cfo_to_assets",
+     "label": "Dòng tiền kinh doanh 4 quý / tổng tài sản (CFA18 / BSA53)",
+     "kind": "ratio",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "num": {
+      "field": "cfo"
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "total_assets"
+     },
+     "den_basis": "quarter",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "debt_to_equity",
+     "label": "Vay / vốn chủ sở hữu ((BSA56 + BSA71) / BSA78), tổng / tổng",
+     "kind": "ratio",
+     "better": "lower",
+     "role": "L",
+     "weight": 0.1,
+     "num": {
+      "sum": [
+       "st_debt",
+       "lt_debt"
+      ]
+     },
+     "num_basis": "quarter",
+     "den": {
+      "field": "equity_total"
+     },
+     "den_basis": "quarter",
+     "scale": 1,
+     "unit": "x"
+    },
+    {
+     "id": "advances_diffusion",
+     "label": "Tỷ lệ doanh nghiệp có người mua trả tiền trước tăng so quý trước (BSA58 + BSA170)",
+     "kind": "diffusion",
+     "better": "higher",
+     "role": "D",
+     "weight": 0.1,
+     "source": {
+      "sum": [
+       "advances_from_customers",
+       "advances_lt"
+      ]
+     },
+     "basis": "quarter",
+     "lag_quarters": 1
+    }
+   ]
+  },
+  "construction": {
+   "label": "Xây dựng",
+   "company_types": [
+    "COMPANY"
+   ],
+   "period_key": "npat_parent",
+   "size_field": "revenue",
+   "window_quarters": 3,
+   "indicators": [
+    {
+     "id": "revenue_growth",
+     "label": "Tăng trưởng doanh thu thuần quý so cùng kỳ (ISA3)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.25,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "advances_growth",
+     "label": "Tăng trưởng người mua trả tiền trước so cùng kỳ (BSA58)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "D",
+     "weight": 0.2,
+     "source": {
+      "field": "advances_from_customers"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "gross_margin",
+     "label": "Biên lợi nhuận gộp 4 quý (tổng lãi gộp / tổng doanh thu, ISA5 / ISA3)",
+     "kind": "ratio",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "num": {
+      "field": "gross_profit"
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "revenue"
+     },
+     "den_basis": "ttm",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "receivable_days",
+     "label": "Số ngày phải thu (tổng phải thu khách hàng cuối quý / tổng doanh thu 4 quý × 365, BSA9 / ISA3)",
+     "kind": "ratio",
+     "better": "lower",
+     "role": "L",
+     "weight": 0.15,
+     "num": {
+      "field": "trade_receivables_st"
+     },
+     "num_basis": "quarter",
+     "den": {
+      "field": "revenue"
+     },
+     "den_basis": "ttm",
+     "scale": 365,
+     "unit": "ngày"
+    },
+    {
+     "id": "inventory_to_revenue",
+     "label": "Tồn kho (dở dang) / doanh thu 4 quý (BSA15 / ISA3 TTM), tổng / tổng",
+     "kind": "ratio",
+     "better": "lower",
+     "role": "L",
+     "weight": 0.1,
+     "num": {
+      "field": "inventory"
+     },
+     "num_basis": "quarter",
+     "den": {
+      "field": "revenue"
+     },
+     "den_basis": "ttm",
+     "scale": 1,
+     "unit": "x"
+    },
+    {
+     "id": "revenue_diffusion",
+     "label": "Tỷ lệ doanh nghiệp có doanh thu thuần quý tăng so cùng kỳ (ISA3)",
+     "kind": "diffusion",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter",
+     "lag_quarters": 4
+    }
+   ]
+  },
+  "steel": {
+   "label": "Thép",
+   "company_types": [
+    "COMPANY"
+   ],
+   "period_key": "npat_parent",
+   "size_field": "revenue",
+   "window_quarters": 2,
+   "indicators": [
+    {
+     "id": "revenue_growth",
+     "label": "Tăng trưởng doanh thu thuần quý so cùng kỳ (ISA3)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.2,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "gross_margin",
+     "label": "Biên lợi nhuận gộp 4 quý (tổng lãi gộp / tổng doanh thu, ISA5 / ISA3)",
+     "kind": "ratio",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.25,
+     "num": {
+      "field": "gross_profit"
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "revenue"
+     },
+     "den_basis": "ttm",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "inventory_days",
+     "label": "Số ngày tồn kho (tổng tồn kho cuối quý / tổng giá vốn 4 quý × 365, BSA15 / ISA4)",
+     "kind": "ratio",
+     "better": "lower",
+     "role": "D",
+     "weight": 0.15,
+     "num": {
+      "field": "inventory"
+     },
+     "num_basis": "quarter",
+     "den": {
+      "field": "cogs",
+      "negate": true
+     },
+     "den_basis": "ttm",
+     "scale": 365,
+     "unit": "ngày"
+    },
+    {
+     "id": "pbt_growth",
+     "label": "Tăng trưởng lợi nhuận trước thuế quý so cùng kỳ (ISA16)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "source": {
+      "field": "pbt"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "debt_ebitda",
+     "label": "Nợ vay / EBITDA của nhà cung cấp (RTQ94), trung vị",
+     "kind": "median",
+     "better": "lower",
+     "role": "L",
+     "weight": 0.1,
+     "field": "debt_ebitda",
+     "unit": "x"
+    },
+    {
+     "id": "gross_margin_diffusion",
+     "label": "Tỷ lệ doanh nghiệp có biên gộp 4 quý tăng so cùng kỳ (ISA5 / ISA3)",
+     "kind": "diffusion",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "num": {
+      "field": "gross_profit"
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "revenue"
+     },
+     "den_basis": "ttm",
+     "lag_quarters": 4
+    }
+   ]
+  },
+  "retail": {
+   "label": "Bán lẻ",
+   "company_types": [
+    "COMPANY"
+   ],
+   "period_key": "npat_parent",
+   "size_field": "revenue",
+   "window_quarters": 2,
+   "indicators": [
+    {
+     "id": "revenue_growth",
+     "label": "Tăng trưởng doanh thu thuần quý so cùng kỳ (ISA3)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.3,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "gross_margin",
+     "label": "Biên lợi nhuận gộp 4 quý (tổng lãi gộp / tổng doanh thu, ISA5 / ISA3)",
+     "kind": "ratio",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "num": {
+      "field": "gross_profit"
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "revenue"
+     },
+     "den_basis": "ttm",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "selling_ratio",
+     "label": "Chi phí bán hàng 4 quý / doanh thu 4 quý (ISA9 / ISA3)",
+     "kind": "ratio",
+     "better": "lower",
+     "role": "L",
+     "weight": 0.1,
+     "num": {
+      "field": "selling_exp",
+      "negate": true
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "revenue"
+     },
+     "den_basis": "ttm",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "inventory_days",
+     "label": "Số ngày tồn kho (tổng tồn kho cuối quý / tổng giá vốn 4 quý × 365, BSA15 / ISA4)",
+     "kind": "ratio",
+     "better": "lower",
+     "role": "D",
+     "weight": 0.15,
+     "num": {
+      "field": "inventory"
+     },
+     "num_basis": "quarter",
+     "den": {
+      "field": "cogs",
+      "negate": true
+     },
+     "den_basis": "ttm",
+     "scale": 365,
+     "unit": "ngày"
+    },
+    {
+     "id": "pbt_growth",
+     "label": "Tăng trưởng lợi nhuận trước thuế quý so cùng kỳ (ISA16)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "source": {
+      "field": "pbt"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "revenue_diffusion",
+     "label": "Tỷ lệ doanh nghiệp có doanh thu thuần quý tăng so cùng kỳ (ISA3)",
+     "kind": "diffusion",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter",
+     "lag_quarters": 4
+    }
+   ]
+  },
+  "consumer": {
+   "label": "Tiêu dùng, sữa",
+   "company_types": [
+    "COMPANY"
+   ],
+   "period_key": "npat_parent",
+   "size_field": "revenue",
+   "window_quarters": 2,
+   "indicators": [
+    {
+     "id": "revenue_growth",
+     "label": "Tăng trưởng doanh thu thuần quý so cùng kỳ (ISA3)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.25,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "gross_margin",
+     "label": "Biên lợi nhuận gộp 4 quý (tổng lãi gộp / tổng doanh thu, ISA5 / ISA3)",
+     "kind": "ratio",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.25,
+     "num": {
+      "field": "gross_profit"
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "revenue"
+     },
+     "den_basis": "ttm",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "selling_ratio",
+     "label": "Chi phí bán hàng 4 quý / doanh thu 4 quý (ISA9 / ISA3)",
+     "kind": "ratio",
+     "better": "lower",
+     "role": "L",
+     "weight": 0.1,
+     "num": {
+      "field": "selling_exp",
+      "negate": true
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "revenue"
+     },
+     "den_basis": "ttm",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "inventory_days",
+     "label": "Số ngày tồn kho (tổng tồn kho cuối quý / tổng giá vốn 4 quý × 365, BSA15 / ISA4)",
+     "kind": "ratio",
+     "better": "lower",
+     "role": "D",
+     "weight": 0.1,
+     "num": {
+      "field": "inventory"
+     },
+     "num_basis": "quarter",
+     "den": {
+      "field": "cogs",
+      "negate": true
+     },
+     "den_basis": "ttm",
+     "scale": 365,
+     "unit": "ngày"
+    },
+    {
+     "id": "pbt_growth",
+     "label": "Tăng trưởng lợi nhuận trước thuế quý so cùng kỳ (ISA16)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "source": {
+      "field": "pbt"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "revenue_diffusion",
+     "label": "Tỷ lệ doanh nghiệp có doanh thu thuần quý tăng so cùng kỳ (ISA3)",
+     "kind": "diffusion",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter",
+     "lag_quarters": 4
+    }
+   ]
+  },
+  "electric": {
+   "label": "Điện",
+   "company_types": [
+    "COMPANY"
+   ],
+   "period_key": "npat_parent",
+   "size_field": "revenue",
+   "window_quarters": 2,
+   "indicators": [
+    {
+     "id": "revenue_growth",
+     "label": "Tăng trưởng doanh thu thuần quý so cùng kỳ (ISA3)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.25,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "gross_margin",
+     "label": "Biên lợi nhuận gộp 4 quý (tổng lãi gộp / tổng doanh thu, ISA5 / ISA3)",
+     "kind": "ratio",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.25,
+     "num": {
+      "field": "gross_profit"
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "revenue"
+     },
+     "den_basis": "ttm",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "cfo_to_assets",
+     "label": "Dòng tiền kinh doanh 4 quý / tổng tài sản (CFA18 / BSA53)",
+     "kind": "ratio",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "num": {
+      "field": "cfo"
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "total_assets"
+     },
+     "den_basis": "quarter",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "debt_ebitda",
+     "label": "Nợ vay / EBITDA của nhà cung cấp (RTQ94), trung vị",
+     "kind": "median",
+     "better": "lower",
+     "role": "L",
+     "weight": 0.1,
+     "field": "debt_ebitda",
+     "unit": "x"
+    },
+    {
+     "id": "receivable_days_reported",
+     "label": "Số ngày phải thu của nhà cung cấp (RTQ16), trung vị",
+     "kind": "median",
+     "better": "lower",
+     "role": "L",
+     "weight": 0.1,
+     "field": "receivable_days",
+     "unit": "ngày"
+    },
+    {
+     "id": "revenue_diffusion",
+     "label": "Tỷ lệ doanh nghiệp có doanh thu thuần quý tăng so cùng kỳ (ISA3)",
+     "kind": "diffusion",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter",
+     "lag_quarters": 4
+    }
+   ]
+  },
+  "oilgas": {
+   "label": "Dầu khí",
+   "company_types": [
+    "COMPANY"
+   ],
+   "period_key": "npat_parent",
+   "size_field": "revenue",
+   "window_quarters": 2,
+   "indicators": [
+    {
+     "id": "revenue_growth",
+     "label": "Tăng trưởng doanh thu thuần quý so cùng kỳ (ISA3)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.25,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "gross_margin",
+     "label": "Biên lợi nhuận gộp 4 quý (tổng lãi gộp / tổng doanh thu, ISA5 / ISA3)",
+     "kind": "ratio",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.2,
+     "num": {
+      "field": "gross_profit"
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "revenue"
+     },
+     "den_basis": "ttm",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "capex_growth",
+     "label": "Tăng trưởng chi đầu tư TSCĐ 4 quý so cùng kỳ (CFA19 TTM)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "D",
+     "weight": 0.15,
+     "source": {
+      "field": "capex",
+      "negate": true
+     },
+     "basis": "ttm"
+    },
+    {
+     "id": "advances_growth",
+     "label": "Tăng trưởng người mua trả tiền trước so cùng kỳ (BSA58)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "D",
+     "weight": 0.1,
+     "source": {
+      "field": "advances_from_customers"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "pbt_growth",
+     "label": "Tăng trưởng lợi nhuận trước thuế quý so cùng kỳ (ISA16)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "source": {
+      "field": "pbt"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "revenue_diffusion",
+     "label": "Tỷ lệ doanh nghiệp có doanh thu thuần quý tăng so cùng kỳ (ISA3)",
+     "kind": "diffusion",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter",
+     "lag_quarters": 4
+    }
+   ]
+  },
+  "fertilizer": {
+   "label": "Phân bón, hoá chất",
+   "company_types": [
+    "COMPANY"
+   ],
+   "period_key": "npat_parent",
+   "size_field": "revenue",
+   "window_quarters": 2,
+   "indicators": [
+    {
+     "id": "revenue_growth",
+     "label": "Tăng trưởng doanh thu thuần quý so cùng kỳ (ISA3)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.25,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "gross_margin",
+     "label": "Biên lợi nhuận gộp 4 quý (tổng lãi gộp / tổng doanh thu, ISA5 / ISA3)",
+     "kind": "ratio",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.3,
+     "num": {
+      "field": "gross_profit"
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "revenue"
+     },
+     "den_basis": "ttm",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "inventory_days",
+     "label": "Số ngày tồn kho (tổng tồn kho cuối quý / tổng giá vốn 4 quý × 365, BSA15 / ISA4)",
+     "kind": "ratio",
+     "better": "lower",
+     "role": "D",
+     "weight": 0.15,
+     "num": {
+      "field": "inventory"
+     },
+     "num_basis": "quarter",
+     "den": {
+      "field": "cogs",
+      "negate": true
+     },
+     "den_basis": "ttm",
+     "scale": 365,
+     "unit": "ngày"
+    },
+    {
+     "id": "pbt_growth",
+     "label": "Tăng trưởng lợi nhuận trước thuế quý so cùng kỳ (ISA16)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "source": {
+      "field": "pbt"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "revenue_diffusion",
+     "label": "Tỷ lệ doanh nghiệp có doanh thu thuần quý tăng so cùng kỳ (ISA3)",
+     "kind": "diffusion",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter",
+     "lag_quarters": 4
+    }
+   ]
+  },
+  "seafood": {
+   "label": "Thuỷ sản",
+   "company_types": [
+    "COMPANY"
+   ],
+   "period_key": "npat_parent",
+   "size_field": "revenue",
+   "window_quarters": 2,
+   "indicators": [
+    {
+     "id": "revenue_growth",
+     "label": "Tăng trưởng doanh thu thuần quý so cùng kỳ (ISA3)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.3,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "gross_margin",
+     "label": "Biên lợi nhuận gộp 4 quý (tổng lãi gộp / tổng doanh thu, ISA5 / ISA3)",
+     "kind": "ratio",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.2,
+     "num": {
+      "field": "gross_profit"
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "revenue"
+     },
+     "den_basis": "ttm",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "inventory_days",
+     "label": "Số ngày tồn kho (tổng tồn kho cuối quý / tổng giá vốn 4 quý × 365, BSA15 / ISA4)",
+     "kind": "ratio",
+     "better": "lower",
+     "role": "D",
+     "weight": 0.15,
+     "num": {
+      "field": "inventory"
+     },
+     "num_basis": "quarter",
+     "den": {
+      "field": "cogs",
+      "negate": true
+     },
+     "den_basis": "ttm",
+     "scale": 365,
+     "unit": "ngày"
+    },
+    {
+     "id": "receivable_days",
+     "label": "Số ngày phải thu (tổng phải thu khách hàng cuối quý / tổng doanh thu 4 quý × 365, BSA9 / ISA3)",
+     "kind": "ratio",
+     "better": "lower",
+     "role": "L",
+     "weight": 0.1,
+     "num": {
+      "field": "trade_receivables_st"
+     },
+     "num_basis": "quarter",
+     "den": {
+      "field": "revenue"
+     },
+     "den_basis": "ttm",
+     "scale": 365,
+     "unit": "ngày"
+    },
+    {
+     "id": "pbt_growth",
+     "label": "Tăng trưởng lợi nhuận trước thuế quý so cùng kỳ (ISA16)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.1,
+     "source": {
+      "field": "pbt"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "revenue_diffusion",
+     "label": "Tỷ lệ doanh nghiệp có doanh thu thuần quý tăng so cùng kỳ (ISA3)",
+     "kind": "diffusion",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter",
+     "lag_quarters": 4
+    }
+   ]
+  },
+  "textile": {
+   "label": "Dệt may",
+   "company_types": [
+    "COMPANY"
+   ],
+   "period_key": "npat_parent",
+   "size_field": "revenue",
+   "window_quarters": 2,
+   "indicators": [
+    {
+     "id": "revenue_growth",
+     "label": "Tăng trưởng doanh thu thuần quý so cùng kỳ (ISA3)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.3,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "gross_margin",
+     "label": "Biên lợi nhuận gộp 4 quý (tổng lãi gộp / tổng doanh thu, ISA5 / ISA3)",
+     "kind": "ratio",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.2,
+     "num": {
+      "field": "gross_profit"
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "revenue"
+     },
+     "den_basis": "ttm",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "inventory_days",
+     "label": "Số ngày tồn kho (tổng tồn kho cuối quý / tổng giá vốn 4 quý × 365, BSA15 / ISA4)",
+     "kind": "ratio",
+     "better": "lower",
+     "role": "D",
+     "weight": 0.15,
+     "num": {
+      "field": "inventory"
+     },
+     "num_basis": "quarter",
+     "den": {
+      "field": "cogs",
+      "negate": true
+     },
+     "den_basis": "ttm",
+     "scale": 365,
+     "unit": "ngày"
+    },
+    {
+     "id": "receivable_days",
+     "label": "Số ngày phải thu (tổng phải thu khách hàng cuối quý / tổng doanh thu 4 quý × 365, BSA9 / ISA3)",
+     "kind": "ratio",
+     "better": "lower",
+     "role": "L",
+     "weight": 0.1,
+     "num": {
+      "field": "trade_receivables_st"
+     },
+     "num_basis": "quarter",
+     "den": {
+      "field": "revenue"
+     },
+     "den_basis": "ttm",
+     "scale": 365,
+     "unit": "ngày"
+    },
+    {
+     "id": "pbt_growth",
+     "label": "Tăng trưởng lợi nhuận trước thuế quý so cùng kỳ (ISA16)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.1,
+     "source": {
+      "field": "pbt"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "revenue_diffusion",
+     "label": "Tỷ lệ doanh nghiệp có doanh thu thuần quý tăng so cùng kỳ (ISA3)",
+     "kind": "diffusion",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter",
+     "lag_quarters": 4
+    }
+   ]
+  },
+  "industrial_park": {
+   "label": "Khu công nghiệp",
+   "company_types": [
+    "COMPANY"
+   ],
+   "period_key": "npat_parent",
+   "size_field": "revenue",
+   "window_quarters": 3,
+   "indicators": [
+    {
+     "id": "advances_unearned_growth",
+     "label": "Tăng trưởng người mua trả trước và doanh thu chưa thực hiện (BSA58 + BSA170 + BSA167 + mã dài hạn)",
+     "kind": "pending",
+     "better": "higher",
+     "role": "D",
+     "weight": 0.3,
+     "reason": "mã doanh thu chưa thực hiện dài hạn chưa chốt (mục 16.13)"
+    },
+    {
+     "id": "revenue_growth",
+     "label": "Tăng trưởng doanh thu thuần quý so cùng kỳ (ISA3)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.2,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "cfo_to_assets",
+     "label": "Dòng tiền kinh doanh 4 quý / tổng tài sản (CFA18 / BSA53)",
+     "kind": "ratio",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.2,
+     "num": {
+      "field": "cfo"
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "total_assets"
+     },
+     "den_basis": "quarter",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "gross_margin",
+     "label": "Biên lợi nhuận gộp 4 quý (tổng lãi gộp / tổng doanh thu, ISA5 / ISA3)",
+     "kind": "ratio",
+     "better": "higher",
+     "role": "L",
+     "weight": 0.1,
+     "num": {
+      "field": "gross_profit"
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "revenue"
+     },
+     "den_basis": "ttm",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "advances_diffusion",
+     "label": "Tỷ lệ doanh nghiệp có trả trước và doanh thu chưa thực hiện tăng so cùng kỳ",
+     "kind": "pending",
+     "better": "higher",
+     "role": "D",
+     "weight": 0.2,
+     "reason": "cùng mã dài hạn chưa chốt (mục 16.13)"
+    }
+   ]
+  },
+  "generic": {
+   "label": "Phi tài chính (chung)",
+   "company_types": [
+    "COMPANY"
+   ],
+   "period_key": "npat_parent",
+   "size_field": "revenue",
+   "window_quarters": 2,
+   "indicators": [
+    {
+     "id": "revenue_growth",
+     "label": "Tăng trưởng doanh thu thuần quý so cùng kỳ (ISA3)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.3,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "gross_margin",
+     "label": "Biên lợi nhuận gộp 4 quý (tổng lãi gộp / tổng doanh thu, ISA5 / ISA3)",
+     "kind": "ratio",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.25,
+     "num": {
+      "field": "gross_profit"
+     },
+     "num_basis": "ttm",
+     "den": {
+      "field": "revenue"
+     },
+     "den_basis": "ttm",
+     "scale": 100,
+     "unit": "%"
+    },
+    {
+     "id": "pbt_growth",
+     "label": "Tăng trưởng lợi nhuận trước thuế quý so cùng kỳ (ISA16)",
+     "kind": "growth",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.2,
+     "source": {
+      "field": "pbt"
+     },
+     "basis": "quarter"
+    },
+    {
+     "id": "inventory_days",
+     "label": "Số ngày tồn kho (tổng tồn kho cuối quý / tổng giá vốn 4 quý × 365, BSA15 / ISA4)",
+     "kind": "ratio",
+     "better": "lower",
+     "role": "D",
+     "weight": 0.1,
+     "num": {
+      "field": "inventory"
+     },
+     "num_basis": "quarter",
+     "den": {
+      "field": "cogs",
+      "negate": true
+     },
+     "den_basis": "ttm",
+     "scale": 365,
+     "unit": "ngày"
+    },
+    {
+     "id": "revenue_diffusion",
+     "label": "Tỷ lệ doanh nghiệp có doanh thu thuần quý tăng so cùng kỳ (ISA3)",
+     "kind": "diffusion",
+     "better": "higher",
+     "role": "C",
+     "weight": 0.15,
+     "source": {
+      "field": "revenue"
+     },
+     "basis": "quarter",
+     "lag_quarters": 4
+    }
+   ]
+  }
+ },
+ "decimals": {
+  "amount": 3,
+  "pct": 4,
+  "pp": 4,
+  "ratio": 4,
+  "days": 4,
+  "index": 4,
+  "multiple": 4,
+  "z": 4
+ },
+ "texts": {
+  "missing": "THIẾU ĐẦU VÀO: {field} — {reason}. Không suy diễn.",
+  "data_as_of_refusal": "THIẾU ĐẦU VÀO: data_as_of — ngày dữ liệu không có trong lời gọi; không tự chọn ngày khác.",
+  "sector_refusal": "THIẾU ĐẦU VÀO: sector_key — không có nhóm ngành để chọn bộ chỉ số chu kỳ; không đoán ngành.",
+  "panel_refusal": "THIẾU ĐẦU VÀO: bảng số liệu doanh nghiệp của ngành (panel) — không có trong lời gọi hoặc không phải tệp; không xác định pha chu kỳ.",
+  "companies_refusal": "THIẾU ĐẦU VÀO: doanh nghiệp của ngành — {n} doanh nghiệp dùng được tại {as_of}, cần ít nhất {need}; không xác định pha chu kỳ.",
+  "layer_disabled": "THIẾU ĐẦU VÀO: lớp chu kỳ ngành theo luật — đã tắt bằng cấu hình (layer.enabled = false); dùng mô hình chu kỳ ngành của nhóm mô hình khi có.",
+  "macro_missing_reason": "chưa có trong dữ liệu (hạng mục E-04); khối chuỗi vĩ mô và chuỗi ngành không được tính",
+  "price_missing_reason": "không có bảng giá (price_panel) trong lời gọi; chỉ số giá ngành, P/E và P/B ngành không được tính",
+  "history_short": "{n} điểm của chuỗi đến {quarter}, cần ít nhất {need}",
+  "companies_short": "{n} doanh nghiệp có số, cần ít nhất {need}",
+  "size_short": "các doanh nghiệp có số chiếm {share} quy mô ngành ({field}) tại {quarter}, cần ít nhất {need}",
+  "field_missing": "bảng số liệu không có trường {field} cho doanh nghiệp nào của ngành",
+  "pending": "chỉ báo chưa tính được: {reason}",
+  "phase_sentence": "Pha chu kỳ ngành {sector} tại {quarter}: {words}.",
+  "phase_undetermined": "Pha chu kỳ ngành {sector} tại {quarter}: {words}.",
+  "cycle_group_refusal": "THIẾU ĐẦU VÀO: cycle_group — nhóm chu kỳ {group} chưa có trong cấu hình (cycle_groups); không đoán nhóm. Nhóm đo được: {groups}.",
+  "cycle_group_label": "{name} ({mark})",
+  "cycle_group_note": "Nhóm chu kỳ tạm ({mark}): {name} — mã chưa có nhóm chu kỳ riêng, gán tạm theo nghiên cứu chu kỳ ngành, chờ chủ dự án duyệt; khung báo cáo và định giá không đổi."
+ }
+}

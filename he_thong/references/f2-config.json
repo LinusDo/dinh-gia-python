@@ -1,0 +1,26 @@
+{
+  "chat_xuc_tac": {
+    "_doc": "03/12/2026 (chủ dự án: sửa 5 lỗi F2, ô Chất xúc tác đang trống): thêm sự kiện doanh nghiệp từ su_kien.csv của bundle (lib/bundle.su_kien_write, bundle_version 7: FIIN.CORPORATEACTION_EVENT, công bố trong 365 ngày tới ngày dữ liệu) vào ô Chất xúc tác, sau các nhóm tin chất xúc tác của vai Tin (lib/su_kien.py, lib/f2_data._src_ti_risk). Một sự kiện được ghi khi có ngày sắp tới trong `ngay_toi` ngày sau ngày dữ liệu hoặc công bố trong `ngay_vua_cong_bo` ngày tới ngày dữ liệu; chỉ mã trong `loai`; mỗi câu có ngày công bố và nguồn. Không có sự kiện nào thì in `khong_co`. Bundle dựng trước bản 7 chưa có tệp: ô giữ như trước. PROVISIONAL · chờ chủ dự án xem bản chạy.",
+    "_doc_boi_canh": "Demo lớp bối cảnh 03/12/2026 (nhánh demo-boi-canh, PROVISIONAL): mã BOICANH = sự kiện sắp tới có ngày của thẻ bối cảnh; câu và nguồn do thẻ ghi (cột nguon của su_kien.csv).",
+    "bat": true,
+    "khong_co": "Chưa có sự kiện công bố trong 90 ngày tới",
+    "loai": [
+      "AGME",
+      "EGME",
+      "BALLOT",
+      "KQQY",
+      "KQCT",
+      "DIV",
+      "ISS",
+      "TS",
+      "MOVE",
+      "BOICANH"
+    ],
+    "ngay_toi": 90,
+    "ngay_vua_cong_bo": 30,
+    "nguon": "FiinGroup",
+    "tep": "su_kien.csv",
+    "toi_da": 4,
+    "trang_thai": "PROVISIONAL · 03/12/2026"
+  }
+}

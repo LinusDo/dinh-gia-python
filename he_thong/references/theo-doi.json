@@ -1,0 +1,12 @@
+{
+ "_doc": "Danh sách mã tạm theo dõi, không kết luận (người dùng 30/11/2026: áp dụng cho cả agent trên nền tảng lẫn chuyên viên). Mã trong `ma` không có nhãn thang 5 mức: nhãn là \"Tạm theo dõi\" (lib/label.py label_for, theo_doi), tiêu đề \"[MÃ] - Cập nhật nhanh\", giá mục tiêu và giá trị cơ bản vẫn tính và in nhưng là tham khảo, F2 có dòng \"Tạm theo dõi, không kết luận: <ly_do>\" dưới bảng khuyến nghị. `nhan` phải đúng chữ \"Tạm theo dõi\"; `tu_ngay` để ghi nhận, không lọc theo ngày dữ liệu. Thêm hay bỏ mã thì chỉ sửa tệp này.",
+ "_doc_phap_ly": "Chuyên viên xác nhận theo từng tin. Mỗi mã có danh sách mục ngay, tieu_de, nguoi_duyet và ngay_duyet (YYYY-MM-DD). Chỉ gỡ chặn khi mọi tin trong CSV của lượt đều đã được xác nhận.",
+ "xac_nhan_phap_ly": {},
+ "ma": {
+  "PNJ": {
+   "nhan": "Tạm theo dõi",
+   "ly_do": "doanh nghiệp có vấn đề cần theo dõi thêm",
+   "tu_ngay": "2026-11-30"
+  }
+ }
+}

@@ -1,0 +1,15 @@
+{
+  "description_vn": "Công ty mẹ có công ty con niêm yết (holding v1.0, owner 2026-12-03, spec docs/thiet_ke_cong_ty_me.md): dự phóng hợp nhất = Σ mô hình L1 của công ty con có dữ liệu + phần còn lại (công ty mẹ − công ty con) theo bình quân window_quarters quý. share = tỷ lệ sở hữu của công ty mẹ, nguồn owner / analyst. Công ty con thiếu dữ liệu nằm trong phần còn lại.",
+  "holdings": {
+    "VIC": {
+      "family": "nonfinancial",
+      "residual": {"method": "mean", "window_quarters": 8},
+      "subsidiaries": [
+        {"ticker": "VHM", "family": "real_estate", "share": 0.7168, "as_of": "2026-12-03", "source": "owner"},
+        {"ticker": "VPL", "family": "nonfinancial", "share": 0.8168, "as_of": "2026-12-03", "source": "owner"},
+        {"ticker": "VEF", "family": "nonfinancial", "share": 0.8332, "as_of": "2026-12-03", "source": "owner"},
+        {"ticker": "VNB", "family": "nonfinancial", "share": 0.6533, "as_of": "2026-12-03", "source": "owner"}
+      ]
+    }
+  }
+}

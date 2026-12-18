@@ -1,0 +1,112 @@
+diff --git a/quick_model/config/templates/bank/template.json b/quick_model/config/templates/bank/template.json
+index e2e2d19..40ab7cf 100644
+--- a/quick_model/config/templates/bank/template.json
++++ b/quick_model/config/templates/bank/template.json
+@@ -939,4 +939,5 @@
+       "yield_iea": {
+-        "stat": "wmean",
+-        "window": 5,
++        "stat": "latest",
++        "window": 1,
++        "max_age_quarters": 0,
+         "lambda": 1.0
+@@ -944,4 +945,5 @@
+       "cost_of_funds": {
+-        "stat": "wmean",
+-        "window": 5,
++        "stat": "latest",
++        "window": 1,
++        "max_age_quarters": 0,
+         "lambda": 1.0
+diff --git a/quick_model/families/bank/engine.py b/quick_model/families/bank/engine.py
+index df8c0e2..d757490 100644
+--- a/quick_model/families/bank/engine.py
++++ b/quick_model/families/bank/engine.py
+@@ -16,3 +16,3 @@ import pandas as pd
+ from quick_model import oneoff
+-from quick_model.engine.assumptions import AssumptionValue, Scenario, resolve
++from quick_model.engine.assumptions import OVERRIDE_SOURCES, AssumptionValue, Scenario, resolve
+ from quick_model.engine.validation import Issue, validate_inputs
+@@ -81,2 +81,10 @@ class BankEngine(PeriodEngine):
+                 memo = self.quarter_memo(h, scenario, plan)
++                for aid in ("loan_growth", "deposit_growth"):
++                    av = resolved[aid]
++                    override_years = av.basis.get("override_years")
++                    arrays[f"{aid}_from_previous_quarter"] = [
++                        av.source not in OVERRIDE_SOURCES
++                        or (override_years is not None and q[:4] not in override_years)
++                        for q in plan.quarters
++                    ] + [False] * len(plan.annual)
+                 engine_values = self.compute(scenario, plan.periods, arrays, q_open, memo, plan.q_origin)
+diff --git a/quick_model/families/bank/methods.py b/quick_model/families/bank/methods.py
+index 3736cd4..be3d235 100644
+--- a/quick_model/families/bank/methods.py
++++ b/quick_model/families/bank/methods.py
+@@ -39,2 +39,11 @@ def _prior(ctx: PeriodContext, line: str) -> float:
+ 
++def _growth_base(ctx: PeriodContext, assumption: str, line: str, label: str, codes: tuple) -> tuple:
++    """Mặc định quý nối số dư đầu quý bằng tăng trưởng năm quy đổi. Số nhập tay giữ nghĩa cùng kỳ."""
++    if ctx.at.get(f"{assumption}_from_previous_quarter"):
++        if ctx.at[assumption] < -1:
++            ctx.fail("CAL-03", None, line, f"Tăng trưởng {label} thấp hơn −100%, không tính được số dư cuối quý.")
++        return Driver("base", f"{label} đầu quý", "VND", ctx.bal[line], ("open", codes)), 0.25
++    return Driver("base", f"{label} cùng kỳ năm trước", "VND", _prior(ctx, line), ("close_mp", codes)), 1.0
++
++
+ # ================================================================ cho vay
+@@ -48,10 +57,10 @@ class LoanGrowth(Method):
+     def compute(self, ctx: PeriodContext) -> None:
+-        g, base, open_ = ctx.at["loan_growth"], _prior(ctx, "gross_loans"), ctx.bal["gross_loans"]
+-        ctx.new["gross_loans"] = base * (1 + g)
++        base, step = _growth_base(ctx, "loan_growth", "gross_loans", "Dư nợ cho vay KH", LOANS)
++        ctx.new["gross_loans"] = base.value * (1 + ctx.at["loan_growth"]) ** step
+         ctx.v["avg_loans"] = _avg(ctx, "gross_loans")
+-        ctx.trace("gross_loans", "Dư nợ cùng kỳ năm trước × (1 + tăng trưởng)", lambda d: d["base"] * (1 + d["g"]),
+-                  Driver("base", "Dư nợ cho vay KH cùng kỳ năm trước", "VND", base, ("close_mp", LOANS)),
+-                  ctx.a("loan_growth", "Tăng trưởng dư nợ", "ratio", ("metric", "loan_yoy"), key="g"))
++        factor = "(1 + tăng trưởng năm)^(1/4)" if step == 0.25 else "(1 + tăng trưởng cùng kỳ)"
++        ctx.trace("gross_loans", f"{base.label} × {factor}", lambda d: d["base"] * (1 + d["g"]) ** step,
++                  base, ctx.a("loan_growth", "Tăng trưởng dư nợ", "ratio", ("metric", "loan_yoy"), key="g"))
+         ctx.trace("avg_loans", "(Dư nợ đầu kỳ + cuối kỳ) / 2", lambda d: (d["o"] + d["c"]) / 2,
+-                  Driver("o", "Dư nợ đầu kỳ", "VND", open_, ("open", LOANS)),
++                  Driver("o", "Dư nợ đầu kỳ", "VND", ctx.bal["gross_loans"], ("open", LOANS)),
+                   Driver("c", "Dư nợ cuối kỳ", "VND", ctx.new["gross_loans"], ("close", LOANS), drill="gross_loans"))
+@@ -69,4 +78,4 @@ class DepositGrowthLdrCap(Method):
+         at, v, new = ctx.at, ctx.v, ctx.new
+-        open_ = _prior(ctx, "customer_deposits")
+-        by_growth = open_ * (1 + at["deposit_growth"])
++        base, step = _growth_base(ctx, "deposit_growth", "customer_deposits", "Tiền gửi KH", DEPOSITS)
++        by_growth = base.value * (1 + at["deposit_growth"]) ** step
+         cap, r = at["max_ldr"], at["valuable_papers_ratio"]
+@@ -81,5 +90,5 @@ class DepositGrowthLdrCap(Method):
+         new["valuable_papers"] = r * new["customer_deposits"]
+-        ctx.trace("customer_deposits", "Tiền gửi cùng kỳ năm trước × (1 + tăng trưởng) + phần nâng do trần LDR",
+-                  lambda d: d["base"] * (1 + d["g"]) + d["uplift"],
+-                  Driver("base", "Tiền gửi KH cùng kỳ năm trước", "VND", open_, ("close_mp", DEPOSITS)),
++        factor = "(1 + tăng trưởng năm)^(1/4)" if step == 0.25 else "(1 + tăng trưởng cùng kỳ)"
++        ctx.trace("customer_deposits", f"{base.label} × {factor} + phần nâng do trần LDR",
++                  lambda d: d["base"] * (1 + d["g"]) ** step + d["uplift"], base,
+                   ctx.a("deposit_growth", "Tăng trưởng tiền gửi KH", "ratio", ("metric", "deposit_yoy"), key="g"),
+diff --git a/quick_model/hybrid.py b/quick_model/hybrid.py
+index d8b00ba..a382520 100644
+--- a/quick_model/hybrid.py
++++ b/quick_model/hybrid.py
+@@ -115,3 +115,3 @@ def make_plan(h, origin: str, horizon: int) -> Plan:
+ 
+-QUARTER_STATS = {"ema", "ttm_momentum", "median", "mean", "wmean"}  # wmean (v2.7.4): trọng số tuyến tính, quý gần nhất cao nhất
++QUARTER_STATS = {"ema", "ttm_momentum", "median", "mean", "wmean", "latest"}  # wmean (v2.7.4): trọng số tuyến tính, quý gần nhất cao nhất
+ 
+@@ -321,3 +321,3 @@ def quarter_defaults(h, plan: Plan, tpl, family, annual: dict[str, AssumptionVal
+                 e = None
+-            elif short:
++            elif short or stat == "latest":
+                 e = chain[-1]
+@@ -348,3 +348,3 @@ def quarter_defaults(h, plan: Plan, tpl, family, annual: dict[str, AssumptionVal
+             per[q] = {"ema_q": e, "annual": y, "value": x, "lambda": lam_a if e is not None else 0.0}
+-            if x is not None:
++            if x is not None and stat != "latest":
+                 chain.append(x)
+@@ -356,2 +356,3 @@ def quarter_defaults(h, plan: Plan, tpl, family, annual: dict[str, AssumptionVal
+                 {"ttm_momentum": f"TTM {win} quý (Σ tử số / Σ mẫu số) + {float(st.get('phi', 0.25)):g} × (quý gần nhất − TTM)",
++                 "latest": "số quý liền trước",
+                  "median": f"trung vị {win} quý", "mean": f"bình quân {win} quý",

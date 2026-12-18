@@ -1,0 +1,10 @@
+{
+  "aigw_secret": "",
+  "aigw_url": "",
+  "bucket": "",
+  "fx": {
+    "enabled": false
+  },
+  "prefix": "",
+  "region": ""
+}

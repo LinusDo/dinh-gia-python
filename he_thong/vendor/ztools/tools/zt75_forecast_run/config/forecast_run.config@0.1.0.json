@@ -1,0 +1,153 @@
+{
+ "schema": "forecast_run.config@1",
+ "version": "0.1.0",
+ "status": "PROVISIONAL",
+ "note": "ZT-75 forecast_run (Z2, 16/11/2026): the Vietnamese fix hints of each answer problem, the retry block, the key projections reported and the standard valuation layer this tool writes (valuation_layer.result@1, strict form, owner decision 2026-11-10). The answer rules themselves (bounds, units, reason length, weights tolerance, menu) come from the pack, so the check is the one the model saw.",
+ "created_by": "forecast.run",
+ "key_metrics": [
+  "revenue",
+  "npat_parent",
+  "eps",
+  "bvps",
+  "roae",
+  "dps"
+ ],
+ "per_share_places": 2,
+ "hints": {
+  "unknown_key": "khóa '{key}' không thuộc câu trả lời; chỉ có drivers, valuation_params, methods",
+  "not_object": "{slot} phải là object {{\"value\": ..., \"reason\": \"...\"}}",
+  "unknown_driver": "driver '{id}' không có trong bảng DRIVER của gói; bỏ ô này hoặc dùng một id trong bảng",
+  "unknown_param": "tham số '{id}' không có trong bảng THAM SỐ; dùng một khóa trong bảng",
+  "value_invalid": "value '{raw}' không phải số; viết số thập phân dạng chuỗi, dấu chấm, ví dụ \"0.12\"",
+  "value_shape": "value là một số cho mọi năm, hoặc {{\"FY2026\": \"...\", ...}} theo năm dự phóng",
+  "period_unknown": "năm '{period}' không thuộc dự phóng {h0}–{h1}",
+  "unit_percent": "đơn vị {unit}: viết phân số (0.25 = 25%); '{raw}' có vẻ là phần trăm",
+  "out_of_bounds": "{value} ngoài cận [{lo}; {hi}] (đơn vị {unit}); chọn giá trị trong cận hoặc giải thích bằng driver khác",
+  "reason_missing": "thiếu reason: một câu {lo}–{hi} ký tự dựa trên số trong gói (ghi kỳ và số)",
+  "reason_length": "reason dài {n} ký tự; cần {lo}–{hi} ký tự",
+  "methods_shape": "methods là danh sách [{{\"method\": \"pe\", \"weight\": \"1\", \"reason\": \"...\"}}]",
+  "methods_missing": "cần ít nhất một phương pháp có trong thực đơn ({choices})",
+  "method_not_in_menu": "'{method}' không có trong thực đơn ngành; chọn trong: {choices}",
+  "method_unavailable": "'{method}' có trong thực đơn nhưng chưa chọn được: {why}",
+  "method_duplicate": "'{method}' ghi hai lần; mỗi phương pháp một dòng",
+  "weight_invalid": "weight '{raw}' phải là số trong (0; 1]",
+  "weights_sum": "tổng weight = {total}, phải bằng 1",
+  "param_needed": "{method} cần {need}: ghi valuation_params.{key} kèm lý do{default}",
+  "param_default": " (gói gợi ý {value}: {basis})",
+  "method_refused": "thư viện định giá từ chối {method}: {detail}; đổi phương pháp hoặc tham số",
+  "run_not_validated": "lần chạy chưa qua kiểm định ({reasons}); xem issues và sửa driver liên quan",
+  "fixed_param": "'{id}' cố định (config hoặc người gọi), model không được ghi; bỏ ô valuation_params.{id} (Ke, WACC do code dựng từ rf, beta, erp)",
+  "fixed_missing": "{method} cần {key} nhưng gói chưa có ({missing}); chọn phương pháp không cần Ke (ví dụ P/E, P/B)"
+ },
+ "retry": {
+  "header": "Câu trả lời chưa đạt. Sửa các ô dưới đây và trả lại JSON đầy đủ (drivers, valuation_params, methods); giữ nguyên các ô đã đạt.",
+  "line": "- {slot}: {hints}"
+ },
+ "layer": {
+  "schema": "valuation_layer.result@1",
+  "layer_id": "standard",
+  "layer_version": "forecast_run@0.1.0",
+  "visibility": "client",
+  "unit": "VND/share",
+  "file": "standard_layer.forecast_run.json",
+  "note": "PROVISIONAL: the standard layer in the strict contract of ZT-27 target_price (case 3, FA3): fa_price = the weighted value of the methods the model chose, computed by the forecast library on a validated run; ta_price and tp_12m are left blank with the codes below (ZT-27 composes them); case and weights null.",
+  "blanks": {
+   "ta_price": {
+    "code": "NOT_IN_LAYER",
+    "detail": "the forecast run has no technical price; the TA is given to the target price tool"
+   },
+   "tp_12m": {
+    "code": "TP_COMPOSED_BY_TARGET_PRICE",
+    "detail": "the 12-month price of this layer is composed by the target price tool from fa_price, the TA and the weights of its case"
+   }
+  },
+  "refusal_texts": {
+   "RUN_NOT_VALIDATED": "the forecast run is not validated (status draft): no fundamental price is published",
+   "METHOD_REFUSED": "a chosen valuation method was refused by the library: FA3 cannot be weighted",
+   "FA_NOT_POSITIVE": "the weighted value is 0 or less: not a price"
+  }
+ },
+ "markdown": {
+  "forecast_file": "forecast_run.forecast.md",
+  "client_file": "forecast_run.client.md",
+  "metric_order": [
+   "revenue",
+   "npat_parent",
+   "eps",
+   "bvps",
+   "roae",
+   "dps"
+  ],
+  "places": {
+   "bn": 1,
+   "vnd": 0
+  },
+  "metrics": {
+   "revenue": {
+    "label": "Doanh thu thuần (tỷ đồng)",
+    "format": "bn"
+   },
+   "npat_parent": {
+    "label": "LNST cổ đông mẹ (tỷ đồng)",
+    "format": "bn"
+   },
+   "eps": {
+    "label": "EPS (đồng)",
+    "format": "vnd"
+   },
+   "bvps": {
+    "label": "BVPS (đồng)",
+    "format": "vnd"
+   },
+   "roae": {
+    "label": "ROAE",
+    "format": "pct"
+   },
+   "dps": {
+    "label": "DPS (đồng)",
+    "format": "vnd"
+   }
+  },
+  "texts": {
+   "title": "# {ticker} — dự phóng và định giá (lớp chuẩn, PROVISIONAL)",
+   "intro": "Dữ liệu đến {day} · lần chạy `{run_id}` ({status}) · mô hình {model} · số dư đầu kỳ: {opening} · cổ phiếu {shares} triệu ({share_source}). Mọi số do code tính từ lần chạy này; model chỉ đặt giả định kèm lý do.",
+   "h_projection": "## Dự phóng theo năm",
+   "col_metric": "Chỉ tiêu",
+   "h_valuation": "## Định giá (FA3)",
+   "valuation_head": "| Phương pháp | Tỷ trọng | Giá trị (đồng/cp) | Bội số; cơ sở 12 tháng | Lý do |",
+   "refused": "từ chối ({code})",
+   "fa3": "FA3 = Σ tỷ trọng × giá trị = **{value} đồng/cp** (ngày định giá {date}).",
+   "fa3_missing": "FA3: không công bố ({why}).",
+   "h_assumptions": "## Giả định",
+   "drivers_head": "| Driver | Đơn vị | {years} | Nguồn | Lý do |",
+   "params_head": "| Tham số định giá | Giá trị | Nguồn | Lý do |",
+   "h_issues": "## Vấn đề của lần chạy",
+   "no_issues": "- không có",
+   "footer": "output_hash `{output_hash}` · bộ giả định `{aset}` · snapshot `{snap}`"
+  }
+ },
+ "client": {
+  "title": "# {ticker} — giá mục tiêu theo bộ quy tắc BC2T",
+  "intro": "Bản cho khách hàng: chỉ các trường `client_fields` của kết quả report2p.target_price (ZT-27), sao chép nguyên giá trị.",
+  "col_field": "Trường",
+  "col_value": "Giá trị",
+  "unit": "đồng/cp",
+  "labels": {
+   "ticker": "Mã",
+   "reference_date": "Ngày tham chiếu",
+   "as_of": "Dữ liệu đến",
+   "unit": "Đơn vị",
+   "horizon_months": "Kỳ hạn (tháng)",
+   "case": "Trường hợp",
+   "case_label": "Tên trường hợp",
+   "fa": "FA",
+   "ta": "TA",
+   "weights": "Tỷ trọng",
+   "formula": "Công thức",
+   "tp": "Giá mục tiêu 12 tháng",
+   "tp_reason": "Lý do khi trống"
+  },
+  "missing": "THIẾU ĐẦU VÀO: target_price — chạy report2p.target_price (ZT-27) theo bộ quy tắc BC2T rồi truyền target_price.json vào `target_price`.",
+  "source": "Nguồn: target_price.json (ZT-27), sha256 `{sha}`."
+ }
+}
