@@ -1,0 +1,19 @@
+{
+  "INCOME_STATEMENT": {
+    "id_column": "INCOME_STATEMENT_ID",
+    "metadata_columns": ["TICKER", "YEAR_REPORT", "LENGTH_REPORT", "LENGTH_SERIES", "START_DATE", "END_DATE", "PUBLIC_DATE", "SOURCE_NAME", "STATUS", "CREATE_DATE", "UPDATE_DATE"],
+    "item_columns": [
+      "ISB25", "ISB26", "ISB27", "ISB30", "ISB31", "ISB32", "ISB33", "ISB36", "ISB37", "ISB38",
+      "ISB39", "ISB40", "ISB41", "ISA16", "ISA19", "ISA20", "ISA21", "ISA22"
+    ]
+  },
+  "BALANCE_SHEET": {
+    "id_column": "BALANCE_SHEET_ID",
+    "metadata_columns": ["TICKER", "YEAR_REPORT", "LENGTH_REPORT", "LENGTH_SERIES", "START_DATE", "END_DATE", "PUBLIC_DATE", "SOURCE_NAME", "STATUS", "CREATE_DATE", "UPDATE_DATE"],
+    "item_columns": [
+      "BSA53", "BSA2", "BSB97", "BSB98", "BSB99", "BSB102", "BSB104", "BSB105", "BSB261", "BSB106",
+      "BSA43", "BSA29", "BSA40", "BSB110", "BSA96", "BSB111", "BSB112", "BSB113", "BSB114", "BSB115",
+      "BSB116", "BSB117", "BSA78", "BSA90", "BSA210", "BSA95"
+    ]
+  }
+}

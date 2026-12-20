@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "acbs-dinh-gia"
-version = "2.3.0"
+version = "3.1.0"
 requires-python = ">=3.11"
 dynamic = ["dependencies"]
 
@@ -15,7 +15,7 @@ dependencies = {file = ["requirements.txt"]}
 include = ["acbs_dinh_gia*"]
 
 [tool.setuptools.package-data]
-acbs_dinh_gia = ["*.json"]
+acbs_dinh_gia = ["du_phong/cau_hinh/*.json", "loi/*.json", "mau/*.zip", "mau/*.csv"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

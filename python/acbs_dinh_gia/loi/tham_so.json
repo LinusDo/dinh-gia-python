@@ -1,0 +1,66 @@
+{
+  "P": {
+    "nam": 5,
+    "phien_toi_thieu": 250,
+    "nam_du_phong": 5,
+    "tre_quy": 30,
+    "tre_nam": 30,
+    "do_doc": 5,
+    "du_phien": 55,
+    "so_tuan": 52,
+    "toi_thieu": 20,
+    "san": -0.1,
+    "tran": 0.25,
+    "thieu": 0.11,
+    "rf": 0.0395,
+    "erp": 0.0813,
+    "gia_min": 0.2,
+    "gia_max": 3.0,
+    "nam_dau": 2012,
+    "he_so_mad": 1.4826,
+    "nguong_z": 3.5,
+    "nguong_std": 0.5,
+    "he_so_nang": 0.5
+  },
+  "von_gop_moi": {
+    "bat": true,
+    "dung_sai_co_phieu": 0.001,
+    "gia_toi_da_tren_thi_gia": 1,
+    "gia_toi_thieu": 0,
+    "menh_gia": 10000,
+    "nguong_von": 0.005
+  },
+  "bat_dong_san": {
+    "san_so_voi_hien_tai": 0.9
+  },
+  "fa_du_phong": {
+    "han_ty_so": 14,
+    "nam_toi_thieu": 1,
+    "nhom": {
+      "Bán lẻ": ["DGW", "FPT", "FRT", "HHS", "MWG", "PET", "PNJ"],
+      "Bảo hiểm": ["BVH"],
+      "Bất động sản": ["BCM", "HDC", "IDC", "IJC", "KBC", "KDH", "NLG", "SIP", "SZC", "TAL", "TCH", "VGC", "VHM", "VIC", "VPI", "VPL", "VRE"],
+      "Cao su": ["DPR", "GVR", "PHR"],
+      "Chứng khoán": ["BSI", "CTS", "FTS", "HCM", "MBS", "ORS", "SHS", "SSI", "TCX", "VCI", "VCK", "VDS", "VFS", "VIX", "VND", "VPX"],
+      "Công nghệ": ["CMG", "ELC"],
+      "Dầu khí": ["BSR", "GAS", "PLX", "PVD", "PVS", "PVT"],
+      "Dệt may": ["TCM", "TNG"],
+      "Giấy": ["DHC"],
+      "Hàng không": ["VJC"],
+      "Kim loại": ["HPG", "HSG", "VGS"],
+      "Logistics": ["GMD", "HAH", "SCS", "VOS", "VSC", "VTP"],
+      "Ngân hàng": ["BID", "CTG", "EIB", "EVF", "HDB", "LPB", "MBB", "MSB", "NAB", "OCB", "SHB", "SSB", "STB", "TCB", "TPB", "VCB", "VIB", "VPB"],
+      "Nhựa": ["AAA", "BMP", "NTP", "VTZ"],
+      "Phân bón & hóa chất": ["BFC", "CSV", "DCM", "DPM"],
+      "Thủy sản": ["VHC"],
+      "Thực phẩm & đồ uống": ["DBC", "HAG", "MCH", "NAF", "PAN", "SAB", "TLG", "VNM"],
+      "Tập đoàn đa ngành": ["GEX", "MSN"],
+      "Xây dựng & Vật liệu": ["CII", "CTD", "CTI", "CTR", "DPG", "GEE", "GEL", "HHV", "PC1", "VCG"],
+      "Điện": ["HDG", "NT2", "POW", "REE"],
+      "Đường": ["SBT"]
+    },
+    "phan_vi": [0.1, 0.9],
+    "tre_nam": 30,
+    "tre_quy": 30
+  }
+}

@@ -1,5 +1,1 @@
-"""Dự phóng và định giá."""
-
-from .cau_hinh import VERSION as __version__
-
-__all__ = ["__version__"]
+"""Từ báo cáo tài chính và giá theo ngày, tính FA, TA và LNST công ty mẹ năm sau."""

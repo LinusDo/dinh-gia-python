@@ -1,0 +1,25 @@
+{
+  "INCOME_STATEMENT": {
+    "id_column": "INCOME_STATEMENT_ID",
+    "metadata_columns": ["TICKER", "YEAR_REPORT", "LENGTH_REPORT", "LENGTH_SERIES", "START_DATE", "END_DATE", "PUBLIC_DATE", "SOURCE_NAME", "STATUS", "CREATE_DATE", "UPDATE_DATE"],
+    "item_columns": ["ISA3", "ISA4", "ISA5", "ISA6", "ISA7", "ISA8", "ISA102", "ISA9", "ISA10", "ISA11", "ISA14", "ISA16", "ISA19", "ISA20", "ISA21", "ISA22"]
+  },
+  "BALANCE_SHEET": {
+    "id_column": "BALANCE_SHEET_ID",
+    "metadata_columns": ["TICKER", "YEAR_REPORT", "LENGTH_REPORT", "LENGTH_SERIES", "START_DATE", "END_DATE", "PUBLIC_DATE", "SOURCE_NAME", "STATUS", "CREATE_DATE", "UPDATE_DATE"],
+    "item_columns": [
+      "BSA1", "BSA2", "BSA5", "BSA8", "BSA9", "BSA10", "BSA15", "BSA16", "BSA18", "BSA23",
+      "BSA24", "BSA29", "BSA31", "BSA34", "BSA37", "BSA40", "BSA163", "BSA43", "BSA48", "BSA49",
+      "BSA53", "BSA55", "BSA57", "BSA58", "BSA56", "BSA66", "BSA67", "BSA170", "BSA71", "BSA78",
+      "BSA90", "BSA210", "BSA95", "BSA96", "BSA290", "BSA294"
+    ]
+  },
+  "CASH_FLOW": {
+    "id_column": "CASH_FLOW_ID",
+    "metadata_columns": ["TICKER", "YEAR_REPORT", "LENGTH_REPORT", "LENGTH_SERIES", "START_DATE", "END_DATE", "PUBLIC_DATE", "SOURCE_NAME", "STATUS", "CREATE_DATE", "UPDATE_DATE"],
+    "item_columns": [
+      "CFA1", "CFA2", "CFA10", "CFA11", "CFA12", "CFA15", "CFA17", "CFA18", "CFA19", "CFA26",
+      "CFA27", "CFA29", "CFA30", "CFA32", "CFA34", "CFA35", "CFA36", "CFA37", "CFA38"
+    ]
+  }
+}

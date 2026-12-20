@@ -1,0 +1,78 @@
+{
+  "ticker_family": {"VIC": "nonfinancial"},
+  "spec": {
+    "revenue_yoy_growth": {
+      "unit": "ratio",
+      "range": [-1.0, null],
+      "type": "history",
+      "metric": "revenue_yoy",
+      "stat": "signal_growth",
+      "weights": [0.5, 0.5],
+      "components": [
+        {
+          "form": "log",
+          "const": -0.0321,
+          "signals": {
+            "re_adv_change": {
+              "coef": 0.4937,
+              "clip": [-0.549, 0.8942]
+            },
+            "re_inventory_growth": {
+              "coef": 0.2376,
+              "clip": [-1.0022, 1.054]
+            },
+            "re_revenue_vs_mean3": {
+              "coef": -0.241,
+              "clip": [-1.0721, 0.6472]
+            }
+          },
+          "clip_growth": [-1.1801, 1.2108]
+        },
+        {
+          "form": "ratio",
+          "const": 1.2073,
+          "signals": {
+            "re_adv_change": {
+              "coef": 0.6748,
+              "clip": [-0.8219, 2.3057]
+            },
+            "re_inventory_growth": {
+              "coef": 0.1453,
+              "clip": [-1.613, 1.8867]
+            },
+            "re_revenue_vs_mean3": {
+              "coef": -0.485,
+              "clip": [-1.636, 0.7865]
+            }
+          },
+          "clip_growth": [0.136, 6.6309]
+        }
+      ],
+      "later": {"form": "log", "const": -0.0097, "signals": {"re_revenue_vs_mean3": {"coef": -0.281, "clip": [-1.6015, 0.7877]}}, "clip_growth": [-1.8011, 1.8937]}
+    },
+    "gross_margin": {"unit": "ratio", "range": [null, 1.0], "type": "history", "metric": "gross_margin", "stat": "wavg_decay", "window_years": 5, "decay": 0.5}
+  },
+  "quarter": {
+    "revenue_components": {"builder": "ttm_signal", "assumption": "revenue_yoy_growth"},
+    "quarter_stats": {
+      "interest_rate": {"stat": "mean", "window": 1, "lambda": 1.0, "max_age_quarters": 4},
+      "gross_margin": {"stat": "ttm_momentum", "window": 12, "phi": 0.0, "lambda": 1.0},
+      "financial_income_run_rate": {"stat": "mean", "window": 4},
+      "jv_associates_run_rate": {"stat": "mean", "window": 4},
+      "minority_share": {"stat": "ttm_momentum", "window": 4, "phi": 0.0, "lambda": 1.0, "pair": "minority_profit"}
+    },
+    "anchor": {
+      "weight": 0.75,
+      "year_decay": [1.0, 0.5, 0.25],
+      "assumptions": {
+        "selling_expense_ratio": "same_quarter",
+        "admin_expense_ratio": "same_quarter",
+        "other_financial_expense_ratio": "same_quarter",
+        "financial_income_run_rate": "same_quarter",
+        "jv_associates_run_rate": "same_quarter"
+      },
+      "weight_by": "horizon",
+      "den_weighted": true
+    }
+  }
+}

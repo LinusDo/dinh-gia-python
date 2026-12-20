@@ -1,8 +1,7 @@
-"""Gộp các câu đọc có cùng tập cột và tách dữ liệu theo mã."""
+"""Gộp truy vấn FIIN theo tập cột và tách kết quả theo mã cho từng tiến trình."""
 
 from collections import defaultdict
 from pathlib import Path
-from threading import Lock
 import json
 import hashlib
 import logging
@@ -10,22 +9,7 @@ import re
 
 from .nguon import hop_le
 
-CHUNG = (
-    "index",
-    "index_volume",
-    "icb_names",
-    "commodity_codes",
-    "commodity_monthly",
-    "dl_don_gia",
-    "dl_duoc",
-    "dl_thuong_mai",
-    "dl_oni",
-    "dl_thi_truong",
-    "dl_nh",
-    "dl_ck",
-    "dl_bh",
-    "dl_bds",
-)
+CHUNG = ("index",)
 RIENG = (
     "organization",
     "general",
@@ -65,7 +49,7 @@ def tep(root, sql):
 
 
 def doc_truoc(query, day, names, root):
-    from .luong import bundle
+    from .loi import fiin as bundle
 
     recipes = {ma: bundle.recipes(ma, day, int(day[:4]) - 11) for ma in names}
     first = recipes[names[0]]
@@ -108,39 +92,3 @@ def da_doc(query, root):
         return query(sql, **kw)
 
     return get
-
-
-class Do:
-    """Đếm cả truy vấn lỗi. Không gán 0 byte cho job thiếu thống kê."""
-
-    def __init__(self, client):
-        self.client = client
-        self.jobs = []
-        self.lock = Lock()
-
-    def __getattr__(self, key):
-        return getattr(self.client, key)
-
-    def query(self, *args, **kw):
-        job = None
-        try:
-            job = self.client.query(*args, **kw)
-            return job
-        finally:
-            with self.lock:
-                self.jobs.append(job)
-
-    def so(self):
-        sizes = [getattr(j, "total_bytes_processed", None) for j in self.jobs]
-        return len(sizes), sum(v or 0 for v in sizes), sizes.count(None)
-
-
-def thong_ke(do, parts):
-    count, size, unknown = map(sum, zip(do.so(), *parts))
-    logging.info(
-        "BigQuery đã gửi %d câu, quét %d byte đã ghi nhận, %d câu thiếu thống kê",
-        count,
-        size,
-        unknown,
-    )
-    return count, size, unknown

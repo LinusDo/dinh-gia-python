@@ -1,0 +1,18 @@
+{
+  "FPT": {
+    "sector_key": "retail"
+  },
+  "CMG": {
+    "sector_key": "retail"
+  },
+  "ELC": {
+    "sector_key": "retail"
+  },
+  "VJC": {
+    "sector_key": "retail"
+  },
+  "VPL": {
+    "sector_key": "realestate",
+    "gom_nganh": "realestate"
+  }
+}

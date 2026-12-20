@@ -4,8 +4,3 @@
 !acbs_dinh_gia/**
 **/__pycache__
 **/*.pyc
-
-!he_thong/
-!he_thong/**
-**/__pycache__
-**/*.pyc

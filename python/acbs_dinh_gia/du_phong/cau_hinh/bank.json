@@ -1,0 +1,51 @@
+{
+  "spec": {
+    "loan_growth": {"unit": "ratio", "range": [-1.0, null], "type": "history", "metric": "loan_yoy", "stat": "ema_decay", "target": 0.15, "target_year": 3},
+    "deposit_growth": {"unit": "ratio", "range": [-1.0, null], "type": "history", "metric": "deposit_yoy", "stat": "ema_decay", "target": 0.13, "target_year": 3},
+    "max_ldr": {"unit": "ratio", "range": [0.0, null], "type": "history", "metric": "ldr", "stat": "max", "window_years": 3},
+    "valuable_papers_ratio": {"unit": "ratio", "range": [0.0, null], "type": "history", "metric": "valuable_papers_ratio", "stat": "ema"},
+    "sbv_reserve_ratio": {"unit": "ratio", "range": [0.0, 1.0], "type": "explicit", "value": 0.03},
+    "cash_to_deposits": {"unit": "ratio", "range": [0.0, null], "type": "history", "metric": "cash_to_deposits", "stat": "ema"},
+    "inv_securities_growth": {"unit": "ratio", "range": [-1.0, null], "type": "history", "metric": "inv_securities_yoy", "stat": "ema_cap_by", "cap_by": "deposit_growth"},
+    "credit_cost": {"unit": "ratio_annual", "range": [null, null], "type": "history", "metric": "credit_cost", "stat": "converge"},
+    "yield_iea": {"unit": "ratio_annual", "range": [0.0, 1.0], "type": "history", "metric": "yield_iea", "stat": "latest"},
+    "cost_of_funds": {"unit": "ratio_annual", "range": [0.0, 1.0], "type": "history", "metric": "cost_of_funds", "stat": "latest"},
+    "fee_to_loans": {"unit": "ratio_annual", "range": [null, null], "type": "history", "metric": "fee_to_loans", "stat": "ema_rolling"},
+    "other_income_run_rate": {"unit": "VND_per_year", "range": [null, null], "type": "history", "metric": "other_income_run_rate", "stat": "mean", "window_years": 2},
+    "cir": {"unit": "ratio", "range": [0.0, null], "type": "history", "metric": "cir", "stat": "latest"},
+    "other_assets_to_loans": {"unit": "ratio", "range": [0.0, null], "type": "history", "metric": "other_assets_to_loans", "stat": "ema"},
+    "other_liab_to_deposits": {"unit": "ratio", "range": [0.0, null], "type": "history", "metric": "other_liab_to_deposits", "stat": "ema"},
+    "effective_tax_rate": {"unit": "ratio", "range": [0.0, 1.0], "type": "history", "metric": "effective_tax_rate", "stat": "median"},
+    "minority_share": {"unit": "ratio", "range": [-1.0, 1.0], "type": "history", "metric": "minority_share", "stat": "median"},
+    "cash_dividend_payout": {"unit": "ratio", "range": [0.0, null], "type": "explicit", "value": 0.0},
+    "share_issue_proceeds": {"unit": "VND", "range": [0.0, null], "type": "explicit", "value": 0.0},
+    "min_interbank_assets_ratio": {"unit": "ratio", "range": [0.0, null], "type": "history", "metric": "interbank_assets_to_deposits", "stat": "min"},
+    "max_interbank_liab_to_assets": {"unit": "ratio", "range": [0.0, 0.95], "type": "history", "metric": "interbank_liab_to_assets", "stat": "max"}
+  },
+  "quarter": {
+    "lambda": 0.65,
+    "ema_span_quarters": 8,
+    "annual_only": ["effective_tax_rate", "cash_dividend_payout", "max_ldr", "min_interbank_assets_ratio", "max_interbank_liab_to_assets", "sbv_reserve_ratio"],
+    "targets": {
+      "cir": {"kind": "rate", "num": "-opex", "base": {"flow": ["toi"]}},
+      "minority_share": {"kind": "rate", "num": "npat_minority", "base": {"flow": ["npat"]}}
+    },
+    "caps": {"inv_securities_growth": "deposit_growth"},
+    "quarter_only": ["yield_iea", "cost_of_funds", "other_income_run_rate"],
+    "quarter_stats": {
+      "yield_iea": {"stat": "wmean", "window": 5, "lambda": 1.0},
+      "cost_of_funds": {"stat": "wmean", "window": 5, "lambda": 1.0},
+      "fee_to_loans": {"stat": "wmean", "window": 5, "lambda": 1.0},
+      "credit_cost": {"stat": "mean", "window": 4, "lambda": 0.65},
+      "cir": {"stat": "mean", "window": 4, "lambda": 1.0},
+      "other_income_run_rate": {"stat": "mean", "window": 8}
+    },
+    "handoff": {
+      "hold_years": 1,
+      "fade_years": 4,
+      "stock_growth": {"loan_growth": "gross_loans", "deposit_growth": "customer_deposits", "inv_securities_growth": "investment_securities"}
+    }
+  },
+  "one_off": {"auto_current": false, "auto_history": false},
+  "paths": {"fade_years": 4, "anchor_window_years": 10, "ema_span_years": 5}
+}

@@ -1,0 +1,140 @@
+{
+  "scope": {"min_before": 4, "max_after": 4, "minority_min_share": 0.05, "minority_ratio": 0.25, "jv_min_share": 0.1, "jv_ratio": 3.0},
+  "spec": {
+    "revenue_yoy_growth": {
+      "unit": "ratio",
+      "range": [-1.0, null],
+      "type": "history",
+      "metric": "revenue_yoy",
+      "stat": "converge",
+      "anchor": {"assumption": "long_run_growth"},
+      "fade_years": 5
+    },
+    "long_run_growth": {"unit": "ratio", "range": [-1.0, null], "optional": true, "type": "history", "metric": "revenue_yoy", "stat": "ema", "cap": 0.08},
+    "gross_margin": {"unit": "ratio", "range": [null, 1.0], "type": "history", "metric": "gross_margin", "stat": "converge"},
+    "selling_expense_ratio": {
+      "unit": "ratio",
+      "range": [0.0, null],
+      "type": "cost_structure",
+      "expense_metric": "selling_expense_amount",
+      "ratio_metric": "selling_expense_ratio",
+      "part": "variable"
+    },
+    "selling_fixed_cost": {
+      "unit": "VND",
+      "range": [0.0, null],
+      "type": "cost_structure",
+      "expense_metric": "selling_expense_amount",
+      "ratio_metric": "selling_expense_ratio",
+      "part": "fixed"
+    },
+    "admin_expense_ratio": {
+      "unit": "ratio",
+      "range": [0.0, null],
+      "type": "cost_structure",
+      "expense_metric": "admin_expense_amount",
+      "ratio_metric": "admin_expense_ratio",
+      "part": "variable"
+    },
+    "admin_fixed_cost": {
+      "unit": "VND",
+      "range": [0.0, null],
+      "type": "cost_structure",
+      "expense_metric": "admin_expense_amount",
+      "ratio_metric": "admin_expense_ratio",
+      "part": "fixed"
+    },
+    "fixed_cost_growth": {"unit": "ratio_annual", "range": [-0.5, 1.0], "type": "explicit", "value": 0.1},
+    "dso_days": {"unit": "days", "range": [0.0, null], "type": "history", "metric": "dso_days", "stat": "converge"},
+    "dio_days": {"unit": "days", "range": [0.0, null], "type": "history", "metric": "dio_days", "stat": "converge"},
+    "dpo_days": {"unit": "days", "range": [0.0, null], "type": "history", "metric": "dpo_days", "stat": "converge"},
+    "capex_to_revenue": {"unit": "ratio", "range": [0.0, null], "type": "history", "metric": "capex_to_revenue", "stat": "converge", "floor": 0.0},
+    "depreciation_rate": {"unit": "ratio_annual", "range": [0.0, 1.0], "type": "history", "metric": "depreciation_rate", "stat": "median"},
+    "interest_rate": {"unit": "ratio_annual", "range": [0.0, 1.0], "type": "history", "metric": "interest_rate_avg", "stat": "latest", "if_no_history": {"value": 0.0}},
+    "min_cash_ratio": {"unit": "ratio", "range": [0.0, null], "type": "history", "metric": "cash_to_revenue", "stat": "min"},
+    "auto_st_share": {"unit": "ratio", "range": [0.0, 1.0], "type": "history", "metric": "st_debt_share", "stat": "latest", "if_no_history": {"value": 1.0}},
+    "max_debt_to_assets": {"unit": "ratio", "range": [0.0, 0.95], "type": "history", "metric": "debt_to_assets", "stat": "max"},
+    "financial_income_run_rate": {"unit": "VND_per_year", "range": [null, null], "type": "history", "metric": "financial_income_run_rate", "stat": "latest"},
+    "other_financial_expense_ratio": {"unit": "ratio", "range": [null, null], "type": "history", "metric": "other_financial_expense_ratio", "stat": "converge"},
+    "jv_associates_run_rate": {"unit": "VND_per_year", "range": [null, null], "type": "history", "metric": "jv_associates_run_rate", "stat": "latest"},
+    "other_profit": {"unit": "VND", "range": [null, null], "type": "explicit", "value": 0.0},
+    "effective_tax_rate": {"unit": "ratio", "range": [0.0, 1.0], "type": "history", "metric": "effective_tax_rate", "stat": "median"},
+    "minority_share": {"unit": "ratio", "range": [-1.0, 1.0], "type": "history", "metric": "minority_share", "stat": "median"},
+    "cash_dividend_payout": {"unit": "ratio", "range": [0.0, null], "type": "explicit", "value": 0.0},
+    "share_issue_proceeds": {"unit": "VND", "range": [0.0, null], "type": "explicit", "value": 0.0}
+  },
+  "quarter": {
+    "lambda": 0.65,
+    "ema_span_quarters": 8,
+    "annual_only": ["cash_dividend_payout", "capex_to_revenue", "depreciation_rate", "long_run_growth", "min_cash_ratio", "max_debt_to_assets", "auto_st_share"],
+    "targets": {
+      "revenue_yoy_growth": {"kind": "flow_growth", "line": "net_revenue"},
+      "gross_margin": {"kind": "rate", "num": "gross_profit", "base": {"flow": ["net_revenue"]}},
+      "selling_expense_ratio": {"kind": "rate", "num": "-selling_expense", "base": {"flow": ["net_revenue"]}, "fixed": "selling_fixed_cost", "fixed_growth": "fixed_cost_growth"},
+      "admin_expense_ratio": {"kind": "rate", "num": "-admin_expense", "base": {"flow": ["net_revenue"]}, "fixed": "admin_fixed_cost", "fixed_growth": "fixed_cost_growth"},
+      "dso_days": {"kind": "days", "balance": "trade_receivables", "flow": "net_revenue"},
+      "dio_days": {"kind": "days", "balance": "inventories", "flow": "-cogs"},
+      "dpo_days": {"kind": "days", "balance": "trade_payables", "flow": "-cogs"},
+      "other_financial_expense_ratio": {"kind": "rate", "num": "-other_financial_expense", "base": {"flow": ["net_revenue"]}},
+      "effective_tax_rate": {"kind": "rate", "num": "-income_tax", "base": {"flow": ["pbt"]}},
+      "minority_share": {"kind": "rate", "num": "npat_minority", "base": {"flow": ["npat"]}},
+      "other_profit": {"kind": "amount", "line": "other_profit"},
+      "financial_income_run_rate": {"kind": "run_rate", "line": "financial_income"},
+      "jv_associates_run_rate": {"kind": "run_rate", "line": "jv_associates"}
+    },
+    "revenue_components": {
+      "assumption": "revenue_yoy_growth",
+      "code": "ISA3",
+      "weights": {"qoq": 0.5, "yoy": 0.15, "year": 0.35},
+      "level_quarters": 2,
+      "ema_span_quarters": 8,
+      "seasonal_span_years": 5,
+      "seasonal_window_years": 10,
+      "max_to_avg4": 1.5,
+      "seasonal_shrink": 0.6
+    },
+    "weighted_ema": true,
+    "quarter_only": ["financial_income_run_rate", "jv_associates_run_rate", "minority_share"],
+    "quarter_stats": {
+      "interest_rate": {"stat": "mean", "window": 1, "lambda": 1.0, "max_age_quarters": 4},
+      "gross_margin": {"stat": "ttm_momentum", "window": 4, "phi": 0.25, "lambda": 1.0, "momentum_by_den": true},
+      "financial_income_run_rate": {"stat": "mean", "window": 4},
+      "jv_associates_run_rate": {"stat": "mean", "window": 4},
+      "minority_share": {"stat": "ttm_momentum", "window": 4, "phi": 0.0, "lambda": 1.0, "pair": "minority_profit"},
+      "effective_tax_rate": {"stat": "ttm_momentum", "window": 4, "phi": 0.0, "lambda": 1.0, "pair": "tax_pbt", "range_fallback": true},
+      "other_profit": {"stat": "recurring_mean", "window": 8, "min_positive": 6, "min_share": 0.1, "pair": "other_profit_pbt", "level_quarters": 2, "max_to_avg4": 1.5}
+    },
+    "anchor": {
+      "weight": 0.75,
+      "year_decay": [1.0, 0.5, 0.25],
+      "assumptions": {
+        "revenue_yoy_growth": "zero",
+        "gross_margin": "same_quarter",
+        "selling_expense_ratio": "same_quarter",
+        "admin_expense_ratio": "same_quarter",
+        "other_financial_expense_ratio": "same_quarter",
+        "financial_income_run_rate": "same_quarter",
+        "jv_associates_run_rate": "same_quarter"
+      },
+      "weight_by": "horizon",
+      "den_weighted": true
+    },
+    "handoff": {"hold_years": 1, "fade_years": 4}
+  },
+  "one_off": {
+    "window": 12,
+    "min_obs": 8,
+    "threshold": 3.0,
+    "materiality_to_revenue": 0.005,
+    "lines": {
+      "financial_income": {"codes": ["+ISA6"], "rule": "isolated_spike", "base": 8, "spike_ratio": 5.0, "revert_ratio": 2.0, "latest_cap": 5.0},
+      "other_financial_expense": {"codes": ["+ISA7", "-ISA8"]},
+      "jv_associates": {"codes": ["+ISA102"], "rule": "isolated_spike", "base": 8, "spike_ratio": 5.0, "revert_ratio": 2.0, "latest_cap": 5.0},
+      "other_profit": {"codes": ["+ISA14"]}
+    },
+    "history_years": 9,
+    "auto_history": true,
+    "auto_current": true
+  },
+  "paths": {"fade_years": 4, "anchor_window_years": 10, "cost_structure_window_years": 8, "cost_structure_min_obs": 4, "ema_span_years": 5}
+}

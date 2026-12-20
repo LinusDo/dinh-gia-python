@@ -1,0 +1,62 @@
+{
+  "data": {
+    "max_sessions": 750,
+    "compare_decimals": 9
+  },
+  "indicators": {
+    "atr_period": 14
+  },
+  "zones": {
+    "pivot": {
+      "left": 2,
+      "right": 2,
+      "left_inclusive": true,
+      "right_inclusive": false,
+      "confirmation_sessions": 2
+    },
+    "windows": [
+      20,
+      60,
+      120,
+      250,
+      null
+    ],
+    "expand_until_found": [
+      "kc1",
+      "ht1",
+      "kc2",
+      "ht2"
+    ],
+    "half_width_atr": 0.25,
+    "same_type_merge_max_span_atr": 0.5,
+    "weak_min_touches": 2,
+    "ma_half_width_atr": 0.25,
+    "ma_sets": {
+      "short": [
+        20,
+        50,
+        100,
+        200
+      ],
+      "long": [
+        50,
+        100,
+        200
+      ]
+    },
+    "global_merge": {
+      "max_gap_atr": 0.5,
+      "max_width_atr": 1.0
+    },
+    "selection": {
+      "current_window": 20,
+      "kc2_min_gap_atr": 1.0,
+      "ht2_min_gap_atr": 1.0
+    }
+  },
+  "projection": {
+    "lookback_sessions": 60,
+    "base_sessions": 20,
+    "half_width_atr": 0.25
+  }
+}
