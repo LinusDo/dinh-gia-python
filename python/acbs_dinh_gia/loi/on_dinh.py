@@ -23,7 +23,20 @@ def lich_su():
     return dg.read_json(ROOT / "loi/lich-su-tin-hieu.json")
 
 
+@lru_cache(maxsize=1)
+def _boi_thang():
+    """P/E, P/B cuối tháng của mã mà chuỗi ngày thiếu phiên cuối tháng (SBT thiếu 28/04/2023 và 26/04/2024). Ngoài kỳ của bảng thì dùng chuỗi ngày."""
+    return dg.read_json(ROOT / "loi/boi-thang.json")
+
+
 def _dao_dong(snap, q, cfg):
+    # Bảng cuối tháng (cùng số với dashboard) chỉ dùng cho điều kiện dao động.
+    den = luat.thang_cuoi_quy(q).replace("-", "")
+    thang = _boi_thang().get(snap.get("ticker"), {})
+    if den in thang and den < snap["data_as_of"][:7].replace("-", ""):
+        mau = [v for k, v in sorted(thang.items()) if k <= den]
+        return luat.ti_le_dao_dong(mau[-cfg["doi_nhieu"]["so_thang"]:], cfg)
+    # Các mã/kỳ ngoài phạm vi bảng chung vẫn đọc chuỗi ngày như trước.
     ngay = {}
     for ten in ("valuation_history", "valuation_daily"):
         for r in dg.rows(snap["bundle_dir"] / (ten + ".csv")):

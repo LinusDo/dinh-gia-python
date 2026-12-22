@@ -40,6 +40,11 @@ def co_ban(snap, query):
         except ThieuDuLieu:
             pass
         if model:
+            from .chan import tu_bang
+            muc = tu_bang(model["quarterly"]) if model.get("quarterly") else None
+            if muc and muc["chan"]:
+                snap["chan_du_phong"] = muc
+                return None, None
             year = f"{int(day[:4]) + 1} F"
             lnst = dg.num(co_phieu.series(model["annual"], "npat_parent").get(year))
             snap["lnst_thieu"] = lnst is None

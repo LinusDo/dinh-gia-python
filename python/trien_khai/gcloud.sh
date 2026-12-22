@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 DATASET=${DATASET:-acbs_dinh_gia}
 NGUON=${NGUON:-data-prod-cura.FIIN}
 DICH="$DU_AN.$DATASET"
-BAN=${BAN:-3.4.2}
+BAN=${BAN:-3.4.3}
 KHO=${KHO:-acbs}
 JOB=${JOB:-acbs-dinh-gia}
 IMAGE="$VUNG-docker.pkg.dev/$DU_AN/$KHO/$JOB:$BAN"

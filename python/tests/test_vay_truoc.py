@@ -277,7 +277,12 @@ def chay_that(mau117):
         # VIC chạy trực tiếp: bài này kiểm nguồn tiền trên bảng cân đối dự phóng, mà cách công ty mẹ để trống bảng này.
         mp.setattr(cong_ty_me, "khai_bao", lambda ma: None)
         for ma in MA_THIEU_TIEN:
-            assert tac_vu.tinh_ma((ma, NGAY, root, proof, None, None))["trang_thai"] == "ok", ma
+            row = tac_vu.tinh_ma((ma, NGAY, root, proof, None, None))
+            if ma == "HHS":
+                assert row["trang_thai"] == "thieu_fa"
+                assert row["fa"] is None and row["lnst_me_du_phong"] is None and row["ta"] > 0
+            else:
+                assert row["trang_thai"] == "ok", ma
     return ghi, mat, bang
 
 

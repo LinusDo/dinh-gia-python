@@ -1,6 +1,6 @@
 # FA, TA và dự phóng năm sau
 
-**Bản 3.4.2 · 22/12/2026.** Đây là bản để IT triển khai. Công thức theo bản đang chạy trên nền tảng phân tích, xem [Đối chiếu với nền tảng và dashboard](#đối-chiếu-với-nền-tảng-và-dashboard).
+**Bản 3.4.3 · 22/12/2026.** Đây là bản để IT triển khai. Công thức theo bản đang chạy trên nền tảng phân tích, xem [Đối chiếu với nền tảng và dashboard](#đối-chiếu-với-nền-tảng-và-dashboard).
 
 ## Bắt đầu nhanh
 
@@ -218,11 +218,10 @@ So trên dữ liệu ngày 08/12/2026.
 | NLG | 40.679 | 32.981 | Phạm vi hợp nhất vừa đổi, nền tảng dùng P/B của nhóm so sánh thay cho lịch sử của mã |
 | VIC | 54.321 | Không đưa giá | Nền tảng chờ dữ liệu định giá từng phần |
 
-**Dashboard định giá:** TA trùng 117/117 mã. FA trùng 71 mã, 46 mã lệch, vì dashboard tính trước khi có cách xử lý thiếu tiền `vay_truoc` (bản 3.2.0). Chọn lại `cut_defer_borrow` thì 44 trong 46 mã trùng dashboard.
+**Dashboard định giá** đã tính lại ngày 22/12/2026 theo cùng công thức. FA trùng gói ở mọi mã, trừ **MSN** và **BID** lệch dưới 1% vì cách tính BVPS 12 tháng tới.
 
-- **Lệch trên 5%:** SBT +30%, GEE −22%, TAL +16%, HHS −12%, GEX −7%, SIP −7%, TNG −6%, CTD −6%, KDH −5%, NT2 −5%.
-- **SBT** lệch vì gói chọn P/B theo quy tắc `doi_nhieu`, còn dashboard giữ P/E. **MSN** lệch 0,7% vì cách tính BVPS 12 tháng tới.
-- Khi nghiệm thu, so với `chuan.csv` của gói, không so với dashboard, cho tới khi dashboard được tính lại.
+- **HHS** không có FA và LNST mẹ năm sau ở cả gói và dashboard, xem [Mã không đưa dự phóng](#mã-không-đưa-dự-phóng).
+- Khi nghiệm thu, so với `chuan.csv` của gói.
 
 ## Kiểm từng bit
 
@@ -300,10 +299,17 @@ Script đã kiểm cú pháp và tham số bằng lệnh `gcloud` giả lập, c
 
 Thay các giá trị mẫu trước khi chạy. Script cấp quyền gọi job cho `LICH` và đặt lịch lúc 18 giờ 30 từ thứ Hai đến thứ Sáu theo giờ Việt Nam. Đặt biến `CRON` để đổi lịch theo giờ chốt dữ liệu FIIN.
 
+## Mã không đưa dự phóng
+
+Gói bỏ trống `fa` và `lnst_me_du_phong`, ghi `trang_thai` = `thieu_fa`, khi mô hình phải vay quá sức công ty. Điều kiện là phần nợ vượt trần lớn hơn 50% tổng tài sản của quý gần nhất, ở bất kỳ quý nào tới hết năm sau. `ta` vẫn có.
+
+Mẫu 08/12/2026 chỉ có **HHS** rơi vào trường hợp này. Tồn kho của HHS tăng từ 388 lên 15.348 tỷ đồng trong Q2/2025 nên số ngày tồn kho dự phóng không còn dùng được. Điều kiện nằm ở `loi/chan.py`. Mã tự có số trở lại khi điều kiện hết đúng.
+
 ## Lịch sử thay đổi
 
 | Bản | Ngày | Thay đổi |
 |---|---|---|
+| 3.4.3 | 22/12/2026 | SBT chọn P/E như dashboard: chuỗi ngày thiếu hai phiên cuối tháng 04/2023 và 04/2024, nay đọc từ `loi/boi-thang.json`, FA 17.460 → 13.417. HHS không đưa FA và LNST mẹ năm sau. 115 mã còn lại không đổi |
 | 3.4.2 | 22/12/2026 | Không đổi công thức. Mẫu đối chiếu có beta 5 phiên: VCB 55.644, BID 34.037, STB 47.331. Script Cloud Run gắn được kho lưu trạng thái. Viết lại hướng dẫn |
 | 3.4.1 | 21/12/2026 | Trần P/B theo ROE dự phóng cho chín ngân hàng, beta bình quân 5 phiên |
 | 3.4.0 | 21/12/2026 | Bốn quy tắc ổn định phương pháp định giá, ghi tín hiệu quý và lần đủ dự phóng gần nhất theo mã. Mẫu 08/12 có 15 mã chuyển sang P/B và 5 mã đổi bội số P/E. Giữ nguyên TA và LNST mẹ năm sau. |
