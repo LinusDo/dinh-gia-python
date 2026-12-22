@@ -8,7 +8,7 @@ from tempfile import NamedTemporaryFile
 
 import numpy as np
 import pandas as pd
-from . import forecast
+from . import cong_ty_me, forecast
 
 
 @lru_cache
@@ -26,7 +26,9 @@ def checksum(key, model):
 def tinh(folder, ma, family, years, policy, cache):
     if cache is None:
         return forecast(folder, ma, family, years, policy)
-    data = {p.name: sha256(p.read_bytes()).hexdigest() for p in folder.glob(f"{ma.lower()}_*.csv")}
+    # Mã công ty mẹ đang bật: băm cả BCTC công ty con, vì số dự phóng phụ thuộc vào chúng.
+    ma_doc = [ma, *cong_ty_me.cong_ty_con(ma)]
+    data = {p.name: sha256(p.read_bytes()).hexdigest() for m in ma_doc for p in folder.glob(f"{m.lower()}_*.csv")}
     key = json.dumps([version(), ma, family, years, policy, data], sort_keys=True).encode()
     path = cache / (sha256(key).hexdigest() + ".json")
     if path.is_file():

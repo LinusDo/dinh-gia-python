@@ -1,4 +1,4 @@
-"""Đối chiếu bảng năm, quý với L1 v2.7.8 đã vá và kiểm tra việc dùng lại kết quả theo đầu vào."""
+"""Đối chiếu bảng năm, quý với L1 v2.7.8 đã vá (kể cả 01b) và kiểm tra việc dùng lại kết quả theo đầu vào."""
 
 from collections import Counter
 from hashlib import sha256
@@ -15,6 +15,19 @@ from acbs_dinh_gia.du_phong.quy import Plan
 from acbs_dinh_gia.loi import mo_hinh
 
 
+def _bam(models, chon):
+    """(mã băm hai bảng, mã băm cờ) của các mã được chọn."""
+    bang, co = sha256(), sha256()
+    for ma, m in sorted(models.items()):
+        if not chon(ma):
+            continue
+        for key in ("annual", "quarterly"):
+            bang.update(json.dumps([ma, key, m[key]], ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode())
+        row = [ma, m["family"], m["last"], m["publishable"], m["rebased"], m["loss"], sorted(m["one_offs"])]
+        co.update(json.dumps(row, separators=(",", ":")).encode())
+    return bang.hexdigest(), co.hexdigest()
+
+
 def test_bang_278(tmp_path, monkeypatch):
     args = ["kiem", "--dem-l1", str(tmp_path)]
     assert main(args) == 0
@@ -25,19 +38,19 @@ def test_bang_278(tmp_path, monkeypatch):
     assert Counter(m["family"] for m in models.values()) == {"nonfinancial": 68, "bank": 18, "real_estate": 14}
     assert models["VIC"]["family"] == "nonfinancial"
     assert {ma for ma, m in models.items() if m["rebased"]} == {"DPG", "FPT", "PVD"}
-    # Mã băm từ hai bảng của bản gốc, gồm cả nhãn, đơn vị, thứ tự kỳ và ô trống.
-    digest = sha256()
-    for ma, model in sorted(models.items()):
-        for key in ("annual", "quarterly"):
-            data = json.dumps([ma, key, model[key]], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-            digest.update(data.encode())
-    assert digest.hexdigest() == "ceb3c4b88514e5bbe3e962d3824a4c6b2ce10430997e82f9cb58646eefbca5af"
-    # Kiểm cả các cờ định giá và từng khoản bất thường của bản gốc.
-    flags = sha256()
-    for ma, m in sorted(models.items()):
-        row = [ma, m["family"], m["last"], m["publishable"], m["rebased"], m["loss"], sorted(m["one_offs"])]
-        flags.update(json.dumps(row, separators=(",", ":")).encode())
-    assert flags.hexdigest() == "09f131a52ebe38dc5c846fc8640c433bb411fbc520d82a1578e621d5966abed0"
+    me = {ma: m["cong_ty_me"] for ma, m in models.items() if "cong_ty_me" in m}
+    assert {ma: (x["ap_dung"], x["cat_tu"], x["vo"]) for ma, x in me.items()} == {
+        "VIC": (True, "2029", "VEF"), "MSN": (True, None, None)}
+    # Mã băm từ hai bảng, gồm cả nhãn, đơn vị, thứ tự kỳ và ô trống, và mã băm các cờ định giá, khoản bất thường.
+    # 98 mã không phải công ty mẹ: bảng trùng từng ô với L1 v2.7.8 bật 01, 01b, 02, 03b, 04 (G348). Hai mã băm này
+    # giữ nguyên từ 3.2.0 (cả 100 mã lúc đó là c2db7240…c167 và e182aec9…506f); bản 3.1.x là ceb3c4b8…bca5af.
+    # VIC, MSN: cách công ty mẹ (G349); phép cộng trùng từng ô với nền tảng khi công ty con chạy L1 gốc.
+    assert _bam(models, lambda ma: ma not in me) == (
+        "7d06c576b41cf239771dedfaae301d510422baa38afe2b8c688731720b168399",
+        "567bc7feb43281bb813a21741fa91ae955163caf4aed8b3a0ce006f2f87d9948")
+    assert _bam(models, lambda ma: ma in me) == (
+        "87038034d4d6c0e0a9abde150af85b19a6e8c0c38e496207b87be96ff4abd7d1",
+        "f740ab27b39a5d720da2a4b32c059db1f27d1dd31a2954894624ad1b0079efd0")
     monkeypatch.setattr(dem, "forecast", lambda *args: pytest.fail("Đã tính lại dù có đệm hợp lệ"))
     assert main([*args, "--song-song", "1"]) == 0
 

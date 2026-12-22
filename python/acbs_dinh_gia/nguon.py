@@ -5,7 +5,7 @@ from decimal import Decimal
 import gzip
 import shutil
 import re
-from .cau_hinh import NGUON, dataset
+from .cau_hinh import NGUON, P, dataset
 from .loi.so_lieu import read_json
 
 
@@ -28,56 +28,54 @@ def phien_ban_bang(client, source):
     return cols
 
 
+def bang_da_loc(source, name, day, cols):
+    """Thay bảng FIIN bằng truy vấn con chỉ giữ các dòng đã biết tại `day`, theo những cột ngày bảng có."""
+    full = f"`{source}.{name}`"
+    c = cols.get(name.upper(), {})
+    dates = [c[k] for k in ("UPDATEDATE", "CREATEDATE") if k in c]
+    tests = []
+    if dates:
+        expr = dates[0] if len(dates) == 1 else f"COALESCE({','.join(dates)})"
+        tests.append(f"DATE({expr})<=DATE '{day}'")
+    if "PUBLICDATE" in c:
+        tests.append(f"DATE({c['PUBLICDATE']})<=DATE '{day}'")
+    if "ENDDATE" in c and "LENGTHREPORT" in c:
+        # Báo cáo tài chính: chỉ dùng sau hạn nộp tính từ cuối kỳ, và không công bố trước khi kỳ kết thúc.
+        if "PUBLICDATE" not in c or not dates:
+            raise ValueError("Thiếu ngày công bố hoặc sửa báo cáo")
+        tests.append(f"DATE_ADD(DATE({c['ENDDATE']}),INTERVAL {P['tre_quy']} DAY)<=DATE '{day}'")
+        tests.append(f"DATE({c['ENDDATE']})<=DATE({c['PUBLICDATE']})")
+    if not tests:
+        return full
+    return f"(SELECT * FROM {full} WHERE {' AND '.join(tests)})"
+
+
+def kieu_python(x):
+    """Đổi ngày và Decimal của BigQuery sang chuỗi để ghi CSV/JSON giống nguồn CSV."""
+    if isinstance(x, dict):
+        return {k: kieu_python(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [kieu_python(v) for v in x]
+    if isinstance(x, (datetime, date)):
+        return x.isoformat()
+    if isinstance(x, Decimal):
+        return str(x)
+    return x
+
+
 def bigquery(client, source, day, cols):
+    """Trả hàm `query(sql)` chạy một câu SELECT trên dataset `source`, đã lọc theo ngày `day`."""
     dataset(source)
     date.fromisoformat(day)
 
-    def table(match):
-        name = match[1]
-        full = f"`{source}.{name}`"
-        c = cols.get(name.upper(), {})
-        dates = [c[k] for k in ("UPDATEDATE", "CREATEDATE") if k in c]
-        tests = []
-        if dates:
-            expr = dates[0] if len(dates) == 1 else f"COALESCE({','.join(dates)})"
-            tests.append(f"DATE({expr})<=DATE '{day}'")
-        if "PUBLICDATE" in c:
-            tests.append(f"DATE({c['PUBLICDATE']})<=DATE '{day}'")
-        if "ENDDATE" in c and "LENGTHREPORT" in c:
-            from .cau_hinh import P
-
-            if "PUBLICDATE" not in c or not dates:
-                raise ValueError("Thiếu ngày công bố hoặc sửa báo cáo")
-            tests.append(
-                f"DATE_ADD(DATE({c['ENDDATE']}),INTERVAL {P['tre_quy']} DAY)<=DATE '{day}'"
-            )
-            tests.append(f"DATE({c['ENDDATE']})<=DATE({c['PUBLICDATE']})")
-        if not tests:
-            return full
-        return f"(SELECT * FROM {full} WHERE {' AND '.join(tests)})"
-
-    def native(x):
-        if isinstance(x, dict):
-            return {k: native(v) for k, v in x.items()}
-        if isinstance(x, (list, tuple)):
-            return [native(v) for v in x]
-        if isinstance(x, (datetime, date)):
-            return x.isoformat()
-        if isinstance(x, Decimal):
-            return str(x)
-        return x
-
     def query(sql, **kw):
-        if not re.match(r"\s*(SELECT|WITH)\b", sql, re.I) or ";" in sql.rstrip().rstrip(
-            ";"
-        ):
+        if not re.match(r"\s*(SELECT|WITH)\b", sql, re.I) or ";" in sql.rstrip().rstrip(";"):
             raise ValueError("Chỉ nhận một câu đọc dữ liệu")
         sql = re.sub(
-            r"`" + re.escape(NGUON) + r"\.([A-Za-z_0-9]+)`", table, sql, flags=re.I
+            r"`" + re.escape(NGUON) + r"\.([A-Za-z_0-9]+)`", lambda m: bang_da_loc(source, m[1], day, cols), sql,
+            flags=re.I,
         )
-        return [
-            {k: native(v) for k, v in row.items()} for row in client.query(sql).result()
-        ]
+        return [{k: kieu_python(v) for k, v in row.items()} for row in client.query(sql).result()]
 
     return query
 

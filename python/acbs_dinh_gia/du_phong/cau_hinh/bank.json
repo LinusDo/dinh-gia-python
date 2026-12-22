@@ -33,8 +33,8 @@
     "caps": {"inv_securities_growth": "deposit_growth"},
     "quarter_only": ["yield_iea", "cost_of_funds", "other_income_run_rate"],
     "quarter_stats": {
-      "yield_iea": {"stat": "wmean", "window": 5, "lambda": 1.0},
-      "cost_of_funds": {"stat": "wmean", "window": 5, "lambda": 1.0},
+      "yield_iea": {"stat": "wmean", "window": 5},
+      "cost_of_funds": {"stat": "wmean", "window": 5},
       "fee_to_loans": {"stat": "wmean", "window": 5, "lambda": 1.0},
       "credit_cost": {"stat": "mean", "window": 4, "lambda": 0.65},
       "cir": {"stat": "mean", "window": 4, "lambda": 1.0},
@@ -46,6 +46,6 @@
       "stock_growth": {"loan_growth": "gross_loans", "deposit_growth": "customer_deposits", "inv_securities_growth": "investment_securities"}
     }
   },
-  "one_off": {"auto_current": false, "auto_history": false},
+  "one_off": {"auto": false},
   "paths": {"fade_years": 4, "anchor_window_years": 10, "ema_span_years": 5}
 }

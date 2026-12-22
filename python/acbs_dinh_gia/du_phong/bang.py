@@ -1,13 +1,19 @@
-"""Ghép quý thực tế với dự phóng, tổng hợp năm và trả hai bảng chỉ tiêu theo đơn vị tỷ đồng."""
+"""Ghép quý thực tế với dự phóng, tổng hợp năm và trả hai bảng chỉ tiêu.
+
+`tables` trả DataFrame số gốc (đồng). `grid` đổi sang dạng xuất: chuỗi số tỷ đồng, sáu chữ số thập phân.
+"""
 
 import math
 from decimal import Decimal, ROUND_HALF_EVEN
 import pandas as pd
-from .du_lieu import year_quarters, TOL, ThieuDuLieu
+from .du_lieu import config, ngay_cuoi_quy, year_quarters, TOL, ThieuDuLieu
 from .noi_ky import apply_handoff, apply_targets, cash_dividend_schedule, period_arrays
-from .tinh_ky import compute
+from .tinh_ky import tinh_cac_ky
 
 BILLION = Decimal(10) ** 9
+NGUONG_THIEU_VON = config("nonfinancial")["funding"]["publish_block_gap_to_assets"]
+SO_NAM_THUC_TE = 5  # Số năm thực tế hiện trong bảng năm.
+SO_QUY_THUC_TE = 8  # Số quý thực tế hiện trong bảng quý.
 LAST = {
     "total_assets",
     "total_resources",
@@ -63,7 +69,7 @@ def dividends(policy, plan):
             if dps is None:
                 continue
             qs = plan.actual.get(y)
-            end = f"{y}-{('03-31', '06-30', '09-30', '12-31')[int(qs[-1][-1]) - 1]}" if qs else ""
+            end = ngay_cuoi_quy(qs[-1]) if qs else ""
             paid = sum(e["dps"] for e in policy["events"] if f"{y}-01-01" <= e["ex"] <= end)
             result[y] = max(0.0, dps - paid) * policy["shares"]
             if policy["shares"] < 1 or not math.isfinite(result[y]):
@@ -92,53 +98,67 @@ def aggregate(q, bs, ytd=False):
     return pd.Series(out)
 
 
-def tables(h, plan, tpl, resolved, qdefaults, amounts, is_bank):
+def _tinh_va_chinh(h, plan, tpl, resolved, qdefaults, amounts, is_bank):
+    """Tính các kỳ, chỉnh theo mục tiêu năm và nối năm, mỗi lần chỉnh thì tính lại. Trả (bảng kỳ, bảng năm dự phóng)."""
     if plan.quarters:
         a, qvals = period_arrays(plan, tpl, resolved, qdefaults)
     else:
         a = {k: list(v.values) for k, v in resolved.items()}
     a["fixed_cash_dividend"] = cash_dividend_schedule(plan, amounts)
-    values = compute(h, plan, a, is_bank)
-    if plan.quarters:
-        qs = [q for q in h.periods_by("Q") if q[:4] >= plan.origin and q <= plan.q_origin]
-        hist = h.history("Q", qs, values.index)
+    values = tinh_cac_ky(h, plan, a, is_bank)
+    if not plan.quarters:
+        return values, values
+    qs = [q for q in h.periods_by("Q") if q[:4] >= plan.origin and q <= plan.q_origin]
+    hist = h.history("Q", qs, values.index)
 
-        def combined():
-            return pd.concat([hist, values[plan.quarters]], axis=1)
+    def combined():
+        # Luôn ghép lại từ `values` mới nhất, không dùng bảng ghép cũ.
+        return pd.concat([hist, values[plan.quarters]], axis=1)
 
-        for _ in range(2):
-            if not apply_targets(plan, tpl, resolved, qvals, a, combined()):
-                break
-            values = compute(h, plan, a, is_bank)
-        if apply_handoff(plan, tpl, resolved, qvals, qdefaults, a, combined()):
-            values = compute(h, plan, a, is_bank)
-        table = combined()
-        annual = pd.DataFrame({y: aggregate(table[year_quarters(y)], h.bs) for y in plan.q_years})
-        annual = pd.concat([annual, values[plan.annual]], axis=1)
-    else:
-        annual = values
+    for _ in range(2):
+        if not apply_targets(plan, tpl, resolved, qvals, a, combined()):
+            break
+        values = tinh_cac_ky(h, plan, a, is_bank)
+    if apply_handoff(plan, tpl, resolved, qvals, qdefaults, a, combined()):
+        values = tinh_cac_ky(h, plan, a, is_bank)
+    table = combined()
+    annual = pd.DataFrame({y: aggregate(table[year_quarters(y)], h.bs) for y in plan.q_years})
+    return values, pd.concat([annual, values[plan.annual]], axis=1)
+
+
+def _du_dieu_kien_cong_bo(values, is_bank):
+    """Chặn số âm vô lý. Trả False khi có kỳ thiếu vốn đáng kể."""
     checks = CHECK_BANK if is_bank else CHECK_COMPANY
     if (values.loc["balance_residual"].abs() > TOL).any() or (values.loc[list(checks)] < -TOL).any().any():
         raise ThieuDuLieu("Số dư âm hoặc lệch bảng cân đối")
     gap = values.loc["funding_gap"]
     material = gap > TOL
     if not is_bank:
-        material &= gap / values.loc["total_assets"].abs().clip(lower=1.0) > 0.10
-    past = [y for y in h.periods_by("Y") if int(y) >= int(plan.origin) - 4]
+        # Doanh nghiệp chỉ bị chặn khi phần thiếu còn lớn so với tổng tài sản.
+        material &= gap / values.loc["total_assets"].abs().clip(lower=1.0) > NGUONG_THIEU_VON
+    return not material.any()
+
+
+def tables(h, plan, tpl, resolved, qdefaults, amounts, is_bank):
+    """Trả (bảng năm, bảng quý, đủ điều kiện công bố, có lỗ). Hai bảng gồm cột thực tế " A" và dự phóng " F"."""
+    values, annual = _tinh_va_chinh(h, plan, tpl, resolved, qdefaults, amounts, is_bank)
+    publishable = _du_dieu_kien_cong_bo(values, is_bank)
+    past = [y for y in h.periods_by("Y") if int(y) >= int(plan.origin) - (SO_NAM_THUC_TE - 1)]
     years = h.history("Y", past, h.lines)
     if h.ytd:
         years[f"{3 * len(h.ytd)}T{plan.years[0]}"] = aggregate(h.history("Q", h.ytd, h.lines), h.bs, True)
-    quarters = h.history("Q", h.periods_by("Q")[-8:], h.lines)
+    quarters = h.history("Q", h.periods_by("Q")[-SO_QUY_THUC_TE:], h.lines)
 
     def join(actual, future):
         return pd.concat([actual.add_suffix(" A"), future.reindex(h.lines).add_suffix(" F")], axis=1)
 
+    # Cờ lỗ: kỳ dự phóng nào lỗ, quý thực tế cuối lỗ, hoặc ba năm đầu có năm lãi mẹ không dương.
     loss = (
         (values.loc["npat"] < 0).any()
         or quarters.loc["npat_parent"].iloc[-1] <= 0
         or (annual.loc["npat_parent"].iloc[:3] <= 0).any()
     )
-    return join(years, annual), join(quarters, values[plan.quarters]), not material.any(), bool(loss)
+    return join(years, annual), join(quarters, values[plan.quarters]), publishable, bool(loss)
 
 
 def grid(h, df):

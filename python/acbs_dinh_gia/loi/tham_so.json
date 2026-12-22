@@ -20,7 +20,23 @@
     "he_so_mad": 1.4826,
     "nguong_z": 3.5,
     "nguong_std": 0.5,
-    "he_so_nang": 0.5
+    "he_so_nang": 0.5,
+    "beta_min": 0.3,
+    "beta_max": 2.5,
+    "eps_tang_min": -0.3,
+    "eps_tang_max": 0.5,
+    "lnst_doi_max": 1,
+    "trong_so_noi_tai": 0.25,
+    "tang_roe_day_nang": 0.20
+  },
+  "update_thuat_toan": {
+    "bat": true,
+    "bo_qua": ["VIC", "MSN", "PNJ"],
+    "doi_nhieu": {"bat": true},
+    "loi_nhuan_lech": {"bat": true},
+    "thuong_pe": {"bat": true},
+    "giu_gia_tri": {"bat": true},
+    "ngan_hang_tran_roe": {"bat": true, "ma": ["STB", "TCB", "MBB", "VCB", "CTG", "VIB", "BID", "VPB", "HDB"]}
   },
   "von_gop_moi": {
     "bat": true,
@@ -29,6 +45,17 @@
     "gia_toi_thieu": 0,
     "menh_gia": 10000,
     "nguong_von": 0.005
+  },
+  "bv_fiin": {
+    "menh_gia": 10000.0,
+    "le_cp": 0.005,
+    "dang_ke": 0.05,
+    "tut": 0.3,
+    "tran": 2.5,
+    "ngay_mo_cua_so": 13,
+    "ngay_moi": 30,
+    "thua": 0.08,
+    "giu_so_cp": 0.995
   },
   "bat_dong_san": {
     "san_so_voi_hien_tai": 0.9

@@ -10,12 +10,13 @@ import datetime as dt
 from bisect import bisect_left, bisect_right
 from ..cau_hinh import doc
 from .so_lieu import num
-from . import du_phong, lich_su
+from . import fa_thay_the, lich_su
 
 
 SQL = doc("loi/truy_van")
 NGANH = {ma: nganh for nganh, nhom in doc("loi/nganh").items() for ma in nhom.split()}
-BIEN_DO_SAN = {"HOSE": 7, "HSX": 7, "HNX": 10, "UPCOM": 15}
+BIEN_DO_SAN = {"HOSE": 7, "HSX": 7, "HNX": 10, "UPCOM": 15}  # Biên độ giá trong phiên, phần trăm.
+NGAY_DAU_GIA_KHOP = "2023-01-03"  # Chỉ nối giá khớp lệnh chưa điều chỉnh từ ngày này trở đi.
 CO_PHIEU_TU_VON_CHU = re.compile(
     r"cổ tức.{0,38}bằng cổ phiếu|cổ tức cổ phiếu|cổ phiếu thưởng|"
     r"trả cổ tức.{0,35}phát hành cổ phiếu|phát hành cổ phiếu.{0,20}trả cổ tức|dividend shares|stock dividend|bonus shares", re.I)
@@ -108,28 +109,44 @@ def contiguous_tail(quarters):
     return quarters[start:]
 
 
+def _he_so_noi_gia(adjusted, raw, traded, first_adj, older, market_days):
+    """Hệ số đưa giá khớp lệnh cũ về cùng mức với giá điều chỉnh. None khi không đủ số để nối."""
+    if not first_adj or not (older or any(d < first_adj for d in raw)):
+        return None
+    previous = older[-1] if older else None
+    market_at = bisect_left(market_days, first_adj)
+    prev_session = market_days[market_at - 1] if market_at else max((d for d in raw if d < first_adj), default=previous)
+    previous_close = num((traded.get(previous) or {}).get("c"))
+    adjusted_previous = num(adjusted[first_adj].get("prev_close"))
+    if adjusted_previous and adjusted_previous > 0 and previous_close and previous_close > 0 and previous == prev_session:
+        # Cả hai bảng dùng nghìn đồng. Nhân × 1.000 khi ghi OHLC, sau khi áp dụng hệ số.
+        return adjusted_previous / previous_close
+    # Phiên liền trước không khớp thì so giá đóng cửa của chính phiên điều chỉnh đầu tiên.
+    close_adj = num(adjusted[first_adj]["c"])
+    close_traded = num((traded.get(first_adj) or {}).get("c"))
+    if close_adj and close_adj > 0 and close_traded and close_traded > 0:
+        return close_adj / close_traded
+    return None
+
+
+def _nghin(x):
+    """Nghìn đồng -> đồng. Ô trống (ví dụ giá mở cửa phiên cuối chưa có) giữ None."""
+    v = num(x)
+    return None if v is None else 1000 * v
+
+
 def prices_daily(rows_adj, rows_raw, rows_traded, as_of_date, market_days=()):
+    """Giá ngày từ sáu năm trước: giá điều chỉnh (nghìn đồng × 1.000), nối thêm giá khớp lệnh cũ nhân hệ số.
+
+    Khối lượng FIIN tính theo chục cổ phiếu nên nhân 10.
+    """
     adjusted = {r["d"]: r for r in rows_adj}
     raw = {r["d"]: num(r["c"]) for r in rows_raw}
     traded = {r["d"]: r for r in rows_traded}
     first_adj = min(adjusted) if adjusted else None
-    factor = None
     older = sorted(d for d in traded if first_adj is None or d < first_adj)
-    if first_adj and (older or any(d < first_adj for d in raw)):
-        previous = older[-1] if older else None
-        market_at = bisect_left(market_days, first_adj)
-        prev_session = market_days[market_at - 1] if market_at else max((d for d in raw if d < first_adj), default=previous)
-        previous_close = num((traded.get(previous) or {}).get("c"))
-        adjusted_previous = num(adjusted[first_adj].get("prev_close"))
-        if adjusted_previous and adjusted_previous > 0 and previous_close and previous_close > 0 and previous == prev_session:
-            # Cả hai bảng dùng nghìn đồng. Nhân × 1.000 khi ghi OHLC, sau khi áp dụng hệ số.
-            factor = adjusted_previous / previous_close
-        else:
-            close_adj = num(adjusted[first_adj]["c"])
-            close_traded = num((traded.get(first_adj) or {}).get("c"))
-            if close_adj and close_adj > 0 and close_traded and close_traded > 0:
-                factor = close_adj / close_traded
-    older = [d for d in older if d >= "2023-01-03"]
+    factor = _he_so_noi_gia(adjusted, raw, traded, first_adj, older, market_days)
+    older = [d for d in older if d >= NGAY_DAU_GIA_KHOP]
     unusable = [d for d in older if None in (num(traded[d]["c"]), num(traded[d]["h"]), num(traded[d]["l"]))
                 or not num(traded[d]["l"]) <= num(traded[d]["c"]) <= num(traded[d]["h"])]
     sessions = sorted(set(adjusted) | set(raw) | set(older))
@@ -144,8 +161,7 @@ def prices_daily(rows_adj, rows_raw, rows_traded, as_of_date, market_days=()):
         if t is None and a:  # lô 41b: phiên không có lệnh khớp (STOCK_PRICE không có dòng) → khối lượng khớp 0
             v = 0
         if a:
-            row.update(open=1000 * num(a["o"]), high=1000 * num(a["h"]), low=1000 * num(a["l"]), close=1000 * num(a["c"]),
-                       volume=v)
+            row.update(open=_nghin(a["o"]), high=_nghin(a["h"]), low=_nghin(a["l"]), close=_nghin(a["c"]), volume=v)
         elif d in older and factor and (not unusable or d > unusable[-1]):
             row.update(high=round(1000 * num(t["h"]) * factor, 2), low=round(1000 * num(t["l"]) * factor, 2),
                        close=round(1000 * num(t["c"]) * factor, 2), volume=v)
@@ -194,11 +210,8 @@ def bo_sung_quyen(data, as_of):
     data["share_issues"] = issues
 
 
-def dieu_chinh_gia_quyen(rows, issues, events, exchange, as_of, market_days=(), *, tham_chieu=None):
-
-    limit = BIEN_DO_SAN.get(str(exchange or "").strip().upper())
-    if limit is None:
-        return
+def _phan_loai_quyen(issues, events, as_of):
+    """Gom quyền theo ngày giao dịch không hưởng quyền: cổ phiếu không thu tiền, quyền mua có giá, cổ tức tiền."""
     free, paid, cash = {}, {}, {}
 
     def add(target, row, value):
@@ -221,26 +234,45 @@ def dieu_chinh_gia_quyen(rows, issues, events, exchange, as_of, market_days=(), 
                 add(free, r, ratio)
         elif r.get("type") == "DIV" and cash_per_share and math.isfinite(cash_per_share) and cash_per_share > 0:
             add(cash, r, cash_per_share)
+    return free, paid, cash
 
+
+def _gia_tham_chieu_ly_thuyet(prev, cur, date, free, paid, cash, limit_ratio):
+    """Giá tham chiếu tính từ tỷ lệ quyền khi ngày đó chỉ có đúng một quyền mỗi loại. None nếu không tính được."""
+    if not (date in free or date in paid) or any(len(group.get(date, ())) > 1 for group in (free, paid, cash)):
+        return None
+    raw0, raw1 = (num(r.get("close_raw")) for r in (prev, cur))
+    if not (raw0 and raw1 and min(raw0, raw1) > 0):
+        return None
+    bonus = next(iter(free.get(date, ())), 0)
+    ratio, price = next(iter(paid.get(date, ())), (0, 0))
+    dividend = next(iter(cash.get(date, ())), 0)
+    theoretical = (raw0 - dividend + ratio * price) / (1 + bonus + ratio)
+    if theoretical > 0 and abs(raw1 / theoretical - 1) <= limit_ratio:
+        return theoretical * cur["close"] / raw1
+    return None
+
+
+def dieu_chinh_gia_quyen(rows, issues, events, exchange, as_of, market_days=(), *, tham_chieu=None):
+    """Phiên nào giá nhảy quá biên độ sàn mà khớp với một sự kiện quyền thì nhân hệ số cho mọi phiên trước đó. Sửa `rows` tại chỗ."""
+    limit = BIEN_DO_SAN.get(str(exchange or "").strip().upper())
+    if limit is None:
+        return
+    free, paid, cash = _phan_loai_quyen(issues, events, as_of)
     sessions = [r for r in rows if r.get("close")]
-    limit_ratio = (limit + 0.5) / 100
+    limit_ratio = (limit + 0.5) / 100  # Cộng 0,5 điểm phần trăm cho sai số làm tròn bước giá.
     tham_chieu = tham_chieu or {}
     for prev, cur in zip(sessions, sessions[1:]):
         date = cur["date"]
         if abs(cur["close"] / prev["close"] - 1) <= limit_ratio:
             continue
+        # Bỏ qua khi giữa hai phiên có giá còn phiên thị trường bị thiếu.
         if market_days and bisect_left(market_days, date) - bisect_right(market_days, prev["date"]):
             continue
         reference = num(tham_chieu.get(date))
-        if (date in free or date in paid) and all(len(group.get(date, ())) <= 1 for group in (free, paid, cash)):
-            raw0, raw1 = (num(r.get("close_raw")) for r in (prev, cur))
-            if raw0 and raw1 and min(raw0, raw1) > 0:
-                bonus = next(iter(free.get(date, ())), 0)
-                ratio, price = next(iter(paid.get(date, ())), (0, 0))
-                dividend = next(iter(cash.get(date, ())), 0)
-                theoretical = (raw0 - dividend + ratio * price) / (1 + bonus + ratio)
-                if theoretical > 0 and abs(raw1 / theoretical - 1) <= limit_ratio:
-                    reference = theoretical * cur["close"] / raw1
+        theoretical = _gia_tham_chieu_ly_thuyet(prev, cur, date, free, paid, cash, limit_ratio)
+        if theoretical is not None:
+            reference = theoretical
         if not reference or reference <= 0 or not math.isfinite(reference) or abs(cur["close"] / reference - 1) > limit_ratio:
             continue
         factor = reference / prev["close"]
@@ -256,6 +288,22 @@ def ghi_bv_fiin(folder, rtd, bs):
     write_csv(os.path.join(folder, "bv_fiin_ngay.csv"), ["date", "RTD3", "RTD7", "RTD25"],
               [dict(rtd[d], date=d) for d in sorted(rtd)[-60:]], digits=15)
     write_csv(os.path.join(folder, "bv_fiin_bs.csv"), ["y", "q", "bs_create", "bs_public", "BSA78", "BSA210", "BSA80"], bs)
+
+
+def beta_5p(rows, ticker, as_of):
+    """Bình quân RTD35 của tối đa 5 ngày khác nhau có số, tính cả ngày chốt."""
+    phien = {}
+    for row in rows:
+        day = row.get("d") or row.get("date")
+        if not day or day > as_of or row.get("ticker", ticker) != ticker:
+            continue
+        raw = row.get("RTD35", row.get("beta_2y", row.get("beta")))
+        beta = num(raw)
+        if beta is not None:
+            phien[day] = beta
+    dates = sorted(phien)[-5:]
+    mean = math.fsum(phien[d] for d in dates) / len(dates) if dates else None
+    return {"beta_2y_5p": mean, "beta_2y_5p_n": len(dates)}
 
 
 def von_fiin(rtd):
@@ -310,11 +358,14 @@ def thi_truong(query, ticker, organ, data, folder, as_of, bs):
     history = [dict(date=d, pe=r.get("PE_TTM"), pb=r.get("PB_TTM")) for d, r in sorted(metric.items())]
     history = lich_su.noi_dai(query, ticker, organ, as_of_date, history)
     write_csv(folder / "valuation_history.csv", ["date", "pe", "pb"], history)
-    daily = [dict(date=d, pe=num(r["RTD21"]), pb=num(r["RTD25"])) for d, r in sorted(rtd.items())]
-    write_csv(folder / "valuation_daily.csv", ["date", "pe", "pb"], daily)
+    # Giữ độ chính xác của RTD35 khi cần tính lại từ tệp phiên.
+    daily = [dict(date=d, pe=num(r["RTD21"]), pb=num(r["RTD25"]),
+                  beta_2y=str(r["RTD35"]) if r.get("RTD35") is not None else "")
+             for d, r in sorted(rtd.items())]
+    write_csv(folder / "valuation_daily.csv", ["date", "pe", "pb", "beta_2y"], daily)
     last = rtd[max(rtd)] if rtd else {}
-    backup = du_phong.lay(query, ticker, as_of)
-    write_json(folder / du_phong.FILE, backup)
+    backup = fa_thay_the.lay(query, ticker, as_of)
+    write_json(folder / fa_thay_the.FILE, backup)
     if not last.get("RTD3") and last.get("d") == as_of:
         today = next((r for r in backup["ratios"] if r["ma"] == ticker and r["d"] == as_of), {})
         last = dict(last, RTD3=today.get("n"))
@@ -323,6 +374,7 @@ def thi_truong(query, ticker, organ, data, folder, as_of, bs):
                 "price": None if not shares or not num(last.get("RTD11")) else round(num(last["RTD11"]) / shares, 2),
                 "shares_outstanding": None if shares is None else int(shares),
                 "pb": num(last.get("RTD25")), "beta_2y": num(last.get("RTD35")), "eps_ttm": num(last.get("RTD14"))}
+    snapshot.update(beta_5p(rtd.values(), ticker, as_of))
     snapshot.update(von_fiin(rtd))
     snapshot["bs_public_dates"] = {k: r["bs_public"] for k, r in bs.items() if r.get("bs_public")}
     write_json(os.path.join(folder, "market_snapshot.json"), snapshot)

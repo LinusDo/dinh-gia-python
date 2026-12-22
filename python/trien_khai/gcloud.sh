@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 DATASET=${DATASET:-acbs_dinh_gia}
 NGUON=${NGUON:-data-prod-cura.FIIN}
 DICH="$DU_AN.$DATASET"
-BAN=${BAN:-g224}
+BAN=${BAN:-3.4.2}
 KHO=${KHO:-acbs}
 JOB=${JOB:-acbs-dinh-gia}
 IMAGE="$VUNG-docker.pkg.dev/$DU_AN/$KHO/$JOB:$BAN"
@@ -26,9 +26,17 @@ EOF
     ;;
   run)
     : "${TAI_KHOAN:?Cần email tài khoản chạy job}" "${LICH:?Cần email tài khoản gọi lịch}"
+    # Máy Cloud Run tạo mới mỗi lần chạy. Không gắn kho thì mất tín hiệu quý và FA đủ dự phóng của ngày trước.
+    LUU=() DOI=""
+    if [ -n "${KHO_TRANG_THAI:-}" ]; then
+      LUU=("--add-volume=mount-path=/so,type=cloud-storage,bucket=$KHO_TRANG_THAI,mount-options=uid=1099;gid=1099")
+      DOI=",--trang-thai,/so/$DICH.json"
+    else
+      echo 'Cảnh báo: chưa đặt KHO_TRANG_THAI, trạng thái theo mã sẽ mất sau mỗi lần chạy.' >&2
+    fi
     gcloud run jobs deploy "$JOB" --project="$DU_AN" --region="$VUNG" --image="$IMAGE" \
       --service-account="$TAI_KHOAN" --tasks=1 --max-retries=1 --task-timeout=3600s --cpu=2 --memory=4Gi \
-      --command=python --args="-m,acbs_dinh_gia,chay,--song-song,2,--bang-nguon,$NGUON,--bang-dich,$DICH"
+      --command=python --args="-m,acbs_dinh_gia,chay,--song-song,2,--bang-nguon,$NGUON,--bang-dich,$DICH$DOI" ${LUU[@]+"${LUU[@]}"}
     gcloud run jobs add-iam-policy-binding "$JOB" --project="$DU_AN" --region="$VUNG" \
       --member="serviceAccount:$LICH" --role=roles/run.invoker
     action=create

@@ -1,6 +1,8 @@
 """Kiểm tra lệnh, dữ liệu FIIN và bảy cột kết quả bằng mẫu ngoại tuyến cùng BigQuery giả lập."""
 import csv
+from datetime import date
 from pathlib import Path
+import shutil
 from unittest.mock import MagicMock
 
 import pytest
@@ -49,6 +51,44 @@ def test_trang_thai():
         assert list(r) == list(dich.COT)
         assert (r["nam_du_phong"], r["trang_thai"]) == (2028, status)
     assert ky_thuat.tinh([], DAY, 20000) is None
+    r = dich.dong_loi("2027-12-31", "ABC")
+    assert list(r) == list(dich.COT)
+    assert (r["fa"], r["ta"], r["lnst_me_du_phong"], r["trang_thai"]) == (None, None, None, "loi_du_lieu")
+
+
+def _mau_thieu_vcb(mau5, tmp_path):
+    root = tmp_path / "vao"
+    shutil.copytree(mau5, root)
+    (root / "VCB/qm/organization.json").unlink()
+    return root
+
+
+@pytest.mark.parametrize("workers", [1, 4])
+def test_mot_ma_loi_khong_dung_lo(workers, mau5, tmp_path, capsys, caplog):
+    root, out = _mau_thieu_vcb(mau5, tmp_path), tmp_path / "ra"
+    args = ["chay", "--ngay", DAY, "--song-song", str(workers), "--nguon", "csv", "--thu-muc-nguon", str(root),
+            "--dich", "csv", "--thu-muc-dich", str(out)]
+    assert main(args) == 0
+    lines = (FIVE / "chuan.csv").read_bytes().splitlines()
+    lines[4] = b"2026-12-08,VCB,,,2027,,loi_du_lieu"
+    assert (out / "ket_qua.csv").read_bytes().splitlines() == lines
+    assert "1/5 mã lỗi dữ liệu: VCB" in capsys.readouterr().err
+    if workers == 1:
+        assert "Lỗi dữ liệu VCB: KeyError: 'com_type_code'" in caplog.text
+
+
+def test_moi_ma_deu_loi_thi_khong_ghi(mau5, tmp_path):
+    root, out = _mau_thieu_vcb(mau5, tmp_path), tmp_path / "ra"
+    args = ["chay", "--ngay", DAY, "--ma", "VCB", "--nguon", "csv", "--thu-muc-nguon", str(root),
+            "--dich", "csv", "--thu-muc-dich", str(out)]
+    assert main(args) == 1
+    assert not out.exists()
+
+
+def test_loi_he_thong_van_dung(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        main(["chay", "--ngay", DAY, "--nguon", "csv", "--thu-muc-nguon", str(tmp_path / "khong_co"), "--dich", "csv",
+              "--thu-muc-dich", str(tmp_path / "ra")])
 
 
 def test_tao_bang(capsys):
@@ -77,6 +117,22 @@ def test_fiin(tmp_path):
     client = MagicMock()
     nguon.bigquery(client, "demo.fiin", DAY, {})(query)
     assert "`demo.fiin.RATIO_TTM_DAILY`" in client.query.call_args.args[0]
+
+
+def test_fiin_thieu_gia_mo_cua(tmp_path):
+    # Phiên cuối chưa có giá mở cửa: vẫn dựng được dữ liệu, ô open để trống, TA lấy theo giá đóng cửa.
+    sql = fiin.recipes("SSI", DAY, 2015)
+    data = {
+        sql["organization"]: [dict(ORGAN_CODE="SSI", COM_TYPE_CODE="CK", ICB_CODE="8777")],
+        sql["ratio_ttm_daily"]: [dict(d=DAY, RTD3=1000, RTD11=20000000, RTD25=2, RTD21=10)],
+        sql["prices_adj"]: [dict(d=DAY, o=None, h=21, l=19, c=20)],
+        sql["metric_daily"]: [dict(d=f"2025-{m:02d}-{d:02d}", m="PB_TTM", v=1.5)
+                              for m in range(1, 13) for d in range(1, 26)],
+    }
+    snap = nguon.tu_fiin(tmp_path, "SSI", DAY, lambda q: data.get(q, []))
+    assert tac_vu.luong.tinh(snap, None, None) == (15000, 21000, None)
+    row, = fiin.prices_daily(data[sql["prices_adj"]], [], [], date(2026, 12, 8))
+    assert (row["open"], row["close"]) == (None, 20000)
 
 
 def test_ghep_nam():

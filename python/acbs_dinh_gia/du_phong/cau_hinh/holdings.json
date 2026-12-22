@@ -1,0 +1,45 @@
+{
+  "ghi_chu": {
+    "cach": "Cách công ty mẹ của L1 v2.7.8 (holding v1.0, quick_model/holding.py), theo G338, G338B của nền tảng. Kết quả kinh doanh dự phóng = Σ phần công ty con (L1 của gói chạy trên BCTC công ty con, không chính sách cổ tức) + phần còn lại bình quân window_quarters quý. Bảng cân đối, dòng tiền năm dự phóng để trống.",
+    "bat": "Bật hoặc tắt từng mã. Tắt thì mã chạy trực tiếp trên BCTC hợp nhất, số y hệt trước G349, và lệnh BigQuery không lấy BCTC công ty con.",
+    "share": "Tỷ lệ sở hữu (lợi ích kinh tế) của công ty mẹ, áp cho cả lịch sử. VIC lấy theo config/holdings.json của L1 (owner 03/12/2026). MSN, GEX lấy theo settings.HOLDING_ME của nền tảng, nguồn g338-du-lieu/SO-HUU.md.",
+    "lui_ve": "Thiếu BCTC, thiếu quý trong cửa sổ, lệch quý công bố hay mô hình của một công ty con khai báo lỗi thì cả mã lùi về cách trực tiếp và ghi log (G338 chặt hơn L1: L1 để công ty con thiếu số trong phần còn lại).",
+    "vo": "Mô hình công ty con vỡ: năm đầu |LNST mẹ dự phóng| của công ty con vượt vo lần quy mô năm lớn nhất lịch sử của nó (lớn nhất của doanh thu, |LNTT|, |LNST mẹ| các năm thực tế). Từ năm đó mọi dòng để trống. Vỡ trong nam_toi_thieu năm dự phóng đầu thì lùi về cách trực tiếp.",
+    "bvps_12t": "FA theo P/B của mã công ty mẹ: cong_lai_giu_lai = BVPS hiện tại + EPS 12 tháng tới − cổ tức tiền mỗi cổ phiếu (chủ dự án chọn 21/12/2026); hien_tai = BVPS hiện tại."
+  },
+  "nam_toi_thieu": 2,
+  "vo": 5.0,
+  "bvps_12t": "cong_lai_giu_lai",
+  "holdings": {
+    "VIC": {
+      "bat": true,
+      "family": "nonfinancial",
+      "window_quarters": 8,
+      "subsidiaries": [
+        {"ticker": "VHM", "family": "real_estate", "share": 0.7168, "as_of": "2026-12-03", "source": "owner"},
+        {"ticker": "VPL", "family": "nonfinancial", "share": 0.8168, "as_of": "2026-12-03", "source": "owner"},
+        {"ticker": "VEF", "family": "nonfinancial", "share": 0.8332, "as_of": "2026-12-03", "source": "owner"},
+        {"ticker": "VNB", "family": "nonfinancial", "share": 0.6533, "as_of": "2026-12-03", "source": "owner"}
+      ]
+    },
+    "MSN": {
+      "bat": true,
+      "family": "nonfinancial",
+      "window_quarters": 8,
+      "subsidiaries": [
+        {"ticker": "MCH", "family": "nonfinancial", "share": 0.749, "as_of": "2026-10-23", "source": "baophapluat 25/10/2026 (FiinGroup 69,37%)"},
+        {"ticker": "MML", "family": "nonfinancial", "share": 0.7562, "as_of": "2026-06-30", "source": "FiinGroup (Masan Agri nắm MML)"},
+        {"ticker": "MSR", "family": "nonfinancial", "share": 0.8737, "as_of": "2026-11-09", "source": "FiinGroup (99,9% Tầm Nhìn Masan × 87,46%)"}
+      ]
+    },
+    "GEX": {
+      "bat": false,
+      "family": "nonfinancial",
+      "window_quarters": 8,
+      "subsidiaries": [
+        {"ticker": "GEE", "family": "nonfinancial", "share": 0.7596, "as_of": "2026-06-30", "source": "FiinGroup"},
+        {"ticker": "VGC", "family": "nonfinancial", "share": 0.3525, "as_of": "2026-03-31", "source": "FiinGroup (GEL 70,21% × 50,21%)"}
+      ]
+    }
+  }
+}

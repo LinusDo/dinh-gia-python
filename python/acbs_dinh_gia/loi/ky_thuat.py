@@ -133,47 +133,54 @@ def pick(candidates, key):
     return min(candidates, key=key) if candidates else None
 
 
-def select(u1: list, u2: list, cur: dict | None, close: float, atr: float, rules: dict):
+def select(vung_ngan: list, vung_dai: list, cur: dict | None, close: float, atr: float, rules: dict):
+    """Chọn kháng cự 1, hỗ trợ 1 trong tập vùng theo MA ngắn, rồi kháng cự 2, hỗ trợ 2 xa hơn trong tập theo MA dài."""
     dec = rules["data"]["compare_decimals"]
-    r = lambda x: round(x, dec)           # noqa: E731 - position comparisons are made on rounded edges, as in fx()
+    r = lambda x: round(x, dec)           # noqa: E731 - so vị trí trên cạnh đã làm tròn, như fx()
     ref_hi, ref_lo = (cur["hi"], cur["lo"]) if cur else (close, close)
-    kc1 = pick([z for z in u1 if r(z["lo"]) > r(ref_hi)], lambda z: (z["lo"], z["hi"]))
-    ht1 = pick([z for z in u1 if r(z["hi"]) < r(ref_lo)], lambda z: (-z["hi"], -z["lo"]))
+    khang_cu_1 = pick([z for z in vung_ngan if r(z["lo"]) > r(ref_hi)], lambda z: (z["lo"], z["hi"]))
+    ho_tro_1 = pick([z for z in vung_ngan if r(z["hi"]) < r(ref_lo)], lambda z: (-z["hi"], -z["lo"]))
     s = rules["zones"]["selection"]
-    kc2 = ht2 = None
-    if kc1 is not None:
-        kc2 = pick([z for z in u2 if r(z["lo"]) >= r(kc1["hi"] + s["kc2_min_gap_atr"] * atr)], lambda z: (z["lo"], z["hi"]))
-    if ht1 is not None:
-        ht2 = pick([z for z in u2 if r(z["hi"]) <= r(ht1["lo"] - s["ht2_min_gap_atr"] * atr)], lambda z: (-z["hi"], -z["lo"]))
-    return kc1, ht1, kc2, ht2
+    khang_cu_2 = ho_tro_2 = None
+    if khang_cu_1 is not None:
+        muc = r(khang_cu_1["hi"] + s["kc2_min_gap_atr"] * atr)
+        khang_cu_2 = pick([z for z in vung_dai if r(z["lo"]) >= muc], lambda z: (z["lo"], z["hi"]))
+    if ho_tro_1 is not None:
+        muc = r(ho_tro_1["lo"] - s["ht2_min_gap_atr"] * atr)
+        ho_tro_2 = pick([z for z in vung_dai if r(z["hi"]) <= muc], lambda z: (-z["hi"], -z["lo"]))
+    return khang_cu_1, ho_tro_1, khang_cu_2, ho_tro_2
 
 
-def current_zone(u1_current_window: list, close: float, rules: dict):
+def current_zone(vung_hien_tai: list, close: float, rules: dict):
     dec = rules["data"]["compare_decimals"]
-    inside = [z for z in u1_current_window if round(z["lo"], dec) <= round(close, dec) <= round(z["hi"], dec)]
+    inside = [z for z in vung_hien_tai if round(z["lo"], dec) <= round(close, dec) <= round(z["hi"], dec)]
     return pick(inside, lambda z: (abs((z["lo"] + z["hi"]) / 2.0 - close), z["hi"] - z["lo"], z["lo"]))
 
 
 def find_zones(high, low, close, t: int, atr: float, ma_values: dict, rules: dict):
+    """Mở rộng dần cửa sổ phiên đến khi tìm đủ bốn mốc trong `expand_until_found`. Trả vùng theo MA ngắn và kháng cự 1."""
     z = rules["zones"]
     short, long_ = z["ma_sets"]["short"], z["ma_sets"]["long"]
     c = close[t]
-    cur_w = z["selection"]["current_window"]
-    u1_cur = build_universe(high, low, t, cur_w, atr, ma_values, short, rules)
-    cur = current_zone(u1_cur, c, rules)
-    need = z["expand_until_found"]
+    cua_so_hien_tai = z["selection"]["current_window"]
+    vung_hien_tai = build_universe(high, low, t, cua_so_hien_tai, atr, ma_values, short, rules)
+    cur = current_zone(vung_hien_tai, c, rules)
+    can_tim = z["expand_until_found"]  # Tên mốc: kc = kháng cự, ht = hỗ trợ.
     tried, used = set(), None
     for w in z["windows"]:
-        eff = None if (w is None or w >= t) else w                      # a window that reaches the first session is "all"
+        eff = None if (w is None or w >= t) else w  # Cửa sổ chạm phiên đầu tiên coi như lấy hết.
         if eff in tried:
             continue
         tried.add(eff)
-        u1 = u1_cur if eff == cur_w else build_universe(high, low, t, eff, atr, ma_values, short, rules)
-        u2 = build_universe(high, low, t, eff, atr, ma_values, long_, rules)
-        kc1, ht1, kc2, ht2 = select(u1, u2, cur, c, atr, rules)
-        used = {"u1": u1, "kc1": kc1}
+        if eff == cua_so_hien_tai:
+            vung_ngan = vung_hien_tai
+        else:
+            vung_ngan = build_universe(high, low, t, eff, atr, ma_values, short, rules)
+        vung_dai = build_universe(high, low, t, eff, atr, ma_values, long_, rules)
+        kc1, ht1, kc2, ht2 = select(vung_ngan, vung_dai, cur, c, atr, rules)
+        used = {"vung_ngan": vung_ngan, "kc1": kc1}
         got = {"kc1": kc1, "ht1": ht1, "kc2": kc2, "ht2": ht2}
-        if all(got[name] is not None for name in need):
+        if all(got[name] is not None for name in can_tim):
             break
     used["current"] = cur
     return used
@@ -214,7 +221,7 @@ def vung(s, rule):
         ceiling = sel["current"]["hi"] if sel["current"] else s.close[t]
         if edge is not None and round(edge, dec) > round(max(ceiling, s.close[t]), dec):
             res = {"lo": edge}
-    sup = max((z for z in sel["u1"] if z["hi"] < s.close[t]),
+    sup = max((z for z in sel["vung_ngan"] if z["hi"] < s.close[t]),
               key=lambda z: (z["hi"], z["lo"]), default=None)
     return sup, res
 

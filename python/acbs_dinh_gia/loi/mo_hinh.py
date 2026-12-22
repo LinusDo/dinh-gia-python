@@ -2,21 +2,28 @@
 import calendar
 import csv
 import datetime as dt
+import logging
 import math
 import os
 import re
 from pathlib import Path
 from decimal import Decimal, InvalidOperation
 from concurrent.futures import ThreadPoolExecutor
+from ..du_phong import cong_ty_me
 from ..du_phong.du_lieu import SUFFIX, data_contract
 from ..du_phong.dem import tinh
 from ..cau_hinh import P, doc
 from . import lich
 
+LOG = logging.getLogger("acbs_dinh_gia")
 T = "`data-prod-cura.FIIN."
 DATE_COLUMNS = ("START_DATE", "END_DATE", "PUBLIC_DATE", "CREATE_DATE", "UPDATE_DATE")
 PERIOD_END_MONTH = {1: 3, 2: 6, 3: 9, 4: 12, 5: 12, 6: 6, 9: 9}
 PLANS = doc("loi/co_tuc")
+
+
+class ThieuTepL1(ValueError):
+    """Nguồn CSV không có báo cáo kết quả kinh doanh để dự phóng."""
 
 
 def _sql(table, spec, ticker, as_of):
@@ -151,14 +158,17 @@ def dividend_events(snap):
 
 
 def dataset(snap, query, fam):
-    """Chốt báo cáo hợp nhất tại ngày chạy, kể cả khi mã là công ty mẹ."""
+    """Chốt báo cáo hợp nhất tại ngày chạy. Mã công ty mẹ đang bật thì lấy thêm BCTC công ty con vào cùng thư mục,
+    kể cả công ty con không nằm trong danh mục chạy (VEF, VNB, MML, MSR)."""
     ma, day = snap["ticker"], snap["data_as_of"]
     path = Path(snap["qm"]) / "data"
     path.mkdir(parents=True, exist_ok=True)
     if query is not None:
         _fetch(query, ma, data_contract(fam), day, path)
+        for con, nhom in cong_ty_me.cong_ty_con(ma).items():
+            _fetch(query, con, data_contract(nhom), day, path)
     elif not list(path.glob("*_is.csv")):
-        raise ValueError(f"Thiếu đầu vào L1 của {ma}")
+        raise ThieuTepL1(f"Thiếu đầu vào L1 của {ma}")
     lich.cat(path, day, snap.get("proof"))
     return str(path)
 
@@ -180,5 +190,14 @@ def chinh_sach(snap, basis):
 
 
 def forecast(snap, query, fam):
+    ma = snap["ticker"]
     folder = Path(dataset(snap, query, fam))
-    return tinh(folder, snap["ticker"], fam, P["nam_du_phong"], chinh_sach(snap, snap["basis"]), snap.get("cache"))
+    model = tinh(folder, ma, fam, P["nam_du_phong"], chinh_sach(snap, snap["basis"]), snap.get("cache"))
+    me = model.get("cong_ty_me")
+    if me and me["ap_dung"]:
+        con = ", ".join(f"{c['ma']} {c['ty_le']:.2%}".replace(".", ",") for c in me["cong_ty_con"])
+        cat = f"; từ {me['cat_tu']} mô hình {me['vo']} vỡ nên để trống" if me["cat_tu"] else ""
+        LOG.info("Công ty mẹ %s: cộng %s và phần còn lại bình quân %s quý%s", ma, con, me["so_quy"], cat)
+    elif me:
+        LOG.warning("Công ty mẹ %s: lùi về dự phóng trực tiếp vì %s", ma, me["ly_do"])
+    return model

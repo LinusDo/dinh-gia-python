@@ -5,6 +5,7 @@ from .cau_hinh import dataset
 
 COT = dict(ngay="DATE", ma="STRING", fa="FLOAT64", ta="FLOAT64",
            nam_du_phong="INT64", lnst_me_du_phong="FLOAT64", trang_thai="STRING")
+LOI_DU_LIEU = "loi_du_lieu"
 
 
 def dong(ngay, ma, fa, ta, lnst):
@@ -12,6 +13,11 @@ def dong(ngay, ma, fa, ta, lnst):
               else "thieu_du_phong" if lnst is None else "ok")
     return dict(ngay=ngay, ma=ma, fa=fa, ta=ta, nam_du_phong=int(ngay[:4]) + 1,
                 lnst_me_du_phong=lnst, trang_thai=status)
+
+
+def dong_loi(ngay, ma):
+    """Dòng của mã không tính được vì thiếu hoặc sai dữ liệu: ba cột số để trống."""
+    return dict(dong(ngay, ma, None, None, None), trang_thai=LOI_DU_LIEU)
 
 
 def csv_bytes(rows):

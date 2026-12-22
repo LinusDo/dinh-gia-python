@@ -4,11 +4,12 @@ from concurrent.futures import ProcessPoolExecutor
 from datetime import date, datetime
 import multiprocessing
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 from zoneinfo import ZoneInfo
 
-from . import dich, lo, nguon, tac_vu
+from . import dich, lo, nguon, tac_vu, trang_thai
 from .cau_hinh import NHOM, ROOT, NGUON, dataset
 from .loi.so_lieu import read_json
 
@@ -36,6 +37,7 @@ def tham_so(argv):
     run.add_argument("--dich", choices=["bigquery", "csv"], default="bigquery")
     run.add_argument("--thu-muc-nguon", type=Path, default=Path("dau_vao"))
     run.add_argument("--thu-muc-dich", type=Path, default=Path("ket_qua"))
+    run.add_argument("--trang-thai", type=Path, help="Tệp JSON lưu tín hiệu quý và FA đủ dự phóng giữa các ngày")
     run.add_argument("--bang-nguon", type=dataset, default=NGUON)
     a = parser.parse_args(argv)
     if a.lenh == "chay":
@@ -46,17 +48,26 @@ def tham_so(argv):
     return a
 
 
-def tinh(names, args, workers):
+def tinh(names, args, workers, so=None):
     tasks = [(ma, *args) for ma in names]
     if not tasks:
         raise ValueError("Danh mục trống")
+    ham = tac_vu.tinh_ma
+    if so is not None:
+        ham = tac_vu.tinh_kem_trang_thai
+        tasks = [(task, so.get(task[0], {})) for task in tasks]
     if workers == 1 or len(tasks) == 1:
-        return list(map(tac_vu.tinh_ma, tasks))
-    with ProcessPoolExecutor(min(workers, len(tasks)), mp_context=multiprocessing.get_context("spawn")) as pool:
-        return list(pool.map(tac_vu.tinh_ma, tasks))
+        ket_qua = list(map(ham, tasks))
+    else:
+        with ProcessPoolExecutor(min(workers, len(tasks)), mp_context=multiprocessing.get_context("spawn")) as pool:
+            ket_qua = list(pool.map(ham, tasks))
+    if so is None:
+        return ket_qua
+    so.update({r["ma"]: tt for r, tt in ket_qua if tt})
+    return [r for r, _ in ket_qua]
 
 
-def chay(a, tmp):
+def chay(a, tmp, so=None):
     check = a.lenh == "kiem"
     day = "2026-12-08" if check else a.ngay.isoformat()
     proof, source = {}, None
@@ -83,7 +94,7 @@ def chay(a, tmp):
             if len(names) > 1:
                 lo.doc_truoc(nguon.bigquery(client, a.bang_nguon, day, cols), day, names, tmp)
         source = project, a.bang_nguon, cols, tmp
-    return tinh(names, (day, root, proof, source, a.dem_l1), a.song_song)
+    return tinh(names, (day, root, proof, source, a.dem_l1), a.song_song, so)
 
 
 def kiem(rows):
@@ -106,16 +117,27 @@ def main(argv=None):
             with tac_vu.client(a.du_an_chay or a.bang_dich.split(".")[0]) as client:
                 client.query(sql).result()
         return 0
+    tep = trang_thai.duong_dan(a)
+    so = read_json(tep) if tep else None
     with TemporaryDirectory() as tmp:
-        rows = chay(a, Path(tmp))
+        rows = chay(a, Path(tmp), so)
+    loi = [r["ma"] for r in rows if r["trang_thai"] == dich.LOI_DU_LIEU]
+    if loi:
+        print(f"{len(loi)}/{len(rows)} mã lỗi dữ liệu:", *loi, file=sys.stderr)
     if a.lenh == "kiem":
         return kiem(rows)
+    if len(loi) == len(rows):
+        # Không mã nào chạy được thì không ghi, tránh đè kết quả cũ bằng toàn dòng lỗi.
+        print("Không mã nào tính được, không ghi kết quả", file=sys.stderr)
+        return 1
     if a.dich == "csv":
         a.thu_muc_dich.mkdir(parents=True, exist_ok=True)
         (a.thu_muc_dich / "ket_qua.csv").write_bytes(dich.csv_bytes(rows))
     else:
         with tac_vu.client(a.du_an_chay or a.bang_dich.split(".")[0]) as client:
             dich.ghi_bigquery(client, a.bang_dich, rows)
+    if tep and so:
+        trang_thai.ghi(tep, so)
     return 0
 
 

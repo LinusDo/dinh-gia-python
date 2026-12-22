@@ -46,8 +46,33 @@ def forward(series, w):
     return None
 
 
+def _bao_cao_cua_ky(available, q, date):
+    # Kỳ 5 là báo cáo năm. Ưu tiên số năm nếu đã có, sau đó đến quý IV cùng ngày chốt.
+    if q.endswith("Q5"):
+        return available(q[:4], date) or available(q[:4] + "Q4", date)
+    return available(q, date)
+
+
+def _chenh_lech_hom_nay(available, q, date, value, capital, amount):
+    """Chênh lệch vốn FIIN so với báo cáo tại ngày chốt. Coi là 0 khi FIIN vẫn dùng vốn của quý trước."""
+    if amount >= 0:
+        return amount
+    # Khi chuyển kỳ, FIIN đôi lúc vẫn trả vốn chưa tăng của quý trước (SHB).
+    y, quarter = int(q[:4]), min(4, int(q[-1]))
+    prior = available(f"{y}Q{quarter - 1}" if quarter > 1 else f"{y - 1}Q4", date)
+    total, minority = num(prior.get("equity_total")), num(prior.get("minority_bs"))
+    if (num(prior.get("charter_capital")) == capital and None not in (total, minority)
+            and round(total - minority - value, 6) == 0):
+        return 0
+    return amount
+
+
 def von_gop_moi(market, reports, period):
-    """Đối chiếu từng phiên cùng RTD3 với kỳ FIIN. Vốn điều lệ L1 quyết định khi nào dừng cộng."""
+    """Vốn góp mới (tỷ đồng) FIIN đã cộng vào vốn chủ nhưng báo cáo L1 chưa ghi nhận. None nếu không có.
+
+    Đối chiếu từng phiên cùng số cổ phiếu (RTD3) với kỳ FIIN. Vốn điều lệ L1 quyết định khi nào dừng cộng.
+    `reports` tính bằng tỷ đồng, số cổ phiếu tính bằng cổ phiếu, mệnh giá bằng đồng.
+    """
     rule = CFG["von_gop_moi"]
     if not rule["bat"]:
         return None
@@ -66,10 +91,15 @@ def von_gop_moi(market, reports, period):
     charter = num(available(period, day).get("charter_capital")) if day else None
     if None in (charter, n, eq, price) or min(charter, n, price) <= 0:
         return None
-    par = rule["menh_gia"]
-    if charter * 1e9 / par >= n * (1 - rule["dung_sai_co_phieu"]):
+    # Số cổ phiếu theo vốn điều lệ đã khớp số lưu hành thì không có vốn mới.
+    if charter * 1e9 / rule["menh_gia"] >= n * (1 - rule["dung_sai_co_phieu"]):
         return None
+    return _tim_von_moi(market, available, day, n, eq, price, charter, rule)
 
+
+def _tim_von_moi(market, available, day, n, eq, price, charter, rule):
+    """Đi từ phiên mới nhất về trước, trả khoản vốn chênh đầu tiên đủ lớn và có giá phát hành hợp lý."""
+    par = rule["menh_gia"]
     # Lịch sử trong bundle xếp mới nhất trước, dừng ngay khi RTD3 thay đổi.
     history = market.get("equity_fiin_history") or []
     current_gap = None
@@ -80,11 +110,7 @@ def von_gop_moi(market, reports, period):
             value, px = eq, price
         if value is None or not px or px <= 0:
             continue
-        # Kỳ 5 là báo cáo năm. Ưu tiên số năm nếu đã có, sau đó đến quý IV cùng ngày chốt.
-        if q.endswith("Q5"):
-            row = available(q[:4], date) or available(q[:4] + "Q4", date)
-        else:
-            row = available(q, date)
+        row = _bao_cao_cua_ky(available, q, date)
         gross, mi, capital = (num(row.get(k)) for k in ("equity_total", "minority_bs", "charter_capital"))
         if None in (gross, mi, capital) or capital <= 0:
             continue
@@ -92,15 +118,7 @@ def von_gop_moi(market, reports, period):
         extra = n - capital * 1e9 / par
         amount = round(value - book, 6)
         if date == day:
-            current_gap = amount
-            # Khi chuyển kỳ, FIIN đôi lúc vẫn trả vốn chưa tăng của quý trước (SHB).
-            if amount < 0:
-                y, quarter = int(q[:4]), min(4, int(q[-1]))
-                prior = available(f"{y}Q{quarter - 1}" if quarter > 1 else f"{y - 1}Q4", date)
-                total, minority = num(prior.get("equity_total")), num(prior.get("minority_bs"))
-                if (num(prior.get("charter_capital")) == capital and None not in (total, minority)
-                        and round(total - minority - value, 6) == 0):
-                    current_gap = 0
+            current_gap = _chenh_lech_hom_nay(available, q, date, value, capital, amount)
         elif capital != charter or current_gap not in (None, 0, amount):
             # Không chuyển nguyên khoản cũ khi L1 đã ghi nhận một phần vốn.
             continue

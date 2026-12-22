@@ -71,7 +71,6 @@
         "financial_income_run_rate": "same_quarter",
         "jv_associates_run_rate": "same_quarter"
       },
-      "weight_by": "horizon",
       "den_weighted": true
     }
   }

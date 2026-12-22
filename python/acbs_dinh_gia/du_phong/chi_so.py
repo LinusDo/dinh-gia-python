@@ -1,4 +1,8 @@
-"""Từ báo cáo thực tế và khoản bất thường, tính chuỗi chỉ tiêu dùng cho giả định năm và quý."""
+"""Từ báo cáo thực tế và khoản bất thường, tính chuỗi chỉ tiêu dùng cho giả định năm và quý.
+
+Mỗi chỉ số là một phương thức `m_<tên>` trả Series theo kỳ; cặp tử/mẫu là `p_<tên>`. Khuôn ngành gọi theo tên
+qua `series(tên)` và `pair(tên)`. Mã cột là mã FIIN (ISA3 doanh thu thuần, BSA2 tiền...). Cột `open_<mã>` là số dư đầu kỳ.
+"""
 
 import pandas as pd
 import numpy as np
@@ -42,6 +46,9 @@ class MetricsBase:
     def pair(self, name: str) -> tuple[pd.Series, pd.Series] | None:
         fn = getattr(self, f"p_{name}", None)
         return None if fn is None else fn()
+
+    def m_effective_tax_rate(self):
+        return -self.c("ISA19") / self.pos(self.c("ISA16"))
 
     def avg_of(self, *terms: tuple[int, str]) -> pd.Series:
         close = sum((sg * self.c(c).fillna(0) for sg, c in terms))
@@ -122,9 +129,6 @@ class BankMetrics(MetricsBase):
     def m_cir(self):
         return -self.c("ISB39") / self.pos(self.c("ISB38"))
 
-    def m_effective_tax_rate(self):
-        return -self.c("ISA19") / self.pos(self.c("ISA16"))
-
     def m_minority_share(self):
         return -self.c("ISA21") / self.pos(self.c("ISA20"))
 
@@ -159,9 +163,6 @@ class NonFinancialMetrics(MetricsBase):
 
     def m_other_financial_expense_ratio(self):
         return -(self.c("ISA7") - self.c("ISA8")) / self.pos(self.c("ISA3"))
-
-    def m_effective_tax_rate(self):
-        return -self.c("ISA19") / self.pos(self.c("ISA16"))
 
     def m_minority_share(self):
         return self.c("ISA21") / self.pos(self.c("ISA20"))

@@ -116,7 +116,6 @@
         "financial_income_run_rate": "same_quarter",
         "jv_associates_run_rate": "same_quarter"
       },
-      "weight_by": "horizon",
       "den_weighted": true
     },
     "handoff": {"hold_years": 1, "fade_years": 4}
@@ -127,14 +126,36 @@
     "threshold": 3.0,
     "materiality_to_revenue": 0.005,
     "lines": {
-      "financial_income": {"codes": ["+ISA6"], "rule": "isolated_spike", "base": 8, "spike_ratio": 5.0, "revert_ratio": 2.0, "latest_cap": 5.0},
+      "financial_income": {"codes": ["+ISA6"], "rule": "isolated_spike", "base": 8, "spike_ratio": 5.0, "revert_ratio": 2.0, "latest_cap": 5.0, "revert_tolerance_share": 0.01, "revert_tolerance_cap": 200000000.0},
       "other_financial_expense": {"codes": ["+ISA7", "-ISA8"]},
-      "jv_associates": {"codes": ["+ISA102"], "rule": "isolated_spike", "base": 8, "spike_ratio": 5.0, "revert_ratio": 2.0, "latest_cap": 5.0},
+      "jv_associates": {"codes": ["+ISA102"], "rule": "isolated_spike", "base": 8, "spike_ratio": 5.0, "revert_ratio": 2.0, "latest_cap": 5.0, "revert_tolerance_share": 0.01, "revert_tolerance_cap": 200000000.0},
       "other_profit": {"codes": ["+ISA14"]}
     },
     "history_years": 9,
-    "auto_history": true,
-    "auto_current": true
+    "auto": true
   },
-  "paths": {"fade_years": 4, "anchor_window_years": 10, "cost_structure_window_years": 8, "cost_structure_min_obs": 4, "ema_span_years": 5}
+  "paths": {"fade_years": 4, "anchor_window_years": 10, "cost_structure_window_years": 8, "cost_structure_min_obs": 4, "ema_span_years": 5},
+  "funding": {
+    "method": "vay_truoc",
+    "rerun_if_q4_cash_below": -1.0,
+    "publish_block_gap_to_assets": 0.1,
+    "vay_truoc": {
+      "yield_floor": 0.0,
+      "yield_cap": 0.07,
+      "yield_default": 0.05,
+      "yield_base_quarters": 5,
+      "capex_floor_quarters": 8,
+      "capex_floor_years": 3,
+      "gap_ignore_below": 1000000.0,
+      "ghi_chu": {
+        "yield_floor": "Sàn lợi suất năm của tiền và đầu tư ngắn hạn khi tính lãi mất đi sau khi bán đầu tư ngắn hạn.",
+        "yield_cap": "Trần lợi suất. Phần doanh thu tài chính cao hơn (lãi tỷ giá, cổ tức, thanh lý) không mất đi khi bán.",
+        "yield_default": "Lợi suất dùng khi không tính được từ lịch sử. Ước lượng lãi tiền gửi 6–12 tháng, chưa đối chiếu nguồn công bố.",
+        "yield_base_quarters": "Số cuối quý gần nhất lấy bình quân tiền + đầu tư ngắn hạn, làm mẫu số của lợi suất.",
+        "capex_floor_quarters": "Số quý gần nhất tìm mức chi đầu tư dương thấp nhất, làm sàn giãn chi khi khấu hao bằng 0.",
+        "capex_floor_years": "Không có số quý thì tìm trong số năm gần nhất này.",
+        "gap_ignore_below": "Thiếu vốn (đồng) dưới mức này coi là 0, để bỏ phần dư số học."
+      }
+    }
+  }
 }

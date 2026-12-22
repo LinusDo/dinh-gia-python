@@ -1,4 +1,8 @@
-"""Đọc CSV FIIN đã chốt ngày, ghép quý còn thiếu và trả lịch sử năm, quý cùng số dư đầu kỳ."""
+"""Đọc CSV FIIN đã chốt ngày, ghép quý còn thiếu và trả lịch sử năm, quý cùng số dư đầu kỳ.
+
+Nhận `<mã>_is.csv`, `<mã>_bs.csv`, `<mã>_cf.csv` (đồng). `History` trả bảng theo kỳ ("2025", "2026Q3") và số dư
+theo dòng chỉ tiêu trong `cau_hinh/*_lines.json`. Nhãn kỳ: bốn ký tự là năm, có "Q" là quý.
+"""
 
 from datetime import date
 from functools import lru_cache
@@ -8,11 +12,19 @@ import pandas as pd
 
 SUFFIX = {"INCOME_STATEMENT": "is", "BALANCE_SHEET": "bs", "CASH_FLOW": "cf"}
 MONTHS = {1: 3, 2: 3, 3: 3, 4: 3, 5: 12, 6: 6, 9: 9}
-TOL = 1e6
+TOL = 1e6  # Dung sai lệch cân đối và số âm, đồng.
+# Bù dòng con duy nhất bị trống bằng phần chênh so với dòng tổng, nếu phần chênh không quá 30% dòng tham chiếu.
+BU_DONG_TRONG_TOI_DA = 0.30
+# Phần lệch tổng tài sản hoặc nguồn vốn dồn vào dòng "chưa phân loại" nếu không quá 10% tổng.
+BU_CHUA_PHAN_LOAI_TOI_DA = 0.10
 
 
 class ThieuDuLieu(ValueError):
     """Thiếu căn cứ để tính L1 cho mã này."""
+
+
+class ThieuSoLieu(ThieuDuLieu):
+    """Thiếu đầu vào dự phóng. Các lỗi kiểm tra số liệu vẫn dùng ThieuDuLieu."""
 
 
 @lru_cache
@@ -50,6 +62,11 @@ def year_quarters(year):
     return [f"{year}Q{i}" for i in range(1, 5)]
 
 
+def ngay_cuoi_quy(label):
+    """"2026Q2" -> "2026-06-30"."""
+    return f"{label[:4]}-{('03-31', '06-30', '09-30', '12-31')[int(label[-1]) - 1]}"
+
+
 def year_days(year):
     return sum(map(period_days, year_quarters(year)))
 
@@ -59,7 +76,7 @@ def read(path, ma, spec):
     cols = [spec["id_column"], *spec["metadata_columns"], *codes]
     frame = pd.read_csv(path)
     if not set(cols) <= set(frame):
-        raise ThieuDuLieu(f"Thiếu cột trong {path.name}")
+        raise ThieuSoLieu(f"Thiếu cột trong {path.name}")
     df = frame[cols].copy()
     df["LENGTH_SERIES"] = df.LENGTH_SERIES.fillna(df.LENGTH_REPORT.map(MONTHS))
     keys = ["YEAR_REPORT", "LENGTH_REPORT"]
@@ -118,7 +135,7 @@ class History:
             key = SUFFIX[table].upper()
             path = Path(folder) / f"{ma.lower()}_{key.lower()}.csv"
             if not path.exists():
-                raise ThieuDuLieu(path.name)
+                raise ThieuSoLieu(path.name)
             frame, days = read(path, ma, spec)
             annual = frame.loc[frame.index.get_level_values(1) == 5].droplevel(1).rename(index=str)
             if key == "BS":
@@ -131,7 +148,7 @@ class History:
                 reported = {f"{y}Q{n}": v for (y, n), v in zip(frame.index, days)}
                 self.days = pd.Series({q: reported.get(q, period_days(q)) for q in quarter.index})
         if not self.periods_by("Y") or not self.periods_by("Q"):
-            raise ThieuDuLieu("Thiếu năm gốc hoặc quý đã công bố")
+            raise ThieuSoLieu("Thiếu năm gốc hoặc quý đã công bố")
         self.origin = self.periods_by("Y")[-1]
         self.ytd = [q for q in self.periods_by("Q") if fiscal_year(q) == int(self.origin) + 1]
 
@@ -151,7 +168,7 @@ class History:
     def opening(self, period, strict=True):
         row = self.flows("BS", "Y" if len(period) == 4 else "Q")
         if period not in row.index:
-            raise ThieuDuLieu(period)
+            raise ThieuSoLieu(period)
         row = row.loc[period]
         out, blank = {}, set()
         for k in self.bs:
@@ -165,12 +182,12 @@ class History:
             missing = blank.intersection(members)
             gap = row.get(parent, float("nan")) - sum(out[k] for k in members)
             ref = row.get("BSA53" if parent in ("BSA1", "BSA23") else parent)
-            if len(missing) == 1 and pd.notna(ref) and TOL < gap <= 0.30 * abs(ref):
+            if len(missing) == 1 and pd.notna(ref) and TOL < gap <= BU_DONG_TRONG_TOI_DA * abs(ref):
                 out[missing.pop()] = float(gap)
         for side, code, value in zip(("assets", "resources"), ("BSA53", "BSA96"), self.totals(out)):
             gap = row[code] - value
             k = "unclassified_" + side
-            if k in out and TOL < abs(gap) <= 0.10 * abs(row[code]):
+            if k in out and TOL < abs(gap) <= BU_CHUA_PHAN_LOAI_TOI_DA * abs(row[code]):
                 out[k] = float(gap)
             elif strict and (pd.isna(gap) or abs(gap) > TOL):
                 raise ThieuDuLieu(f"Lệch {code} kỳ {period}")

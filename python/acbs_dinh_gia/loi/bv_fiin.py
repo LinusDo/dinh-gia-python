@@ -1,7 +1,13 @@
-"""Đối chiếu số FIIN với tiền thu từ phát hành để trả giá trị sổ sách đã điều chỉnh."""
+"""Sửa BVPS FIIN theo ngày quanh đợt phát hành cổ phiếu, khi FIIN cộng hoặc quên cộng tiền phát hành.
+
+Nhận chuỗi tỷ số ngày `{ngày: [số cp, eps, pe, pb, bvps, ...]}` và báo cáo vốn chủ (đồng).
+Trả `{ngày: (bvps dùng, bvps FIIN, lỗi)}`, lỗi là "" (giữ số FIIN), "bo_quen" hoặc "cong_thua". BVPS tính bằng đồng.
+"""
 from datetime import date
 
-MENH_GIA, LE_CP, DANG_KE, TUT, TRAN, NGAY_CUA_SO, MOI, THUA = 1e4, .005, .05, .3, 2.5, 13, 30, .08
+from ..cau_hinh import CFG
+
+R = CFG["bv_fiin"]
 
 
 def biet(r):
@@ -16,19 +22,31 @@ def cac_ky(bs):
 
 
 def quy_vua_xong(d):
+    """Quý vừa kết thúc trước ngày `d` và ngày bắt đầu cửa sổ chờ báo cáo của quý đó."""
     q = (d.month - 1) // 3
-    return ((d.year, q) if q else (d.year - 1, 4)), date(d.year, 3 * q + 1, NGAY_CUA_SO)
+    return ((d.year, q) if q else (d.year - 1, 4)), date(d.year, 3 * q + 1, R["ngay_mo_cua_so"])
+
+
+def _bv_khi_bo_quen(lan_truoc, von_me, so_cp, cp_dieu_le, cp_chenh, von_chenh):
+    """FIIN bỏ mất phần vốn đã cộng ở phiên trước khi chờ báo cáo mới: cộng lại phần còn thiếu. None nếu không phải."""
+    if not (lan_truoc and lan_truoc[0] > R["dang_ke"] * von_me and lan_truoc[1] > lan_truoc[2]
+            and cp_chenh > R["le_cp"] * so_cp and so_cp >= lan_truoc[1] * R["giu_so_cp"]):
+        return None
+    # Phần cổ phiếu mới chưa vào báo cáo còn lại so với lần trước.
+    con = max(0.0, min(1.0, (lan_truoc[1] - cp_dieu_le) / (lan_truoc[1] - lan_truoc[2])))
+    if con > 0 and von_chenh < R["tut"] * lan_truoc[0] * con:
+        return (von_me + lan_truoc[0] * con) / so_cp
+    return None
 
 
 def sua(ts, bs):
-    """Nhận {ngày: [n, eps, pe, pb, bv, ...]} và báo cáo tính bằng đồng.
-    Trả {ngày: (bv_dùng, bv_fiin, lỗi)}. Phiên đã sửa giữ nguyên khoản cộng trước đó.
-    """
+    """Phiên đã sửa giữ nguyên khoản cộng trước đó."""
     kys = cac_ky(bs)
-    out, i, cur, Xa = {}, 0, None, None
+    # lan_truoc: (vốn chênh, số cp, số cp theo vốn điều lệ) của phiên gần nhất có cổ phiếu mới chưa vào báo cáo.
+    out, i, cur, lan_truoc = {}, 0, None, None
     for d in sorted(ts):
-        n, _, _, pb, bv = ts[d][:5]
-        if not n or n <= 0 or not bv or bv <= 0:
+        so_cp, _, _, pb, bv = ts[d][:5]
+        if not so_cp or so_cp <= 0 or not bv or bv <= 0:
             continue
         while i < len(kys) and kys[i][0] < d:
             if cur is None or kys[i][1] >= cur[1]:
@@ -38,25 +56,25 @@ def sua(ts, bs):
         if cur is None:
             continue
         r = cur[2]
-        S = r["eq"] - r["mi"]
-        cp = r["von"] / MENH_GIA
-        e, X = n - cp, bv * n - S
+        von_me = r["eq"] - r["mi"]
+        cp_dieu_le = r["von"] / R["menh_gia"]
+        cp_chenh, von_chenh = so_cp - cp_dieu_le, bv * so_cp - von_me
         dd = date.fromisoformat(d)
-        qx, mo = quy_vua_xong(dd)
-        cua_so = dd >= mo and cur[1][:2] < qx
+        quy_xong, mo = quy_vua_xong(dd)
+        trong_cua_so = dd >= mo and cur[1][:2] < quy_xong
         gia = pb * bv if pb else None
         # FIIN có thể đã chuyển sang báo cáo mới ngay trong phiên.
         cung_ngay = (k["eq"] - k["mi"] for ngay, _, k in kys[i:] if ngay == d)
-        khop_moi = any(abs(bv * n - von) <= THUA * von for von in cung_ngay)
-        if (cua_so and not khop_moi and Xa and Xa[0] > DANG_KE * S and Xa[1] > Xa[2]
-                and e > LE_CP * n and n >= Xa[1] * .995):
-            con = max(0.0, min(1.0, (Xa[1] - cp) / (Xa[1] - Xa[2])))
-            if con > 0 and X < TUT * Xa[0] * con:
-                out[d] = ((S + Xa[0] * con) / n, bv, "bo_quen")
-                continue
-        if (not khop_moi and gia and X > THUA * S and X > max(e, 0) * gia * TRAN
-                and (dd - date.fromisoformat(cur[0])).days <= MOI):
-            out[d] = (S / n, bv, "cong_thua")
+        khop_moi = any(abs(bv * so_cp - von) <= R["thua"] * von for von in cung_ngay)
+        ung_vien = (lan_truoc, von_me, so_cp, cp_dieu_le, cp_chenh, von_chenh)
+        bv_bo_quen = _bv_khi_bo_quen(*ung_vien) if trong_cua_so and not khop_moi else None
+        if bv_bo_quen is not None:
+            out[d] = (bv_bo_quen, bv, "bo_quen")
             continue
-        Xa = (X, n, cp) if e > LE_CP * n and X > 0 else None
+        # Vốn FIIN vượt báo cáo quá xa so với số cổ phiếu chênh nhân giá trong vài tuần sau báo cáo: cộng thừa.
+        if (not khop_moi and gia and von_chenh > R["thua"] * von_me and von_chenh > max(cp_chenh, 0) * gia * R["tran"]
+                and (dd - date.fromisoformat(cur[0])).days <= R["ngay_moi"]):
+            out[d] = (von_me / so_cp, bv, "cong_thua")
+            continue
+        lan_truoc = (von_chenh, so_cp, cp_dieu_le) if cp_chenh > R["le_cp"] * so_cp and von_chenh > 0 else None
     return out

@@ -1,7 +1,16 @@
-"""Từ báo cáo đã chốt và chính sách cổ tức, tính bảng L1 v2.7.8 theo năm và quý cho một mã."""
+"""Từ báo cáo đã chốt và chính sách cổ tức, tính bảng L1 v2.7.8 theo năm và quý cho một mã.
+
+Nhận thư mục CSV FIIN của mã, nhóm ngành ("bank", "nonfinancial", "real_estate"), số năm dự phóng, chính sách cổ tức.
+Trả dict của `forecast`: hai bảng dạng `grid` (số tỷ đồng dạng chuỗi), các cờ và khoản bất thường.
+Thứ tự: đọc lịch sử (du_lieu) -> khoản bất thường (bat_thuong) -> giả định năm (nam) và quý (quy)
+-> tính từng kỳ (tinh_ky, nguon_tien) -> chỉnh và ghép bảng (noi_ky, bang) -> mã công ty mẹ: cộng công ty con (cong_ty_me).
+"""
 
 import statistics
+from dataclasses import dataclass
 from decimal import Decimal
+import pandas as pd
+from . import cong_ty_me
 from .du_lieu import History, ThieuDuLieu, config
 from .nam import Template, Value, annual
 from .bat_thuong import detect
@@ -21,48 +30,56 @@ def route(com_type, icb):
         return {"CT": "nonfinancial", "NH": "bank"}.get(kind)
 
 
-def scope_break(df, c):
-    cols = [x for x in df.columns if x.endswith(" A")]
+def scope_break(df, cau_hinh):
+    """Tìm quý đầu tiên công ty đổi phạm vi hợp nhất, nhìn qua tỷ trọng lãi thiểu số hoặc lãi liên doanh liên kết.
+
+    Trả nhãn quý ("2025Q3") hoặc None. Ví dụ: công ty con thành liên kết thì lãi thiểu số giảm mạnh, lãi liên kết tăng mạnh.
+    """
+    cot = [x for x in df.columns if x.endswith(" A")]
     if not {"npat", "npat_minority", "pbt", "jv_associates"} <= set(df.index):
         return None
 
-    def share(a, b):
+    def ty_trong(tu, mau):
         return [
             None
-            if df.loc[b, x] != df.loc[b, x] or df.loc[b, x] <= 0 or df.loc[a, x] != df.loc[a, x]
-            else float(df.loc[a, x] / df.loc[b, x])
-            for x in cols
+            if df.loc[mau, x] != df.loc[mau, x] or df.loc[mau, x] <= 0 or df.loc[tu, x] != df.loc[tu, x]
+            else float(df.loc[tu, x] / df.loc[mau, x])
+            for x in cot
         ]
 
-    mi, jv = share("npat_minority", "npat"), share("jv_associates", "pbt")
-    for k in range(max(c["min_before"], len(cols) - c["max_after"]), len(cols)):
-        for v, test in (
-            (mi, lambda m, x: m >= c["minority_min_share"] and x <= m * c["minority_ratio"]),
-            (jv, lambda m, x: x >= c["jv_min_share"] and x >= max(m, 0.01) * c["jv_ratio"]),
+    thieu_so, lien_ket = ty_trong("npat_minority", "npat"), ty_trong("jv_associates", "pbt")
+    c = cau_hinh
+    for k in range(max(c["min_before"], len(cot) - c["max_after"]), len(cot)):
+        for chuoi, doi in (
+            (thieu_so, lambda trung_vi, x: trung_vi >= c["minority_min_share"] and x <= trung_vi * c["minority_ratio"]),
+            (lien_ket, lambda trung_vi, x: x >= c["jv_min_share"] and x >= max(trung_vi, 0.01) * c["jv_ratio"]),
         ):
-            before, after = v[:k], v[k:]
-            if None in after or sum(x is not None for x in before) < c["min_before"]:
+            truoc, sau = chuoi[:k], chuoi[k:]
+            if None in sau or sum(x is not None for x in truoc) < c["min_before"]:
                 continue
-            m = statistics.median(x for x in before if x is not None)
-            if all(test(m, x) for x in after):
-                return cols[k][:-2]
+            trung_vi = statistics.median(x for x in truoc if x is not None)
+            # Mọi quý từ k trở đi đều khác hẳn trước đó mới coi là đổi phạm vi.
+            if all(doi(trung_vi, x) for x in sau):
+                return cot[k][:-2]
     return None
 
 
 def rebase_overrides(doc: dict, first: str) -> dict:
-    q, y = doc["quarterly"], doc["annual"]
-    qs = [i for i, c in enumerate(q["columns"]) if c.endswith(" A") and c[:-2] >= first]
-    fc = [c for c in y["columns"] if c.endswith(" F")]
+    """Đo lại tỷ lệ chi phí, thuế, thiểu số và thu nhập tài chính từ các quý kể từ `first`.
+
+    Năm dự phóng đầu giữ cơ cấu của lần chạy trước, các năm sau dùng cơ cấu bình quân năm của các quý mới.
+    Trả `{giả định: {năm: giá trị}}`. Đọc từ bảng `grid` nên số tiền là tỷ đồng, đổi lại đồng bằng `BILLION`.
+    """
+    bang_quy, bang_nam = doc["quarterly"], doc["annual"]
+    quy_moi = [i for i, c in enumerate(bang_quy["columns"]) if c.endswith(" A") and c[:-2] >= first]
+    nam_du_phong = [c for c in bang_nam["columns"] if c.endswith(" F")]
+    cot_nam_dau = bang_nam["columns"].index(nam_du_phong[0])
     now = {
-        r["line_id"]: sum(Decimal(r["values"][i]) for i in qs)
-        for r in q["rows"]
-        if all(r["values"][i] is not None for i in qs)
+        r["line_id"]: sum(Decimal(r["values"][i]) for i in quy_moi)
+        for r in bang_quy["rows"]
+        if all(r["values"][i] is not None for i in quy_moi)
     }
-    run = {
-        r["line_id"]: Decimal(r["values"][y["columns"].index(fc[0])])
-        for r in y["rows"]
-        if r["values"][y["columns"].index(fc[0])] is not None
-    }
+    run = {r["line_id"]: Decimal(r["values"][cot_nam_dau]) for r in bang_nam["rows"] if r["values"][cot_nam_dau] is not None}
 
     def shape(v: dict, yearly) -> dict:
         rev = v["net_revenue"]
@@ -79,11 +96,47 @@ def rebase_overrides(doc: dict, first: str) -> dict:
             "financial_income_run_rate": v["financial_income"] * yearly * BILLION,
         }
 
-    a, b = shape(run, Decimal(1)), shape(now, Decimal(4) / len(qs))
-    return {k: {c[:4]: round(float(a[k] if i == 0 else b[k]), 10) for i, c in enumerate(fc)} for k in a}
+    nam_dau, ve_sau = shape(run, Decimal(1)), shape(now, Decimal(4) / len(quy_moi))
+    return {
+        k: {c[:4]: round(float(nam_dau[k] if i == 0 else ve_sau[k]), 10) for i, c in enumerate(nam_du_phong)}
+        for k in nam_dau
+    }
 
 
-def forecast(folder, ma, requested, years, policy):
+def _gia_dinh_sau_doi_pham_vi(defaults, overrides, tpl, plan):
+    """Thay giả định năm bằng số đo từ phạm vi mới. Ghi lại năm nào thực sự đổi để chỉ chỉnh các năm đó."""
+    resolved = defaults.copy()
+    for k, values in overrides.items():
+        lo, hi = tpl.specs[k]["range"]
+        nam_doi = []
+        for y, cu in zip(plan.years, defaults[k].values):
+            x = values[y]
+            if (lo is not None and x < lo) or (hi is not None and x > hi):
+                raise ThieuDuLieu(k)
+            if cu is None or abs(x - cu) > 1e-12 * max(1.0, abs(cu)):
+                nam_doi.append(y)
+        resolved[k] = Value(tuple(values[y] for y in plan.years), "rebase", dict(override_years=nam_doi))
+    return resolved
+
+
+@dataclass
+class Bang:
+    """Bảng dự phóng của một mã trước khi đổi sang dạng `grid`: số đồng, cột "2025 A", "2026 F", "2026Q4 F"."""
+
+    ma: str
+    family: str
+    h: History
+    annual: pd.DataFrame
+    quarterly: pd.DataFrame
+    publishable: bool
+    loss: bool
+    amounts: dict
+    rebased: bool
+    items: list
+
+
+def tinh_bang(folder, ma, requested, years, policy):
+    """Tính bảng trực tiếp trên BCTC của mã. Thiếu dữ liệu thì ném ThieuDuLieu."""
     # VIC chạy trực tiếp trên số hợp nhất. Chính sách xét thay đổi phạm vi vẫn theo ngành yêu cầu.
     settings = config(requested)
     family = settings.get("ticker_family", {}).get(ma, requested)
@@ -98,30 +151,37 @@ def forecast(folder, ma, requested, years, policy):
     amounts = dividends(policy, plan)
 
     def run(params):
-        ys, qs, publishable, loss = tables(h, plan, tpl, params, quarterly, amounts, family == "bank")
-        return dict(annual=grid(h, ys), quarterly=grid(h, qs), publishable=publishable, loss=loss), qs
+        return tables(h, plan, tpl, params, quarterly, amounts, family == "bank")
 
-    doc, qs = run(defaults)
+    ys, qs, publishable, loss = run(defaults)
     first = scope_break(qs, settings["scope"]) if "scope" in settings else None
     if first:
-        resolved = defaults.copy()
-        for k, values in rebase_overrides(doc, first).items():
-            lo, hi = tpl.specs[k]["range"]
-            changed = []
-            for y, old in zip(plan.years, defaults[k].values):
-                x = values[y]
-                if (lo is not None and x < lo) or (hi is not None and x > hi):
-                    raise ThieuDuLieu(k)
-                if old is None or abs(x - old) > 1e-12 * max(1.0, abs(old)):
-                    changed.append(y)
-            resolved[k] = Value(tuple(values[y] for y in plan.years), "rebase", dict(override_years=changed))
-        doc, _ = run(resolved)
-    return dict(
-        **doc,
+        # Đổi phạm vi hợp nhất: đo lại giả định từ các quý sau khi đổi rồi lập bảng lần nữa.
+        doc = dict(annual=grid(h, ys), quarterly=grid(h, qs))
+        ys, qs, publishable, loss = run(_gia_dinh_sau_doi_pham_vi(defaults, rebase_overrides(doc, first), tpl, plan))
+    return Bang(ma, family, h, ys, qs, publishable, loss, amounts, bool(first), items)
+
+
+def forecast(folder, ma, requested, years, policy):
+    """Trả dict gồm bảng năm, bảng quý (dạng `grid`), các cờ và khoản bất thường. Thiếu dữ liệu thì ném ThieuDuLieu.
+
+    Mã công ty mẹ đang bật trong `cau_hinh/holdings.json` thì kết quả kinh doanh dự phóng theo cách công ty mẹ (`cong_ty_me`),
+    khối `cong_ty_me` ghi đã áp dụng hay lý do lùi về cách trực tiếp.
+    """
+    b = tinh_bang(folder, ma, requested, years, policy)
+    me = cong_ty_me.ap_dung(b, folder, years, tinh_bang) if cong_ty_me.khai_bao(ma) else None
+    doc = dict(
+        annual=grid(b.h, b.annual),
+        quarterly=grid(b.h, b.quarterly),
+        publishable=b.publishable,
+        loss=b.loss,
         ticker=ma,
-        family=family,
-        last=h.periods_by("Q")[-1],
-        dividends=list(amounts),
-        rebased=bool(first),
-        one_offs=[[line, q, edge(x)] for line, _, q, x in items],
+        family=b.family,
+        last=b.h.periods_by("Q")[-1],
+        dividends=list(b.amounts),
+        rebased=b.rebased,
+        one_offs=[[line, q, edge(x)] for line, _, q, x in b.items],
     )
+    if me is not None:
+        doc["cong_ty_me"] = me
+    return doc

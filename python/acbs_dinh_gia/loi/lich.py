@@ -79,7 +79,11 @@ def ghep(tables, year):
     return parts
 
 
-def cat(folder, day, proof=None):
+def _doc_da_cong_bo(folder, day, proof):
+    """Đọc mọi `<mã>_<loại>.csv`, giữ bản mới nhất của mỗi kỳ đã dùng được tại `day`.
+
+    Trả (tệp và cột theo (mã, loại), {mã: {loại: {(năm, kỳ): dòng}}}).
+    """
     files, groups = {}, {}
     for path in sorted(Path(folder).glob("*_*.csv")):
         m, k = path.stem.rsplit("_", 1)
@@ -99,22 +103,33 @@ def cat(folder, day, proof=None):
                     key = int(r[ten(r, "YEAR_REPORT")]), int(r[ten(r, "LENGTH_REPORT")])
                     if key not in tab or stamp >= ngay_dung(tab[key]):
                         tab[key] = r
+    return files, groups
+
+
+def _ghep_nam_con_thieu(tables):
+    """Năm chưa có báo cáo năm thì ghép từ bốn quý. Rồi bỏ các kỳ sau năm gốc + quý III năm sau."""
+    income = tables.get("is", {})
+    last = max((y for y, q in income if q == 5), default=0)
+    for y in sorted(y for y, q in income if q == 4 and y > last):
+        parts = ghep(tables, y)
+        if not parts:
+            break
+        for k, row in parts.items():
+            tables[k][y, 5] = row
+    last = max((y for y, q in income if q == 5), default=0)
+    if last:
+        # Khi quý IV chưa đủ để ghép năm, chỉ dùng đến quý III.
+        for tab in tables.values():
+            for key in list(tab):
+                if key[0] > last + 1 or key == (last + 1, 4):
+                    del tab[key]
+
+
+def cat(folder, day, proof=None):
+    """Ghi đè các CSV trong `folder` chỉ còn những kỳ đã công bố tại `day`. Tệp không còn dòng nào thì xoá."""
+    files, groups = _doc_da_cong_bo(folder, day, proof)
     for m, tables in groups.items():
-        income = tables.get("is", {})
-        last = max((y for y, q in income if q == 5), default=0)
-        for y in sorted(y for y, q in income if q == 4 and y > last):
-            parts = ghep(tables, y)
-            if not parts:
-                break
-            for k, row in parts.items():
-                tables[k][y, 5] = row
-        last = max((y for y, q in income if q == 5), default=0)
-        if last:
-            # Khi quý IV chưa đủ để ghép năm, chỉ dùng đến quý III.
-            for tab in tables.values():
-                for key in list(tab):
-                    if key[0] > last + 1 or key == (last + 1, 4):
-                        del tab[key]
+        _ghep_nam_con_thieu(tables)
         for k, tab in tables.items():
             path, cols = files[m, k]
             if not tab:
