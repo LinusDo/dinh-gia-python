@@ -290,6 +290,20 @@ def ghi_bv_fiin(folder, rtd, bs):
     write_csv(os.path.join(folder, "bv_fiin_bs.csv"), ["y", "q", "bs_create", "bs_public", "BSA78", "BSA210", "BSA80"], bs)
 
 
+def sua_mau_so_cu(rtd, metric, bs):
+    """Phiên FIIN chia vốn chủ cho số cổ phiếu cũ: tính lại RTD7, RTD25 theo số đang lưu hành trước khi ghi mọi tệp."""
+    from . import bv_fiin
+    ts = {d: (num(r.get("RTD3")), None, None, num(r.get("RTD25")), num(r.get("RTD7"))) for d, r in rtd.items()}
+    ky = [dict(y=int(r["y"]), q=int(r["q"]), cre=r["bs_create"], pub=r["bs_public"], eq=num(r["BSA78"]),
+               mi=num(r["BSA210"]) or 0, von=num(r["BSA80"])) for r in bs if r.get("bs_create") and num(r.get("BSA80")) is not None]
+    for d, (dung, goc, loi) in bv_fiin.sua(ts, ky).items():
+        if loi == "mau_so_cu":
+            pb = num(rtd[d].get("RTD25"))
+            rtd[d] = dict(rtd[d], RTD7=dung, RTD25=pb * goc / dung if pb else rtd[d].get("RTD25"))
+            if (metric.get(d) or {}).get("PB_TTM"):
+                metric[d]["PB_TTM"] *= goc / dung
+
+
 def beta_5p(rows, ticker, as_of):
     """Bình quân RTD35 của tối đa 5 ngày khác nhau có số, tính cả ngày chốt."""
     phien = {}
@@ -351,10 +365,11 @@ def gia_va_quyen(data, folder, as_of):
 def thi_truong(query, ticker, organ, data, folder, as_of, bs):
     as_of_date = dt.date.fromisoformat(as_of)
     rtd = {r["d"]: r for r in data["ratio_ttm_daily"] if r["d"] <= as_of}
-    ghi_bv_fiin(folder, rtd, data.get("bv_fiin_bs") or [])
     metric = {}
     for r in data["metric_daily"]:
         metric.setdefault(r["d"], {})[r["m"]] = num(r["v"])
+    sua_mau_so_cu(rtd, metric, data.get("bv_fiin_bs") or [])
+    ghi_bv_fiin(folder, rtd, data.get("bv_fiin_bs") or [])
     history = [dict(date=d, pe=r.get("PE_TTM"), pb=r.get("PB_TTM")) for d, r in sorted(metric.items())]
     history = lich_su.noi_dai(query, ticker, organ, as_of_date, history)
     write_csv(folder / "valuation_history.csv", ["date", "pe", "pb"], history)

@@ -1,6 +1,6 @@
 # FA, TA và dự phóng năm sau
 
-**Bản 3.4.4 · 31/12/2026.** Đây là bản để IT triển khai. Công thức theo bản đang chạy trên nền tảng phân tích, xem [Đối chiếu với nền tảng và dashboard](#đối-chiếu-với-nền-tảng-và-dashboard).
+**Bản 3.4.5 · 31/12/2026.** Đây là bản để IT triển khai. Công thức theo bản đang chạy trên nền tảng phân tích, xem [Đối chiếu với nền tảng và dashboard](#đối-chiếu-với-nền-tảng-và-dashboard).
 
 ## Bắt đầu nhanh
 
@@ -319,6 +319,7 @@ Mẫu 08/12/2026 chỉ có **HHS** rơi vào trường hợp này. Tồn kho c�
 
 | Bản | Ngày | Thay đổi |
 |---|---|---|
+| 3.4.5 | 31/12/2026 | Từ phiên 25/12/2026, FiinGroup chia vốn chủ của BID, VPB, HDB, TPB, VIB cho số cổ phiếu cuối quý nên P/B thấp giả 9–23%. Gói tự nhận ra và tính lại theo số cổ phiếu đang lưu hành. Mẫu đối chiếu 08/12 không đổi |
 | 3.4.4 | 31/12/2026 | STB cộng thêm 12.374 đồng mỗi cổ phiếu cho khoản thu hồi nợ chưa nằm trong vốn chủ, FA 47.331 → 59.705. 116 mã còn lại không đổi |
 | 3.4.3 | 22/12/2026 | SBT chọn P/E như dashboard: chuỗi ngày thiếu hai phiên cuối tháng 04/2023 và 04/2024, nay đọc từ `loi/boi-thang.json`, FA 17.460 → 13.417. HHS không đưa FA và LNST mẹ năm sau. 115 mã còn lại không đổi |
 | 3.4.2 | 22/12/2026 | Không đổi công thức. Mẫu đối chiếu có beta 5 phiên: VCB 55.644, BID 34.037, STB 47.331. Script Cloud Run gắn được kho lưu trạng thái. Viết lại hướng dẫn |

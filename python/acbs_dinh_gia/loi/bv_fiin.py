@@ -1,7 +1,7 @@
 """Sửa BVPS FIIN theo ngày quanh đợt phát hành cổ phiếu, khi FIIN cộng hoặc quên cộng tiền phát hành.
 
 Nhận chuỗi tỷ số ngày `{ngày: [số cp, eps, pe, pb, bvps, ...]}` và báo cáo vốn chủ (đồng).
-Trả `{ngày: (bvps dùng, bvps FIIN, lỗi)}`, lỗi là "" (giữ số FIIN), "bo_quen" hoặc "cong_thua". BVPS tính bằng đồng.
+Trả `{ngày: (bvps dùng, bvps FIIN, lỗi)}`, lỗi là "" (giữ số FIIN), "bo_quen", "cong_thua" hoặc "mau_so_cu". BVPS tính bằng đồng.
 """
 from datetime import date
 
@@ -39,11 +39,14 @@ def _bv_khi_bo_quen(lan_truoc, von_me, so_cp, cp_dieu_le, cp_chenh, von_chenh):
     return None
 
 
+LECH_CO_PHIEU = .05  # số cổ phiếu đang lưu hành phải hơn số cuối quý trên 5% mới xét lỗi chia số cũ
+
+
 def sua(ts, bs):
     """Phiên đã sửa giữ nguyên khoản cộng trước đó."""
     kys = cac_ky(bs)
     # lan_truoc: (vốn chênh, số cp, số cp theo vốn điều lệ) của phiên gần nhất có cổ phiếu mới chưa vào báo cáo.
-    out, i, cur, lan_truoc = {}, 0, None, None
+    out, i, cur, lan_truoc, dung_truoc = {}, 0, None, None, None  # dung_truoc: (số cp, bvps, báo cáo) của phiên đúng gần nhất
     for d in sorted(ts):
         so_cp, _, _, pb, bv = ts[d][:5]
         if not so_cp or so_cp <= 0 or not bv or bv <= 0:
@@ -66,6 +69,12 @@ def sua(ts, bs):
         # FIIN có thể đã chuyển sang báo cáo mới ngay trong phiên.
         cung_ngay = (k["eq"] - k["mi"] for ngay, _, k in kys[i:] if ngay == d)
         khop_moi = any(abs(bv * so_cp - von) <= R["thua"] * von for von in cung_ngay)
+        # Từ 25/12/2026 FIIN chia vốn chủ của BID, VPB, HDB, TPB, VIB cho số cổ phiếu cuối quý thay vì số đang lưu hành.
+        if (not khop_moi and dung_truoc and dung_truoc[0] == so_cp and dung_truoc[2] is cur[2] and cp_chenh > LECH_CO_PHIEU * cp_dieu_le
+                and abs(bv * cp_dieu_le / (dung_truoc[1] * so_cp) - 1) < R["le_cp"]):
+            out[d] = (dung_truoc[1], bv, "mau_so_cu")
+            continue
+        dung_truoc = (so_cp, bv, cur[2])
         ung_vien = (lan_truoc, von_me, so_cp, cp_dieu_le, cp_chenh, von_chenh)
         bv_bo_quen = _bv_khi_bo_quen(*ung_vien) if trong_cua_so and not khop_moi else None
         if bv_bo_quen is not None:
