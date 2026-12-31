@@ -11,6 +11,7 @@ import numpy as np
 from .du_lieu import fiscal_year, shift_label, year_quarters, year_days, period_days
 from .nam import Value, ttm_signal
 from .bat_thuong import adjustments
+from .luat_du_phong import ap_dung
 
 SO_QUY_LICH_SU = 40
 SPAN_MAC_DINH = 8
@@ -302,6 +303,7 @@ def quarter_defaults(h, plan, tpl, annual, items):
         out[k].values = tuple(
             x if x is None or r is None else min(x, r) for x, r in zip(out[k].values, out[ref].values)
         )
+    ap_dung(h, plan, tpl, qm, out)
     return out
 
 

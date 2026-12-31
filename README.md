@@ -1,6 +1,6 @@
 # FA, TA và dự phóng năm sau
 
-**Bản 3.4.5 · 31/12/2026.** Đây là bản để IT triển khai. Công thức theo bản đang chạy trên nền tảng phân tích, xem [Đối chiếu với nền tảng và dashboard](#đối-chiếu-với-nền-tảng-và-dashboard).
+**Bản 3.4.6 · 31/12/2026.** Đây là bản để IT triển khai. Công thức theo bản đang chạy trên nền tảng phân tích, xem [Đối chiếu với nền tảng và dashboard](#đối-chiếu-với-nền-tảng-và-dashboard).
 
 ## Bắt đầu nhanh
 
@@ -37,7 +37,7 @@ Số thiếu để trống trong CSV và ghi `NULL` trong BigQuery.
 
 **Mã lỗi dữ liệu không dừng cả lô.** Ví dụ thiếu `organization.json`: dòng của mã đó có `trang_thai` = `loi_du_lieu`, `fa`, `ta`, `lnst_me_du_phong` để trống, `nam_du_phong` vẫn ghi. Log in `Lỗi dữ liệu <mã>: <lý do>`, các mã khác vẫn chạy. Cuối lô in `N/M mã lỗi dữ liệu: ...` và thoát mã 0 nếu còn ít nhất một mã tính được. Nếu mọi mã đều lỗi thì không ghi gì và thoát mã 1. Lỗi hệ thống vẫn dừng cả lô: không đọc được thư mục nguồn hay BigQuery, không ghi được đích, cấu hình sai.
 
-Gói dùng công thức L1 v2.7.8 với các bản vá 01 (kèm khoá 01b), 02, 03b và 04, cộng cách công ty mẹ của L1 cho VIC và MSN (xem [Công ty mẹ](#công-ty-mẹ-vic-msn)), [bốn quy tắc chọn phương pháp](#ổn-định-phương-pháp-định-giá) và [trần P/B cho chín ngân hàng](#trần-pb-của-ngân-hàng). Phần dự phóng nằm trong [du_phong](python/acbs_dinh_gia/du_phong), cấu hình ngành nằm trong [cau_hinh](python/acbs_dinh_gia/du_phong/cau_hinh). Chứng khoán và bảo hiểm vẫn có thể có FA và TA khi thiếu dự phóng. Những gì L1 có mà gói không có hoặc làm khác được liệt kê ở [Khác biệt với L1](#khác-biệt-với-l1-v278).
+Gói dùng công thức L1 v2.7.8 với các bản vá 01 (kèm khoá 01b), 02, 03b và 04, cộng cách công ty mẹ của L1 cho VIC và MSN (xem [Công ty mẹ](#công-ty-mẹ-vic-msn)), [bốn quy tắc chọn phương pháp](#ổn-định-phương-pháp-định-giá) và [trần P/B cho chín ngân hàng](#trần-pb-của-ngân-hàng). Từ 3.4.6 có thêm [năm luật chỉnh giả định](#năm-luật-chỉnh-giả-định) và [số dự phóng của báo cáo ACBS](#số-dự-phóng-của-báo-cáo-acbs) cho bốn ngân hàng. Phần dự phóng nằm trong [du_phong](python/acbs_dinh_gia/du_phong), cấu hình ngành nằm trong [cau_hinh](python/acbs_dinh_gia/du_phong/cau_hinh). Chứng khoán và bảo hiểm vẫn có thể có FA và TA khi thiếu dự phóng. Những gì L1 có mà gói không có hoặc làm khác được liệt kê ở [Khác biệt với L1](#khác-biệt-với-l1-v278).
 
 ## Cấu trúc mã
 
@@ -47,7 +47,7 @@ Mỗi tệp Python mở đầu bằng một đoạn ngắn nói nhận gì, tr�
 |---|---|---|
 | 1 | `__main__.py`, `tac_vu.py`, `nguon.py` | Đọc lệnh, lấy dữ liệu từ CSV hoặc FIIN, chạy song song theo mã |
 | 2 | `loi/luong.py` | Gọi TA, dự phóng L1 và FA cho một mã |
-| 3 | `du_phong/` | Bảng dự phóng năm và quý. Thứ tự: `du_lieu` → `bat_thuong` → `nam`, `quy` → `tinh_ky`, `nguon_tien` → `noi_ky`, `bang`. Mã công ty mẹ đang bật thì thêm `cong_ty_me` |
+| 3 | `du_phong/` | Bảng dự phóng năm và quý. Thứ tự: `du_lieu` → `bat_thuong` → `nam`, `quy`, `luat_du_phong` → `tinh_ky`, `nguon_tien` → `noi_ky`, `bang`. Ngân hàng có số của báo cáo ACBS thì thêm `bao_cao_acbs`, mã công ty mẹ đang bật thì thêm `cong_ty_me` |
 | 4 | `loi/co_phieu.py`, `loi/dinh_gia.py`, `loi/on_dinh.py`, `loi/luat_chon_pp.py` | EPS, BVPS, phân vị bội số và FA theo P/E hoặc P/B |
 | 5 | `loi/so_sach.py`, `loi/fa_thay_the.py` | FA theo sổ sách cho bất động sản, chứng khoán, bảo hiểm; FA thay thế khi không dùng được dự phóng |
 | 6 | `loi/ky_thuat.py` | TA theo vùng hỗ trợ, kháng cự |
@@ -65,7 +65,7 @@ Trong `du_phong/tinh_ky.py`, mỗi kỳ của doanh nghiệp chạy lần lượ
 4. Nếu tiền vẫn âm thì giãn chi đầu tư, nhưng không xuống dưới khấu hao của kỳ. Kỳ không có khấu hao thì không dưới mức chi thấp nhất 8 quý gần nhất. Không có cả hai thì không giãn.
 5. Nếu tiền vẫn âm thì vay vượt trần cho tiền về 0.
 
-Kỳ không phải vay mà cuối năm còn dư tiền thì trả bớt nợ mô hình đã tự vay, ngắn hạn trước. Bước 3–5 chỉ để tiền không âm. Phần còn thiếu so với tiền tối thiểu không làm cắt chi, chỉ tính vào thiếu vốn. Ba điểm khác cách cũ:
+Kỳ không phải vay mà cuối năm còn dư tiền thì trả bớt nợ mô hình đã tự vay, ngắn hạn trước. Công ty đang trả nợ đều thì trước bước 1 mô hình trả bớt nợ có sẵn theo đà đó, xem luật `tra_no_theo_da` ở [Năm luật chỉnh giả định](#năm-luật-chỉnh-giả-định). Bước 3–5 chỉ để tiền không âm. Phần còn thiếu so với tiền tối thiểu không làm cắt chi, chỉ tính vào thiếu vốn. Ba điểm khác cách cũ:
 
 - **Trần nợ** đo trên tổng tài sản cuối kỳ, sau khi vay và trả.
 - **Thiếu vốn** = phần thiếu so với tiền tối thiểu + phần nợ cuối kỳ vượt trần. Tổng dưới 1 triệu đồng coi là 0. Thiếu vốn trên 10% tổng tài sản thì mã không đủ điều kiện công bố, như trước.
@@ -148,6 +148,82 @@ python -m acbs_dinh_gia chay --ngay 2026-12-09 --nguon csv --dich csv --trang-th
 - Khi ghi BigQuery, mặc định dùng `~/.acbs_dinh_gia/DU_AN.DATASET.json` theo đích. Khi ghi CSV, cần chỉ định `--trang-thai` để lưu và dùng lại giữa các lần chạy. Nếu bỏ cờ này khi ghi CSV, gói chỉ dùng lịch sử đóng kèm. Lệnh `kiem` luôn độc lập với tệp trạng thái.
 - Tiến trình chính gộp kết quả của các tiến trình con rồi thay tệp sau khi ghi đích thành công. Chạy riêng một mã vẫn giữ các mã khác. Mỗi tệp chỉ nên có một lô ghi tại một thời điểm. Dùng tệp riêng khi chạy lại dữ liệu quá khứ. Trên Cloud Run, đặt `KHO_TRANG_THAI` để giữ dữ liệu qua các lần tạo máy mới.
 
+## Năm luật chỉnh giả định
+
+Từ 3.4.6, năm luật sửa giả định quý mặc định của L1 ở những dòng hay lệch, cùng cách với nền tảng phân tích. Luật chỉ đọc BCTC của chính mã đến quý công bố mới nhất, không có số khai tay theo mã. Mã nằm trong [luat_du_phong.py](python/acbs_dinh_gia/du_phong/luat_du_phong.py), khoá `bat` và ngưỡng của từng luật nằm trong [luat_du_phong.json](python/acbs_dinh_gia/du_phong/cau_hinh/luat_du_phong.json).
+
+| Khoá (tên trên nền tảng) | Áp dụng cho | Khi bật | Giữ số L1 khi |
+|---|---|---|---|
+| `co_dong_thieu_so` (`cdts`) | Ngân hàng | Tỷ lệ LNST của cổ đông thiểu số = tổng bốn quý gần nhất / tổng LNST bốn quý | Thiếu quý, bốn quý lỗ, tỷ lệ ngoài 0–50% |
+| `thu_dich_vu` (`phi`) | Ngân hàng | Thu dịch vụ / dư nợ đi dần từ quý gần nhất về mức L1, mỗi quý đi nửa đoạn còn lại | Dưới năm quý, hoặc hai quý gần nhất vừa gấp từ hai lần bốn quý trước đó (STB) |
+| `du_phong_quy_4` (`dp4`) | Ngân hàng | Quý tới là quý IV, nợ nhóm 2–5 vừa tăng trên 5% trong một quý mà L1 cho chi phí tín dụng thấp hơn quý gần nhất trên 10%: lấy điểm giữa số L1 và quý gần nhất | Thiếu nhóm nợ của một trong hai quý |
+| `von_luu_dong` (`vld`) | Phi tài chính, trừ bất động sản | Phải thu, tồn kho, phải trả bám doanh thu, giá vốn của bốn quý thay vì của riêng quý đó | Thiếu bốn quý liền nhau, doanh thu hay giá vốn không dương |
+| `tra_no_theo_da` (`no1`) | Phi tài chính, gồm bất động sản | Nợ vay giảm ít nhất 6 trong 8 quý, bình quân không quá 5% mỗi quý: giữ đà trả nợ, chỉ dùng phần tiền trên mức tối thiểu | Thiếu một trong chín số dư quý, nợ không giảm đều |
+
+Nền tảng còn ba luật khác đang tắt (`nim`, `bg1`, `phn`), gói không đưa vào.
+
+**Dữ liệu mới.** `du_phong_quy_4` cần nợ nhóm 2–5 (`NOB41`–`NOB44`) trong bảng thuyết minh ngân hàng `STX_FSC_NOTEBANK`. Lệnh BigQuery tự lấy bảng này cho ngân hàng, lọc theo ngày công bố như các báo cáo khác, thêm một truy vấn cho mỗi ngân hàng và không cần quyền mới. Không lấy được bảng thì gói ghi log cảnh báo và giữ số L1. Nguồn CSV đọc tệp `<mã>_notes.csv`, thiếu tệp cũng không lỗi. Mẫu đóng kèm đã có đủ 18 ngân hàng.
+
+**Tắt.** Đặt `bat` của luật thành `false`. Tắt cả năm và đặt `bat` trong `bao_cao_acbs.json` thành `false` thì bảng dự phóng, FA, TA trùng bản 3.4.5 từng ô.
+
+Trên mẫu 08/12/2026, riêng năm luật làm 60 mã đổi FA, nhiều nhất HHV +2,2%, REE +2,1%, HSG +2,1%, SBT −1,9%.
+
+## Số dự phóng của báo cáo ACBS
+
+Bốn ngân hàng dùng thẳng số dự phóng trong báo cáo ACBS đã phát hành: VPB (21/10/2026), TCB (23/10/2026), VIB (03/11/2026), MBB (19/11/2026). Số nằm trong [bao_cao_acbs.json](python/acbs_dinh_gia/du_phong/cau_hinh/bao_cao_acbs.json), kèm ngày và đường dẫn báo cáo. Ngân hàng khác, kể cả STB, dự phóng bằng L1.
+
+| Dòng | Ý nghĩa | Đơn vị |
+|---|---|---|
+| `tin_dung` | Tăng trưởng dư nợ cho vay cả năm | % |
+| `nim` | Thu nhập lãi thuần / tài sản sinh lãi bình quân | % |
+| `cir` | Chi phí hoạt động / tổng thu nhập | % |
+| `du_phong` | Chi phí dự phòng cả năm, số dương | tỷ đồng |
+| `thu_dich_vu` | Lãi thuần từ dịch vụ cả năm | tỷ đồng |
+
+Mô hình coi mỗi số là mục tiêu cả năm. Phần chênh so với các quý đã công bố dồn vào các quý còn lại. NIM, dự phòng và thu dịch vụ là kết quả nên gói quy ngược ra giả định rồi chạy lại ba lượt cho khớp ([bao_cao_acbs.py](python/acbs_dinh_gia/du_phong/bao_cao_acbs.py)). Thu ngoài lãi khác và thuế vẫn do L1 tính, nên lợi nhuận có thể lệch báo cáo vài phần trăm.
+
+**Tự hết hạn, không cần xoá tay:**
+
+- Chỉ dùng từ ngày báo cáo trở đi. Chạy lại ngày quá khứ không lấy số của báo cáo ra sau.
+- Quá 365 ngày (`han_ngay`) thì mã về lại L1, log cảnh báo `Số báo cáo ACBS <mã>: báo cáo <ngày> đã quá 365 ngày`.
+- Năm đã công bố đủ bốn quý thì thôi dùng số của năm đó.
+- Có báo cáo mới thì từng năm lấy số của báo cáo mới nhất.
+- Quy đổi lỗi thì mã về lại L1, log ghi lý do.
+
+**Thêm báo cáo mới, khoảng mỗi quý một lần:**
+
+1. Mở `bao_cao_acbs.json`, thêm một mục vào danh sách của mã và giữ nguyên mục cũ. Mã chưa có thì thêm khoá mới.
+
+   ```json
+   {
+     "ngay": "2027-01-28",
+     "nguon": "Báo cáo cập nhật VPB của ACBS, ngày 28/01/2027",
+     "url": "https://acbs.com.vn/...",
+     "du_phong": {
+       "2027": {"tin_dung": 30, "nim": 5.2, "cir": 21, "du_phong": 35000, "thu_dich_vu": 12500}
+     }
+   }
+   ```
+
+2. Mỗi năm phải chép đủ năm dòng. Chép lẻ một dòng thì lợi nhuận lệch một chiều, nên thiếu dòng, sai ngày hay nhầm đơn vị thì gói báo `SaiCauHinh` kèm mã, ngày, năm và dừng cả lô.
+3. Kiểm số đang có hiệu lực ở một ngày:
+
+   ```bash
+   python -c "from acbs_dinh_gia.du_phong.bao_cao_acbs import con_han; print(con_han('VPB', '2027-01-29'))"
+   ```
+
+4. Chạy `kiem`. Báo cáo phát hành sau 08/12/2026 không làm đổi mẫu, kết quả vẫn phải là `khớp 117/117`.
+5. Dựng lại image rồi triển khai, vì tệp cấu hình nằm trong image.
+
+Trên mẫu 08/12/2026, so với bản 3.4.5 (gồm cả năm luật):
+
+| Mã | LNST mẹ 2027, tỷ đồng | FA, đồng/cổ phiếu |
+|---|---|---|
+| VPB | 33.698 → 41.137 | 27.848 → 29.874 |
+| MBB | 41.162 → 38.407 | 26.738 → 26.497 |
+| TCB | 34.283 → 34.017 | 25.905 → 25.921 |
+| VIB | 9.895 → 9.647 | 23.277 → 23.065 |
+
 ## Trần P/B của ngân hàng
 
 Áp dụng cho STB, TCB, MBB, VCB, CTG, VIB, BID, VPB, HDB. Khoá `update_thuat_toan.ngan_hang_tran_roe` trong [tham_so.json](python/acbs_dinh_gia/loi/tham_so.json) bật tắt luật và giữ danh sách mã.
@@ -155,7 +231,7 @@ python -m acbs_dinh_gia chay --ngay 2026-12-09 --nguon csv --dich csv --trang-th
 - **Luật:** P/B mục tiêu lấy mức thấp hơn giữa P/B tính theo cách chung và ROE 12 tháng tới chia chi phí vốn. Đây là mức trần, không thay cách tính chung.
 - **Chi phí vốn của trần** = `rf` + beta × `erp` trong `tham_so.json`. Beta là bình quân `RATIO_TTM_DAILY.RTD35` của 5 phiên gần nhất tính cả ngày chốt. Không dùng beta một phiên, vì chỉ số này lặp theo ngày trong tuần (VCB dao động 0,74–0,95) và làm FA nhảy.
 - **Thiếu dữ liệu:** chỉ có một phiên thì vẫn tính và ghi log `BETA_TRAN_PB_1P`. Không có beta thì bỏ trần và ghi `THIEU_BETA_TRAN_PB`. Bảy cột đầu ra không đổi, nên IT cần theo dõi hai mã log này.
-- Ngày 08/12/2026, trần có tác dụng ở ba mã: VCB 1,5621 lần, BID 1,3670 lần, STB 1,2308 lần.
+- Ngày 08/12/2026, trần có tác dụng ở ba mã: VCB 1,5603 lần, BID 1,3697 lần, STB 1,2215 lần.
 
 ## Phần cộng riêng (STB)
 
@@ -165,7 +241,7 @@ Một khoản thu hồi nợ của STB đã trích lập đủ nên chưa nằm 
 - **Thời hạn:** áp dụng từ ngày 21/11/2025. Khi STB thu xong khoản nợ hoặc khoản này đã vào vốn chủ, điền `den_ngay` hoặc đặt `bat` là `false`.
 - **Số cổ phiếu đổi:** tổng giá trị khoản thu hồi giữ nguyên, nên số đồng mỗi cổ phiếu tính lại khi số cổ phiếu lệch quá 0,1% so với `so_cp_goc`.
 - Trần P/B ở mục trên tính trước, phần cộng này tính sau cùng. TA và LNST mẹ năm sau không đổi.
-- Ngày 08/12/2026: FA của STB từ 47.331 lên 59.705 đồng.
+- Ngày 08/12/2026: FA của STB là 59.156 đồng, gồm 46.782 đồng theo P/B và 12.374 đồng cộng riêng.
 
 ## Công ty mẹ (VIC, MSN)
 
@@ -197,20 +273,22 @@ Cách tính, theo từng quý và từng dòng kết quả kinh doanh:
 
 ## Khác biệt với L1 v2.7.8
 
-Gói chỉ xuất FA, TA và LNST mẹ năm sau, nên bỏ các phần L1 dành cho chuyên viên. Bảng năm và quý trùng L1 v2.7.8 với các bản vá trên 98 mã không phải công ty mẹ. Phép cộng công ty mẹ trùng nền tảng phân tích từng ô.
+Gói chỉ xuất FA, TA và LNST mẹ năm sau, nên bỏ các phần L1 dành cho chuyên viên. Ngày 08/12/2026, bảng năm và quý của cả 100 mã có dự phóng (kể cả VIC, MSN) trùng từng ô, sai số 1 đồng, với L1 v2.7.8 của nền tảng phân tích khi bật cùng bản vá, cùng năm luật và cùng số báo cáo ACBS. Mỗi luật bật riêng cũng trùng.
 
 | Phần của L1 | Gói | Chủ đích hay sót | Ảnh hưởng số |
 |---|---|---|---|
-| Công ty mẹ: `holding.py`, `config/holdings.json` | Có từ 3.3.0. Khác L1: công ty con chạy L1 của gói (có vá), thiếu công ty con thì lùi về cả mã, thêm MSN và GEX (tắt), chốt chặn công ty con vỡ | Chủ đích | VIC 2027 −463 tỷ, MSN +75 tỷ so với nền tảng, do bản vá ở VEF, MSR, MML |
+| Công ty mẹ: `holding.py`, `config/holdings.json` | Có từ 3.3.0. Khác L1: thiếu công ty con thì lùi về cả mã, thêm MSN và GEX (tắt), chốt chặn công ty con vỡ | Chủ đích | Không đổi trên mẫu 08/12/2026 |
 | Bản vá 01 (kèm 01b), 02, 03b, 04 | Gộp thẳng vào mã. Bỏ 03a | Chủ đích | Là cấu hình chuẩn |
 | `explain.py`, `editing.py`, API, công cụ kịch bản | Không có | Chủ đích | Không đổi |
 | Khối `ratios`, `presentation.py` | Không xuất tỷ số. FA tự tính ROE | Chủ đích | Không đổi |
 | `engine/validation.py`, `rules.py`: danh sách issue, `status` (`usable`, `funding_gap_minor`…) | Chỉ còn `publishable` và `loss`. Lỗi chặn thành `ThieuDuLieu` | Chủ đích | Không đổi |
-| Ghi đè giả định (`overrides`), số năm 1–10 | Không nhận ghi đè, số năm cố định 5. Ghi đè chỉ dùng cho đổi phạm vi hợp nhất | Chủ đích | Không đổi |
+| Ghi đè giả định (`overrides`), số năm 1–10 | Không nhận ghi đè từ dòng lệnh, số năm cố định 5. Ghi đè chỉ dùng cho đổi phạm vi hợp nhất và số báo cáo ACBS | Chủ đích | Không đổi |
 | Danh mục phương pháp L2, L3 và giả định L2 trong cấu hình | Không có | Chủ đích, chỉ chuyên viên dùng | Không đổi |
 | Mẫu ngành construction, manufacturing, retail, `survey.json` | Không có | Chủ đích: L1 luôn dùng mẫu trùng tên nhóm | Không đổi |
 | Xác nhận hay bỏ qua khoản một lần (vá 04), ghi chú ONE-02/03 | Chỉ tự nhận diện | Chủ đích: gói không nhận quyết định tay | Không đổi khi không có quyết định tay |
-| Bảng thuyết minh ngân hàng, công ty | Không nạp | Chủ đích | Không đổi: L1 không dòng nào dùng |
+| Năm luật chỉnh giả định, chèn sau bước giả định quý của L1 | Viết thẳng vào `luat_du_phong.py`, mỗi luật một khoá. Ba luật nền tảng đang tắt thì không có | Chủ đích | Không đổi |
+| Số dự phóng của báo cáo ACBS, truyền vào L1 qua `overrides` | Đọc từ `bao_cao_acbs.json`. Thiếu dòng thì dừng cả lô | Chủ đích | Không đổi |
+| Bảng thuyết minh ngân hàng, công ty | Chỉ nạp nợ nhóm 2–5 của ngân hàng, cho luật `du_phong_quy_4` | Chủ đích | Không đổi: các dòng khác L1 không dùng |
 | Khối `funding_actions`, `cash_dividend_amounts` của vá 01 | Không có | Chủ đích | Không đổi |
 | Nối năm và giải mục tiêu: nhánh `run_rate`, `days`, `flow_growth`, `amount` | Chỉ giữ nhánh đang chạy | Chủ đích | Không đổi hiện nay. Nếu L1 đổi cấu hình sang các nhánh này thì gói lệch mà không báo |
 | Đổi phạm vi hợp nhất (của lớp công cụ nền tảng, không phải `service.py`) | Có. Giả định đo lại ngoài miền thì mã mất dự phóng | Chưa chắc nền tảng xử lý giống vậy | Có thể đổi khi gặp ca này. Mẫu chưa gặp |
@@ -220,7 +298,11 @@ Gói chỉ xuất FA, TA và LNST mẹ năm sau, nên bỏ các phần L1 dành 
 
 So trên dữ liệu ngày 08/12/2026.
 
-**Nền tảng phân tích:** so được 30 mã, 27 mã trùng FA. Ba mã khác có lý do:
+**Phần dự phóng, bản 3.4.6:** cả 100 mã có dự phóng trùng từng ô với L1 của nền tảng phân tích, 184.140 ô của bảng năm và bảng quý, xem [Khác biệt với L1](#khác-biệt-với-l1-v278).
+
+**FA:** lần so gần nhất là ở bản 3.4.5, bản 3.4.6 chưa so lại. Số trong phần dưới đây là của bản 3.4.5.
+
+**Nền tảng phân tích, FA:** so được 30 mã, 27 mã trùng. Ba mã khác có lý do:
 
 | Mã | Gói | Nền tảng | Vì sao |
 |---|---:|---:|---|
@@ -228,7 +310,7 @@ So trên dữ liệu ngày 08/12/2026.
 | NLG | 40.679 | 32.981 | Phạm vi hợp nhất vừa đổi, nền tảng dùng P/B của nhóm so sánh thay cho lịch sử của mã |
 | VIC | 54.321 | Không đưa giá | Nền tảng chờ dữ liệu định giá từng phần |
 
-**Dashboard định giá** đã tính lại ngày 22/12/2026 theo cùng công thức, riêng STB cập nhật ngày 31/12/2026. FA trùng gói ở mọi mã, trừ **MSN** và **BID** lệch dưới 1% vì cách tính BVPS 12 tháng tới.
+**Dashboard định giá, FA:** dashboard tính lại ngày 22/12/2026, riêng STB cập nhật ngày 31/12/2026. FA trùng gói 3.4.5 ở mọi mã, trừ **MSN** và **BID** lệch dưới 1% vì cách tính BVPS 12 tháng tới.
 
 - **HHS** không có FA và LNST mẹ năm sau ở cả gói và dashboard, xem [Mã không đưa dự phóng](#mã-không-đưa-dự-phóng).
 - Khi nghiệm thu, so với `chuan.csv` của gói.
@@ -241,9 +323,10 @@ Chỉ cần khi sửa mã. Từ thư mục gốc, lệnh sau so từng ô của 
 python python/tests/chup_moc.py so --song-song 4 --tat-dem-l1
 ```
 
+- Cờ `--tat-luat-du-phong` tắt năm luật chỉnh giả định và số của báo cáo ACBS, dùng khi so với mốc của bản 3.4.5 trở về trước.
 - Mốc hiện hành là `python/tests/mau/moc.json.gz`. Sửa công thức có chủ đích thì chụp lại bằng lệnh `chup`.
-- Mốc của cách nguồn tiền cũ là `moc_3.1.json.gz`, so bằng `so --cach cut_defer_borrow --tat-cong-ty-me --tat-thuat-toan --moc python/tests/mau/moc_3.1.json.gz`.
-- Mốc được chụp khi có Bottleneck. Thiếu Bottleneck thì pandas ra +0,0 thay vì −0,0 ở 45 ô `npat_minority` của ngân hàng. Lệnh `so` coi hai số 0 này là bằng nhau. Lệnh `chup` cần Bottleneck.
+- Mốc của cách nguồn tiền cũ là `moc_3.1.json.gz`, so bằng `so --cach cut_defer_borrow --tat-cong-ty-me --tat-thuat-toan --tat-luat-du-phong --moc python/tests/mau/moc_3.1.json.gz`.
+- Mốc được chụp khi có Bottleneck. Thiếu Bottleneck thì pandas có thể ra +0,0 thay vì −0,0 ở một số ô. Lệnh `so` coi hai số 0 này là bằng nhau. Lệnh `chup` cần Bottleneck.
 
 ## Cài và kiểm ngoại tuyến
 
@@ -319,6 +402,7 @@ Mẫu 08/12/2026 chỉ có **HHS** rơi vào trường hợp này. Tồn kho c�
 
 | Bản | Ngày | Thay đổi |
 |---|---|---|
+| 3.4.6 | 31/12/2026 | Hai thay đổi cùng nền tảng phân tích. Năm luật chỉnh giả định quý của L1, mỗi luật một khoá. VPB, TCB, VIB, MBB dùng số dự phóng của báo cáo ACBS đã phát hành, tự hết hạn. Lệnh BigQuery lấy thêm nợ nhóm 2–5 của ngân hàng. Trên mẫu 08/12/2026: 60 mã đổi FA, 63 mã đổi LNST mẹ năm sau, 9 mã đổi FA trên 1%, nhiều nhất VPB 27.848 → 29.874. TA và `trang_thai` không đổi. Tắt các khoá thì trùng 3.4.5 |
 | 3.4.5 | 31/12/2026 | Từ phiên 25/12/2026, FiinGroup chia vốn chủ của BID, VPB, HDB, TPB, VIB cho số cổ phiếu cuối quý nên P/B thấp giả 9–23%. Gói tự nhận ra và tính lại theo số cổ phiếu đang lưu hành. Mẫu đối chiếu 08/12 không đổi |
 | 3.4.4 | 31/12/2026 | STB cộng thêm 12.374 đồng mỗi cổ phiếu cho khoản thu hồi nợ chưa nằm trong vốn chủ, FA 47.331 → 59.705. 116 mã còn lại không đổi |
 | 3.4.3 | 22/12/2026 | SBT chọn P/E như dashboard: chuỗi ngày thiếu hai phiên cuối tháng 04/2023 và 04/2024, nay đọc từ `loi/boi-thang.json`, FA 17.460 → 13.417. HHS không đưa FA và LNST mẹ năm sau. 115 mã còn lại không đổi |

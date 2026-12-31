@@ -9,8 +9,8 @@ import re
 from pathlib import Path
 from decimal import Decimal, InvalidOperation
 from concurrent.futures import ThreadPoolExecutor
-from ..du_phong import cong_ty_me
-from ..du_phong.du_lieu import SUFFIX, data_contract
+from ..du_phong import bao_cao_acbs, cong_ty_me
+from ..du_phong.du_lieu import SUFFIX, data_contract, ten_cot
 from ..du_phong.dem import tinh
 from ..cau_hinh import P, doc
 from . import lich
@@ -27,18 +27,21 @@ class ThieuTepL1(ValueError):
 
 
 def _sql(table, spec, ticker, as_of):
-    meta = spec["metadata_columns"]
-    cols = [f"FORMAT_TIMESTAMP('%F %T', {c}) AS {c}" if c in DATE_COLUMNS else c
-            for c in (spec["id_column"], *meta, *spec["item_columns"])]
+    # Bảng thuyết minh đặt tên cột kiểu "YearReport", các bảng khác kiểu "YEAR_REPORT".
+    cot = {ten_cot(c): c for c in spec["metadata_columns"]}
+    ma, nam, ky, cong_bo, sua = (cot[k] for k in ("TICKER", "YEAR_REPORT", "LENGTH_REPORT", "PUBLIC_DATE", "UPDATE_DATE"))
     ident = spec["id_column"]
+    cols = [f"FORMAT_TIMESTAMP('%F %T', {c}) AS {c}" if ten_cot(c) in DATE_COLUMNS else c
+            for c in (ident, *spec["metadata_columns"], *spec["item_columns"])]
     # Lấy bản mới nhất đến ngày chốt, thiếu thì dùng bản đầu tiên.
-    order = f"IF(DATE(UPDATE_DATE) <= '{as_of}', UPDATE_DATE, NULL) DESC NULLS LAST, UPDATE_DATE ASC NULLS LAST, {ident} DESC"
-    return (f"SELECT {', '.join(cols)} FROM {T}{table}` WHERE TICKER = '{ticker}' AND STATUS = 1 "
-            f"AND YEAR_REPORT >= {int(P['nam_dau'])} AND (PUBLIC_DATE IS NULL OR DATE(PUBLIC_DATE) <= '{as_of}') "
-            f"QUALIFY ROW_NUMBER() OVER (PARTITION BY YEAR_REPORT, LENGTH_REPORT ORDER BY {order}) = 1")
+    order = f"IF(DATE({sua}) <= '{as_of}', {sua}, NULL) DESC NULLS LAST, {sua} ASC NULLS LAST, {ident} DESC"
+    return (f"SELECT {', '.join(cols)} FROM {T}{table}` WHERE {ma} = '{ticker}' AND {cot['STATUS']} = 1 "
+            f"AND {nam} >= {int(P['nam_dau'])} AND ({cong_bo} IS NULL OR DATE({cong_bo}) <= '{as_of}') "
+            f"QUALIFY ROW_NUMBER() OVER (PARTITION BY {nam}, {ky} ORDER BY {order}) = 1")
 
 
 def _ended(row, as_of):
+    row = {ten_cot(k): v for k, v in row.items()}
     try:
         year, length = int(float(row["YEAR_REPORT"])), int(float(row["LENGTH_REPORT"]))
     except (TypeError, ValueError):
@@ -53,7 +56,13 @@ def _fetch(query, ticker, contract, data_as_of, target):
     sqls = {tb: _sql(tb, spec, ticker, data_as_of) for tb, spec in contract.items()}
 
     def fetch(tb):
-        return query(sqls[tb])
+        try:
+            return query(sqls[tb])
+        except Exception as loi:  # noqa: BLE001 - bảng không bắt buộc lỗi thì mô hình vẫn chạy với số L1
+            if not contract[tb].get("optional"):
+                raise
+            LOG.warning("Không lấy được %s của %s: %s: %s", tb, ticker, type(loi).__name__, loi)
+            return []
 
     with ThreadPoolExecutor(len(sqls)) as pool:
         fetched = dict(zip(sqls, pool.map(fetch, sqls)))
@@ -192,7 +201,8 @@ def chinh_sach(snap, basis):
 def forecast(snap, query, fam):
     ma = snap["ticker"]
     folder = Path(dataset(snap, query, fam))
-    model = tinh(folder, ma, fam, P["nam_du_phong"], chinh_sach(snap, snap["basis"]), snap.get("cache"))
+    so_acbs = bao_cao_acbs.con_han(ma, snap["data_as_of"]) if fam == "bank" else {}
+    model = tinh(folder, ma, fam, P["nam_du_phong"], chinh_sach(snap, snap["basis"]), snap.get("cache"), so_acbs or None)
     me = model.get("cong_ty_me")
     if me and me["ap_dung"]:
         con = ", ".join(f"{c['ma']} {c['ty_le']:.2%}".replace(".", ",") for c in me["cong_ty_con"])

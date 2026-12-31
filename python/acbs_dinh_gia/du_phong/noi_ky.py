@@ -2,7 +2,7 @@
 
 Nhận lịch kỳ (`Plan`), khuôn ngành, giả định năm và quý `{tên: Value}`.
 Trả và ghi đè mảng giả định `a = {tên: [giá trị theo plan.periods]}`, quý trước rồi tới năm.
-- `apply_targets`: khi năm có mục tiêu (do đổi phạm vi hợp nhất), giải lại các quý còn lại để cả năm khớp mục tiêu.
+- `apply_targets`: khi năm có mục tiêu (do đổi phạm vi hợp nhất hoặc số của báo cáo ACBS), giải lại các quý còn lại để cả năm khớp mục tiêu.
 - `apply_handoff`: các năm sau phần quý bắt đầu từ mức bốn quý vừa dự phóng rồi nhạt dần về giả định năm.
 """
 
@@ -61,6 +61,12 @@ def period_arrays(plan, tpl, resolved, qdefaults):
     return a, gia_tri_quy
 
 
+def ky_tinh_tu_cung_ky(plan: Plan, gia_tri: Value) -> list[bool]:
+    """Kỳ nào có tăng trưởng nhập cho cả năm. Số dư quý đó tính từ cùng quý năm trước, để quý IV khớp đúng số năm."""
+    nam = gia_tri.basis["override_years"] if gia_tri.source == "rebase" else ()
+    return [q[:4] in nam for q in plan.quarters] + [False] * len(plan.annual)
+
+
 def cash_dividend_schedule(plan: Plan, amounts: dict[str, float]) -> list[float | None]:
     """Cổ tức tiền mặt còn phải chi của năm chia cho các quý dự phóng theo số ngày (vá 02)."""
     so_ngay = {y: sum(period_days(q) for q in plan.quarters if q[:4] == y) for y in plan.q_years}
@@ -79,7 +85,14 @@ def _dong(bang: pd.DataFrame, bieu_thuc: str, cot) -> pd.Series:
 
 
 def _tong_mau_so(muc_tieu: dict, y: str, bang: pd.DataFrame) -> float:
-    return float(bang.loc[muc_tieu["base"]["flow"], year_quarters(y)].astype(float).sum().sum())
+    """Mẫu số cả năm: tổng luồng bốn quý, số dư cuối năm, hoặc bình quân số dư cuối năm trước và cuối năm nay."""
+    (kieu, dong), = muc_tieu["base"].items()
+    if kieu == "flow":
+        return float(bang.loc[dong, year_quarters(y)].astype(float).sum().sum())
+    cuoi = bang.loc[dong, f"{y}Q4"].astype(float).sum()
+    if kieu == "close":
+        return float(cuoi)
+    return float((bang.loc[dong, f"{int(y) - 1}Q4"].astype(float).sum() + cuoi) / 2)
 
 
 def fixed_quarters(muc_tieu: dict, resolved: dict, plan: Plan, y: str) -> pd.Series:
@@ -193,7 +206,8 @@ def handoff_level(tpl, table: pd.DataFrame, y: str, aid: str, resolved: dict, q_
         if so_du:
             dau, cuoi = float(table.loc[so_du, q4_truoc]), float(table.loc[so_du, f"{y}Q4"])
             return cuoi / dau - 1.0 if dau > 0 else None
-        if muc_tieu is None:
+        # Tỷ lệ trên số dư (lợi suất, chi phí tín dụng) lấy thẳng bình quân bốn quý của giả định.
+        if muc_tieu is None or (muc_tieu.get("base") and "flow" not in muc_tieu["base"]):
             return binh_quan
         kieu = muc_tieu["kind"]
         if kieu == "rate":

@@ -27,6 +27,9 @@
     "ema_span_quarters": 8,
     "annual_only": ["effective_tax_rate", "cash_dividend_payout", "max_ldr", "min_interbank_assets_ratio", "max_interbank_liab_to_assets", "sbv_reserve_ratio"],
     "targets": {
+      "yield_iea": {"kind": "rate", "num": "interest_income", "base": {"avg": ["sbv_deposits", "interbank_assets", "trading_securities", "gross_loans", "purchased_debt", "investment_securities"]}},
+      "fee_to_loans": {"kind": "rate", "num": "net_fee_income", "base": {"avg": ["gross_loans"]}},
+      "credit_cost": {"kind": "rate", "num": "-provision_expense", "base": {"close": ["gross_loans"]}},
       "cir": {"kind": "rate", "num": "-opex", "base": {"flow": ["toi"]}},
       "minority_share": {"kind": "rate", "num": "npat_minority", "base": {"flow": ["npat"]}}
     },

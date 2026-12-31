@@ -21,6 +21,7 @@ class Value:
 
 class Template:
     def __init__(self, family):
+        self.family = family
         self.metrics = {
             "bank": BankMetrics,
             "nonfinancial": NonFinancialMetrics,

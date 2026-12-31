@@ -1,0 +1,43 @@
+{
+  "ghi_chu": "Năm luật chỉnh giả định quý mặc định của L1, từ bản 3.4.6. Mỗi luật có khoá bat riêng, đặt false thì trở lại số L1. Tắt cả năm và tắt bao_cao_acbs.json thì bảng dự phóng trùng bản 3.4.5. Mã nằm trong luat_du_phong.py, khoa_l1 là tên khoá cùng luật trên nền tảng phân tích.",
+  "co_dong_thieu_so": {
+    "bat": true,
+    "khoa_l1": "cdts",
+    "nhom": "Ngân hàng",
+    "y_nghia": "Tỷ lệ LNST của cổ đông thiểu số bằng tổng bốn quý gần nhất chia tổng LNST bốn quý. Ngoài khoảng 0 đến ty_le_tran thì giữ số L1.",
+    "ty_le_tran": 0.5
+  },
+  "thu_dich_vu": {
+    "bat": true,
+    "khoa_l1": "phi",
+    "nhom": "Ngân hàng",
+    "y_nghia": "Thu dịch vụ trên dư nợ đi dần từ mức quý gần nhất về mức L1. Không áp dụng khi hai quý gần nhất gấp từ nhay_gap lần bốn quý trước đó và thu dịch vụ từ nhay_ty_trong tổng thu nhập trở lên, vì chưa biết khoản đó có lặp lại không.",
+    "so_quy_toi_thieu": 5,
+    "nhay_gap": 2.0,
+    "nhay_ty_trong": 0.05
+  },
+  "du_phong_quy_4": {
+    "bat": true,
+    "khoa_l1": "dp4",
+    "nhom": "Ngân hàng",
+    "y_nghia": "Quý tới là quý IV, nợ nhóm 2 đến 5 vừa tăng quá no_tang lần sau một quý mà L1 cho chi phí tín dụng thấp hơn thap_hon lần quý gần nhất: lấy điểm giữa số L1 và quý gần nhất. Quý gần nhất tính không quá tran_boi lần bình quân bốn quý trước đó.",
+    "no_tang": 1.05,
+    "thap_hon": 0.9,
+    "tran_boi": 2.0
+  },
+  "von_luu_dong": {
+    "bat": true,
+    "khoa_l1": "vld",
+    "nhom": "Phi tài chính, trừ bất động sản",
+    "y_nghia": "Phải thu, tồn kho, phải trả bám doanh thu và giá vốn của bốn quý gần nhất thay vì của riêng quý đó. Số ngày đi dần từ quý gần nhất về bình quân bốn quý."
+  },
+  "tra_no_theo_da": {
+    "bat": true,
+    "khoa_l1": "no1",
+    "nhom": "Phi tài chính, gồm bất động sản",
+    "y_nghia": "Nợ vay giảm ít nhất so_quy_giam trong so_quy quý gần nhất, bình quân không quá giam_toi_da mỗi quý: giữ đà trả nợ đó, chỉ dùng phần tiền trên mức tối thiểu.",
+    "so_quy": 8,
+    "so_quy_giam": 6,
+    "giam_toi_da": 0.05
+  }
+}

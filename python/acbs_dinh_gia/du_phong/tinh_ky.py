@@ -12,7 +12,10 @@ Tên dùng trong mọi hàm:
 - `can_doi`: cấu trúc bảng cân đối trong `cau_hinh/*_bs.json`.
 """
 
+from dataclasses import replace
+
 import pandas as pd
+from . import luat_du_phong
 from .du_lieu import config, shift_label, matching_prior, period_days, year_quarters, ThieuDuLieu, ThieuSoLieu
 from .nguon_tien import DauVao, chon_cach, thieu_von
 
@@ -40,9 +43,10 @@ def von_chu(gia_dinh, chi_tieu, dau_ky, cuoi_ky, trang_thai):
 # ---------- Ngân hàng ----------
 
 
-def _tang_truong_so_du(ky, dong, ty_le, dau_ky, cung_ky_truoc):
-    # Kỳ năm tăng từ cùng kỳ năm trước. Kỳ quý tăng từ đầu quý với hệ số năm mũ 1/4 (vá 03b).
-    if len(ky) == 4:
+def _tang_truong_so_du(ky, dong, ty_le, dau_ky, cung_ky_truoc, tu_cung_ky=False):
+    # Kỳ năm tăng từ cùng kỳ năm trước. Kỳ quý tăng từ đầu quý với hệ số năm mũ 1/4 (vá 03b), trừ khi tăng trưởng
+    # là số nhập cho cả năm.
+    if len(ky) == 4 or tu_cung_ky:
         return cung_ky_truoc[dong] * (1 + ty_le) ** 1.0
     if ty_le < -1:
         raise ThieuDuLieu(dong)
@@ -51,7 +55,9 @@ def _tang_truong_so_du(ky, dong, ty_le, dau_ky, cung_ky_truoc):
 
 def _ngan_hang_so_du(ky, gia_dinh, dau_ky, cuoi_ky, cung_ky_truoc, cuoi_nam, so_ngay):
     """Dư nợ, tiền gửi và các khoản theo tỷ lệ của chúng. Trả các chỉ tiêu trung gian."""
-    cuoi_ky["gross_loans"] = _tang_truong_so_du(ky, "gross_loans", gia_dinh["loan_growth"], dau_ky, cung_ky_truoc)
+    cuoi_ky["gross_loans"] = _tang_truong_so_du(
+        ky, "gross_loans", gia_dinh["loan_growth"], dau_ky, cung_ky_truoc, gia_dinh.get("loan_growth_cung_ky", False)
+    )
     chi_tieu = {"avg_loans": (dau_ky["gross_loans"] + cuoi_ky["gross_loans"]) / 2}
     tien_gui = _tang_truong_so_du(ky, "customer_deposits", gia_dinh["deposit_growth"], dau_ky, cung_ky_truoc)
     tran_ldr, ty_le_giay_to = gia_dinh["max_ldr"], gia_dinh["valuable_papers_ratio"]
@@ -274,9 +280,26 @@ def _dau_vao_nguon_tien(ky, gia_dinh, dau_ky, cuoi_ky, trang_thai, can_doi, chi_
     )
 
 
+def _tra_no_theo_da(vao, da, doanh_thu):
+    """Trả bớt nợ có sẵn theo đà `da` trước khi xét thiếu tiền. Trả (đầu vào mới, số nợ đã trả)."""
+    ngan, dai = vao.vay_ngan_han_dau_ky, vao.vay_dai_han_dau_ky
+    # Tiền tối thiểu ở đây tính trên doanh thu của kỳ quy ra năm, và áp cho cả quý giữa năm.
+    giu = max(0.0, vao.ty_le_tien_toi_thieu * doanh_thu * 365 / vao.so_ngay)
+    tra = luat_du_phong.tra_no(da, ngan + dai, vao.tien_truoc_tai_tro, giu, vao.so_ngay)
+    if not tra:
+        return vao, 0.0
+    return replace(
+        vao,
+        tien_truoc_tai_tro=vao.tien_truoc_tai_tro - tra,
+        vay_ngan_han_dau_ky=ngan - tra * ngan / (ngan + dai),
+        vay_dai_han_dau_ky=dai - tra * dai / (ngan + dai),
+    ), tra
+
+
 def _nguon_tien(ky, gia_dinh, dau_ky, cuoi_ky, trang_thai, can_doi, chi_tieu, doanh_thu, cach):
     """Gọi cách nguồn tiền đã chọn rồi ghi kết quả vào cổ tức, chi đầu tư, nợ vay và vốn chủ. Trả cờ cuối năm."""
     vao = _dau_vao_nguon_tien(ky, gia_dinh, dau_ky, cuoi_ky, trang_thai, can_doi, chi_tieu, doanh_thu)
+    vao, tra_theo_da = _tra_no_theo_da(vao, trang_thai.get("da_tra_no"), doanh_thu)
     kq = cach(vao)
     # Cộng có điều kiện để giữ đúng dấu của số 0 như bản gốc. Bán đầu tư ngắn hạn cộng vào dòng tiền đầu tư
     # trước phần giãn chi, đúng thứ tự cộng của L1.
@@ -299,6 +322,8 @@ def _nguon_tien(ky, gia_dinh, dau_ky, cuoi_ky, trang_thai, can_doi, chi_tieu, do
     trang_thai["auto_lt"] = vao.tu_vay_dai_han + kq.vay_dai_han - kq.tra_dai_han
     chi_tieu["borrowings_drawn"] = kq.vay_them
     chi_tieu["borrowings_repaid"] = -(kq.tra_ngan_han + kq.tra_dai_han)
+    if tra_theo_da:
+        chi_tieu["borrowings_repaid"] -= tra_theo_da
     chi_tieu["lt_borrowing_draw"] = kq.vay_dai_han
     chi_tieu.update(
         min_cash_level=kq.tien_toi_thieu,
@@ -362,6 +387,7 @@ def _trang_thai_dau(h, plan, dau_ky, la_ngan_hang, cach=None):
                     trang_thai["balances"][q] = h.opening(q, strict=False)
     else:
         trang_thai["revenue"] = h.flows("IS", tan_suat)["ISA3"].loc[:goc].dropna().to_dict()
+        trang_thai["da_tra_no"] = luat_du_phong.da_tra_no(h, goc)
         if cach.lich_su is not None:
             trang_thai.update(cach.lich_su(h, goc))
     return trang_thai

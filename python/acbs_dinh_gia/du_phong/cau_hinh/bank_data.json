@@ -15,5 +15,11 @@
       "BSA43", "BSA29", "BSA40", "BSB110", "BSA96", "BSB111", "BSB112", "BSB113", "BSB114", "BSB115",
       "BSB116", "BSB117", "BSA78", "BSA90", "BSA210", "BSA95"
     ]
+  },
+  "STX_FSC_NOTEBANK": {
+    "optional": true,
+    "id_column": "NoteBankId",
+    "metadata_columns": ["Ticker", "YearReport", "LengthReport", "LengthSeries", "StartDate", "EndDate", "PublicDate", "SourceName", "Status", "CreateDate", "UpdateDate"],
+    "item_columns": ["NOB41", "NOB42", "NOB43", "NOB44"]
   }
 }

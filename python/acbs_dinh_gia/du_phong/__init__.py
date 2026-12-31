@@ -3,19 +3,23 @@
 Nhận thư mục CSV FIIN của mã, nhóm ngành ("bank", "nonfinancial", "real_estate"), số năm dự phóng, chính sách cổ tức.
 Trả dict của `forecast`: hai bảng dạng `grid` (số tỷ đồng dạng chuỗi), các cờ và khoản bất thường.
 Thứ tự: đọc lịch sử (du_lieu) -> khoản bất thường (bat_thuong) -> giả định năm (nam) và quý (quy)
--> tính từng kỳ (tinh_ky, nguon_tien) -> chỉnh và ghép bảng (noi_ky, bang) -> mã công ty mẹ: cộng công ty con (cong_ty_me).
+-> tính từng kỳ (tinh_ky, nguon_tien) -> chỉnh và ghép bảng (noi_ky, bang) -> ngân hàng có số của báo cáo ACBS: chạy lại
+(bao_cao_acbs) -> mã công ty mẹ: cộng công ty con (cong_ty_me). Năm luật chỉnh giả định quý nằm trong luat_du_phong.
 """
 
+import logging
 import statistics
 from dataclasses import dataclass
 from decimal import Decimal
 import pandas as pd
-from . import cong_ty_me
+from . import bao_cao_acbs, cong_ty_me
 from .du_lieu import History, ThieuDuLieu, config
 from .nam import Template, Value, annual
 from .bat_thuong import detect
 from .quy import make_plan, quarter_defaults
 from .bang import BILLION, dividends, tables, grid, edge
+
+LOG = logging.getLogger("acbs_dinh_gia")
 
 
 def route(com_type, icb):
@@ -103,19 +107,22 @@ def rebase_overrides(doc: dict, first: str) -> dict:
     }
 
 
-def _gia_dinh_sau_doi_pham_vi(defaults, overrides, tpl, plan):
-    """Thay giả định năm bằng số đo từ phạm vi mới. Ghi lại năm nào thực sự đổi để chỉ chỉnh các năm đó."""
+def _dat_gia_dinh_nam(defaults, overrides, tpl, plan):
+    """Thay giả định năm bằng số đo từ phạm vi hợp nhất mới hoặc số của báo cáo ACBS, `{giả định: {năm: số}}`.
+    Năm không có trong `overrides` giữ mặc định. Ghi lại năm nào thực sự đổi để chỉ chỉnh các năm đó."""
     resolved = defaults.copy()
     for k, values in overrides.items():
         lo, hi = tpl.specs[k]["range"]
         nam_doi = []
-        for y, cu in zip(plan.years, defaults[k].values):
-            x = values[y]
+        moi = tuple(values.get(y, cu) for y, cu in zip(plan.years, defaults[k].values))
+        for y, x, cu in zip(plan.years, moi, defaults[k].values):
+            if y not in values:
+                continue
             if (lo is not None and x < lo) or (hi is not None and x > hi):
                 raise ThieuDuLieu(k)
             if cu is None or abs(x - cu) > 1e-12 * max(1.0, abs(cu)):
                 nam_doi.append(y)
-        resolved[k] = Value(tuple(values[y] for y in plan.years), "rebase", dict(override_years=nam_doi))
+        resolved[k] = Value(moi, "rebase", dict(override_years=nam_doi))
     return resolved
 
 
@@ -133,10 +140,27 @@ class Bang:
     amounts: dict
     rebased: bool
     items: list
+    so_acbs: dict | None = None  # Báo cáo ACBS và các năm đã dùng, None khi không dùng.
 
 
-def tinh_bang(folder, ma, requested, years, policy):
-    """Tính bảng trực tiếp trên BCTC của mã. Thiếu dữ liệu thì ném ThieuDuLieu."""
+def _so_bao_cao_acbs(ma, so_acbs, plan, chay):
+    """Chạy lại với số của báo cáo ACBS. Trả (bộ bảng hoặc None, khối ghi nguồn hoặc None). Quy đổi lỗi thì lùi về L1."""
+    try:
+        kq, nam = bao_cao_acbs.ap_dung(so_acbs, plan.q_origin, plan.years, chay)
+    except (ThieuDuLieu, ArithmeticError, KeyError, StopIteration) as loi:
+        LOG.warning("Số báo cáo ACBS %s: lùi về L1 vì %s: %s", ma, type(loi).__name__, loi)
+        return None, None
+    if not nam:
+        return None, None
+    LOG.info("Số báo cáo ACBS %s: dùng cho %s", ma, ", ".join(f"{y} (báo cáo {so_acbs[y]['ngay']})" for y in nam))
+    return kq, {y: so_acbs[y]["ngay"] for y in nam}
+
+
+def tinh_bang(folder, ma, requested, years, policy, so_acbs=None):
+    """Tính bảng trực tiếp trên BCTC của mã. Thiếu dữ liệu thì ném ThieuDuLieu.
+
+    `so_acbs` là số của báo cáo ACBS còn hạn (`bao_cao_acbs.con_han`), chỉ dùng cho ngân hàng có dự phóng theo quý.
+    """
     # VIC chạy trực tiếp trên số hợp nhất. Chính sách xét thay đổi phạm vi vẫn theo ngành yêu cầu.
     settings = config(requested)
     family = settings.get("ticker_family", {}).get(ma, requested)
@@ -158,17 +182,23 @@ def tinh_bang(folder, ma, requested, years, policy):
     if first:
         # Đổi phạm vi hợp nhất: đo lại giả định từ các quý sau khi đổi rồi lập bảng lần nữa.
         doc = dict(annual=grid(h, ys), quarterly=grid(h, qs))
-        ys, qs, publishable, loss = run(_gia_dinh_sau_doi_pham_vi(defaults, rebase_overrides(doc, first), tpl, plan))
-    return Bang(ma, family, h, ys, qs, publishable, loss, amounts, bool(first), items)
+        ys, qs, publishable, loss = run(_dat_gia_dinh_nam(defaults, rebase_overrides(doc, first), tpl, plan))
+    nguon = None
+    if so_acbs and family == "bank" and plan.quarters:
+        kq, nguon = _so_bao_cao_acbs(ma, so_acbs, plan, lambda ov: run(_dat_gia_dinh_nam(defaults, ov, tpl, plan)))
+        if kq is not None:
+            ys, qs, publishable, loss = kq
+    return Bang(ma, family, h, ys, qs, publishable, loss, amounts, bool(first), items, nguon)
 
 
-def forecast(folder, ma, requested, years, policy):
+def forecast(folder, ma, requested, years, policy, so_acbs=None):
     """Trả dict gồm bảng năm, bảng quý (dạng `grid`), các cờ và khoản bất thường. Thiếu dữ liệu thì ném ThieuDuLieu.
 
     Mã công ty mẹ đang bật trong `cau_hinh/holdings.json` thì kết quả kinh doanh dự phóng theo cách công ty mẹ (`cong_ty_me`),
-    khối `cong_ty_me` ghi đã áp dụng hay lý do lùi về cách trực tiếp.
+    khối `cong_ty_me` ghi đã áp dụng hay lý do lùi về cách trực tiếp. Ngân hàng dùng số của báo cáo ACBS thì có khối
+    `so_acbs` `{năm: ngày báo cáo}`.
     """
-    b = tinh_bang(folder, ma, requested, years, policy)
+    b = tinh_bang(folder, ma, requested, years, policy, so_acbs)
     me = cong_ty_me.ap_dung(b, folder, years, tinh_bang) if cong_ty_me.khai_bao(ma) else None
     doc = dict(
         annual=grid(b.h, b.annual),
@@ -184,4 +214,6 @@ def forecast(folder, ma, requested, years, policy):
     )
     if me is not None:
         doc["cong_ty_me"] = me
+    if b.so_acbs:
+        doc["so_acbs"] = b.so_acbs
     return doc

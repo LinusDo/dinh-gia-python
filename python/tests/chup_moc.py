@@ -3,14 +3,15 @@
 Mốc mặc định là `mau/moc.json.gz` cạnh tệp này, chụp với cách nguồn tiền mặc định `vay_truoc` và cách công ty mẹ
 của VIC, MSN và luật ổn định phương pháp (3.4.0, G359). So mốc 3.3.0 bằng --tat-thuat-toan.
 Mốc của cách cũ `cut_defer_borrow` (3.1.x, G342) là `mau/moc_3.1.json.gz`, so bằng
-`so --cach cut_defer_borrow --tat-cong-ty-me --tat-thuat-toan --moc python/tests/mau/moc_3.1.json.gz`.
+`so --cach cut_defer_borrow --tat-cong-ty-me --tat-thuat-toan --tat-luat-du-phong --moc python/tests/mau/moc_3.1.json.gz`.
+Mốc trước 3.4.6 chưa có năm luật chỉnh giả định và số của báo cáo ACBS, so bằng --tat-luat-du-phong.
 
 Mốc chụp khi có Bottleneck. Thiếu Bottleneck hoặc tắt `compute.use_bottleneck` thì pandas cộng ra +0,0 thay vì -0,0
 ở vài ô, nên lúc đó `so` coi hai số 0 là bằng nhau.
 """
 
 import argparse
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 import gzip
 import hashlib
 import importlib.util
@@ -38,6 +39,7 @@ DIEU_CHINH = ("dividend_cut", "capex_deferred", "st_investments_sold", "over_cap
 CACH = "CHUP_MOC_CACH"  # Biến môi trường chuyển `--cach` sang tiến trình con.
 TAT_ME = "CHUP_MOC_TAT_CONG_TY_ME"  # Như trên, cho `--tat-cong-ty-me`.
 TAT_LUAT = "CHUP_MOC_TAT_THUAT_TOAN"
+TAT_346 = "CHUP_MOC_TAT_LUAT_DU_PHONG"  # Như trên, cho `--tat-luat-du-phong`.
 THIEU = object()
 
 
@@ -114,7 +116,7 @@ def chup_ma(task):
         if not cua_ma:
             # Đệm chỉ lưu bảng đã làm tròn. Tính riêng phần gốc, vẫn trả model đọc từ đệm.
             doc_dem = True
-            du_phong.forecast(*args[:-1])
+            du_phong.forecast(*args[:5], *args[6:])
         out["nam"] = bang_xuat(model["annual"])
         out["quy"] = bang_xuat(model["quarterly"])
         out["co"] = {k: {NGAY: v} for k, v in model.items() if k not in ("annual", "quarterly", "one_offs")}
@@ -123,6 +125,7 @@ def chup_ma(task):
 
     with (
         _doi_cach(os.environ.get(CACH)),
+        tat_luat_du_phong() if os.environ.get(TAT_346) else nullcontext(),
         patch.dict(CFG["update_thuat_toan"], bat=False) if os.environ.get(TAT_LUAT) else nullcontext(),
         patch.dict(CFG["cong_rieng"], clear=True) if os.environ.get(TAT_LUAT) else nullcontext(),  # mốc trước 3.4.0 chưa có
         patch.object(cong_ty_me, "khai_bao", lambda ma: None) if os.environ.get(TAT_ME) else nullcontext(),
@@ -135,6 +138,17 @@ def chup_ma(task):
     if cua_ma:
         _ghi_bang(out, cua_ma[-1])
     return task[0], row, out, doc_dem
+
+
+@contextmanager
+def tat_luat_du_phong():
+    """Tắt năm luật chỉnh giả định và số của báo cáo ACBS. Bảng dự phóng khi đó trùng bản 3.4.5."""
+    luat = du_lieu.config("luat_du_phong")
+    with (
+        patch.dict(luat, {k: {**v, "bat": False} for k, v in luat.items() if isinstance(v, dict)}),
+        patch.dict(du_lieu.config("bao_cao_acbs"), bat=False),
+    ):
+        yield
 
 
 def _doi_cach(ten):
@@ -189,7 +203,7 @@ def so(cu, moi, path=(), bo_dau_0=False):
         return 0
     if bo_dau_0 and {cu, moi} == HAI_SO_0:
         return 0
-    mau, ma, ten, dong, ky = path + ("-",) * (5 - len(path))
+    mau, ma, ten, dong, ky = (path + ("-",) * 5)[:5]
     print(f"Mẫu {mau} | {ma} | bảng {ten} | dòng {dong} | kỳ {ky} | {hien(cu)} -> {hien(moi)}")
     return 1
 
@@ -203,6 +217,8 @@ def main():
     p.add_argument("--tat-cong-ty-me", action="store_true",
                    help="Khi so: VIC, MSN chạy trực tiếp như trước 3.3.0, để so với mốc 3.1 hay 3.2")
     p.add_argument("--tat-thuat-toan", action="store_true", help="So với mốc trước 3.4.0")
+    p.add_argument("--tat-luat-du-phong", action="store_true",
+                   help="Khi so: tắt năm luật chỉnh giả định và số báo cáo ACBS, để so với mốc trước 3.4.6")
     cache = p.add_mutually_exclusive_group()
     cache.add_argument("--dem-l1", type=Path)
     cache.add_argument("--tat-dem-l1", action="store_true", help="Tính mới (mặc định)")
@@ -220,6 +236,10 @@ def main():
         if args.lenh == "chup":
             raise SystemExit("Chỉ chụp mốc với cấu hình công ty mẹ mặc định")
         os.environ[TAT_ME] = "1"
+    if args.tat_luat_du_phong:
+        if args.lenh == "chup":
+            raise SystemExit("Chỉ chụp mốc với luật mặc định")
+        os.environ[TAT_346] = "1"
     if args.lenh == "chup" and bo_dau_0:
         raise SystemExit("Cần Bottleneck để chụp mốc, giống lúc chụp mốc 08/12/2026")
     if args.lenh == "so":

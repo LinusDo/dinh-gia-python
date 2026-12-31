@@ -17,6 +17,7 @@ from acbs_dinh_gia.loi import mo_hinh
 from acbs_dinh_gia.du_phong.nguon_tien import (
     CACH, Cach, DauVao, giam_chi_roi_vay, lai_mat_vay_truoc, lich_su_vay_truoc, thieu_von, vay_truoc,
 )
+from chup_moc import tat_luat_du_phong
 
 TY = 1e9
 NGAY = "2026-12-08"
@@ -226,9 +227,10 @@ def _doi_cach(monkeypatch, ten):
 
 
 def test_cach_cu_ra_so_cu(monkeypatch, mau5):
-    # Số HPG của bản 3.1.x (mẫu 5 mã trước G348).
+    # Số HPG của bản 3.1.x (mẫu 5 mã trước G348), khi chưa có năm luật chỉnh giả định.
     _doi_cach(monkeypatch, "cut_defer_borrow")
-    row = tac_vu.tinh_ma(("HPG", NGAY, mau5, {}, None, None))
+    with tat_luat_du_phong():
+        row = tac_vu.tinh_ma(("HPG", NGAY, mau5, {}, None, None))
     assert (row["fa"], row["lnst_me_du_phong"]) == (32206.6169775, 29583.025835)
 
 

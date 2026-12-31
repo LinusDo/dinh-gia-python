@@ -8,9 +8,13 @@ from datetime import date
 from functools import lru_cache
 from pathlib import Path
 import json
+import logging
+import re
 import pandas as pd
 
-SUFFIX = {"INCOME_STATEMENT": "is", "BALANCE_SHEET": "bs", "CASH_FLOW": "cf"}
+LOG = logging.getLogger("acbs_dinh_gia")
+SUFFIX = {"INCOME_STATEMENT": "is", "BALANCE_SHEET": "bs", "CASH_FLOW": "cf", "STX_FSC_NOTEBANK": "notes"}
+NO_NHOM_2_DEN_5 = ["NOB41", "NOB42", "NOB43", "NOB44"]
 MONTHS = {1: 3, 2: 3, 3: 3, 4: 3, 5: 12, 6: 6, 9: 9}
 TOL = 1e6  # Dung sai lệch cân đối và số âm, đồng.
 # Bù dòng con duy nhất bị trống bằng phần chênh so với dòng tổng, nếu phần chênh không quá 30% dòng tham chiếu.
@@ -33,6 +37,7 @@ def config(name):
 
 
 def data_contract(family):
+    """Bảng và cột FIIN cần lấy. Bảng có `optional` thiếu thì mô hình vẫn chạy."""
     return config("bank_data" if family == "bank" else "nonfinancial_data")
 
 
@@ -71,13 +76,19 @@ def year_days(year):
     return sum(map(period_days, year_quarters(year)))
 
 
+def ten_cot(ten):
+    """Bảng thuyết minh đặt tên cột kiểu "YearReport", đổi về "YEAR_REPORT" như các bảng khác."""
+    return re.sub(r"(?<=[a-z])(?=[A-Z])", "_", ten).upper()
+
+
 def read(path, ma, spec):
     codes = spec["item_columns"]
     cols = [spec["id_column"], *spec["metadata_columns"], *codes]
     frame = pd.read_csv(path)
     if not set(cols) <= set(frame):
         raise ThieuSoLieu(f"Thiếu cột trong {path.name}")
-    df = frame[cols].copy()
+    df = frame[cols].rename(columns=ten_cot)
+    cols = list(df.columns)
     df["LENGTH_SERIES"] = df.LENGTH_SERIES.fillna(df.LENGTH_REPORT.map(MONTHS))
     keys = ["YEAR_REPORT", "LENGTH_REPORT"]
     df = df.dropna(subset=keys + ["STATUS", "END_DATE", "LENGTH_SERIES"])
@@ -125,13 +136,29 @@ def flows(frame):
     return pd.DataFrame(out, index=frame.columns).T.sort_index()
 
 
+def _doc_thuyet_minh(folder, ma, table, spec):
+    """Bảng thuyết minh theo (năm, kỳ), None khi không có tệp hoặc tệp sai. Không dừng mã vì bảng này."""
+    path = Path(folder) / f"{ma.lower()}_{SUFFIX[table]}.csv"
+    if not path.exists():
+        return None
+    try:
+        return read(path, ma, spec)[0]
+    except (ValueError, KeyError, TypeError) as loi:
+        LOG.warning("Bỏ thuyết minh %s: %s: %s", path.name, type(loi).__name__, loi)
+        return None
+
+
 class History:
     def __init__(self, folder, ma, family):
         base = "bank" if family == "bank" else "nonfinancial"
         self.bs = config(base + "_bs")
         self.lines = config(base + "_lines")
         self.tables = {}
+        self.thuyet_minh = None
         for table, spec in data_contract(family).items():
+            if spec.get("optional"):
+                self.thuyet_minh = _doc_thuyet_minh(folder, ma, table, spec)
+                continue
             key = SUFFIX[table].upper()
             path = Path(folder) / f"{ma.lower()}_{key.lower()}.csv"
             if not path.exists():
@@ -159,6 +186,17 @@ class History:
 
     def periods_by(self, freq):
         return list(self.flows("IS", freq).index)
+
+    def no_nhom_2_den_5(self, quy):
+        """Nợ nhóm 2 đến 5 cuối quý (đồng) theo thuyết minh, None khi thiếu. Số cuối quý có thể nằm ở báo cáo quý,
+        báo cáo lũy kế 6, 9 tháng hoặc báo cáo năm. Mỗi nhóm nợ lấy số có ở kỳ dài nhất."""
+        tm = self.thuyet_minh
+        if tm is None:
+            return None
+        ky = [(fiscal_year(quy), n) for n in {1: (1,), 2: (2, 6), 3: (3, 9), 4: (4, 5)}[int(quy[-1])]]
+        bang = tm.loc[[k for k in ky if k in tm.index], NO_NHOM_2_DEN_5]
+        tong = float(bang.ffill().iloc[-1].sum()) if len(bang) else 0.0
+        return tong if tong > 0 else None
 
     def totals(self, bal):
         return tuple(

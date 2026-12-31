@@ -1,0 +1,58 @@
+{
+  "ghi_chu": "Số dự phóng ngân hàng trong báo cáo ACBS đã phát hành, thay giả định của L1. Mỗi báo cáo ghi ngày phát hành, đường dẫn và đủ năm dòng cho từng năm. Báo cáo mới thêm vào danh sách của mã, không cần xoá báo cáo cũ. Cách thêm và cách tự hết hạn nằm trong README.",
+  "bat": true,
+  "han_ngay": 365,
+  "don_vi": {
+    "tin_dung": "tăng trưởng dư nợ cho vay cả năm, %",
+    "nim": "thu nhập lãi thuần trên tài sản sinh lãi bình quân, %",
+    "cir": "chi phí hoạt động trên tổng thu nhập, %",
+    "du_phong": "chi phí dự phòng cả năm, tỷ đồng, số dương",
+    "thu_dich_vu": "lãi thuần từ dịch vụ cả năm, tỷ đồng"
+  },
+  "bao_cao": {
+    "MBB": [
+      {
+        "ngay": "2026-11-19",
+        "nguon": "Báo cáo cập nhật MBB của ACBS, ngày 19/11/2026",
+        "url": "https://acbs.com.vn/trung-tam-phan-tich/chi-tiet/cap-nhat-mbb-mua",
+        "du_phong": {
+          "2026": {"tin_dung": 35, "nim": 3.93, "cir": 27.5, "du_phong": 17450, "thu_dich_vu": 7190},
+          "2027": {"tin_dung": 35, "nim": 3.77, "cir": 24.8, "du_phong": 27326, "thu_dich_vu": 7910}
+        }
+      }
+    ],
+    "TCB": [
+      {
+        "ngay": "2026-10-23",
+        "nguon": "Báo cáo cập nhật TCB của ACBS, ngày 23/10/2026",
+        "url": "https://acbs.com.vn/trung-tam-phan-tich/chi-tiet/cap-nhat-tcb-kha-quan-3",
+        "du_phong": {
+          "2026": {"tin_dung": 16.7, "nim": 3.78, "cir": 31.2, "du_phong": 3713, "thu_dich_vu": 14211},
+          "2027": {"tin_dung": 15, "nim": 3.81, "cir": 30.6, "du_phong": 4270, "thu_dich_vu": 14353}
+        }
+      }
+    ],
+    "VIB": [
+      {
+        "ngay": "2026-11-03",
+        "nguon": "Báo cáo cập nhật VIB của ACBS, ngày 03/11/2026",
+        "url": "https://acbs.com.vn/trung-tam-phan-tich/chi-tiet/cap-nhat-vib-kha-quan-2",
+        "du_phong": {
+          "2026": {"tin_dung": 12, "nim": 3.25, "cir": 30.9, "du_phong": 6073, "thu_dich_vu": 5053},
+          "2027": {"tin_dung": 15, "nim": 3.39, "cir": 29.4, "du_phong": 6898, "thu_dich_vu": 4548}
+        }
+      }
+    ],
+    "VPB": [
+      {
+        "ngay": "2026-10-21",
+        "nguon": "Báo cáo cập nhật VPB của ACBS, ngày 21/10/2026",
+        "url": "https://acbs.com.vn/trung-tam-phan-tich/chi-tiet/cap-nhat-vpb-kha-quan-4",
+        "du_phong": {
+          "2026": {"tin_dung": 34.4, "nim": 5.29, "cir": 22.2, "du_phong": 28282, "thu_dich_vu": 11958},
+          "2027": {"tin_dung": 34.6, "nim": 5.17, "cir": 20.0, "du_phong": 37432, "thu_dich_vu": 12078}
+        }
+      }
+    ]
+  }
+}

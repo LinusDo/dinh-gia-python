@@ -51,13 +51,13 @@ def test_ban_luu_0812_va_co_du_phong(tmp_path, mau5, caplog, monkeypatch):
     tep.write_text(json.dumps(market))
     task = ("VCB", NGAY[-1], tmp_path, {}, None, None)
     cu = tac_vu.tinh_ma(task)
-    assert "BETA_TRAN_PB_1P" in caplog.text and cu["fa"] == 1.4513 * 35621.575
+    assert "BETA_TRAN_PB_1P" in caplog.text and cu["fa"] == 1.4496 * 35594.29
     caplog.clear()
     fiin.write_csv(root / "valuation_daily.csv", ["d", "RTD35"], PHIEN[::-1], digits=9)
     moi = tac_vu.tinh_ma(task)
-    assert "BETA_TRAN_PB_1P" not in caplog.text and moi == dict(cu, fa=1.5621 * 35621.575)
+    assert "BETA_TRAN_PB_1P" not in caplog.text and moi == dict(cu, fa=1.5603 * 35594.29)
     monkeypatch.setitem(CFG["update_thuat_toan"]["ngan_hang_tran_roe"], "bat", False)
-    assert tac_vu.tinh_ma(task) == dict(cu, fa=2.6509 * 35621.575)
+    assert tac_vu.tinh_ma(task) == dict(cu, fa=2.6509 * 35594.29)
 
 
 def test_khong_tu_dien_va_khong_doi_phan_tron(tmp_path, caplog):

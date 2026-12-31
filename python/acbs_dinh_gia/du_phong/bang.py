@@ -7,7 +7,7 @@ import math
 from decimal import Decimal, ROUND_HALF_EVEN
 import pandas as pd
 from .du_lieu import config, ngay_cuoi_quy, year_quarters, TOL, ThieuDuLieu
-from .noi_ky import apply_handoff, apply_targets, cash_dividend_schedule, period_arrays
+from .noi_ky import apply_handoff, apply_targets, cash_dividend_schedule, ky_tinh_tu_cung_ky, period_arrays
 from .tinh_ky import tinh_cac_ky
 
 BILLION = Decimal(10) ** 9
@@ -102,6 +102,8 @@ def _tinh_va_chinh(h, plan, tpl, resolved, qdefaults, amounts, is_bank):
     """Tính các kỳ, chỉnh theo mục tiêu năm và nối năm, mỗi lần chỉnh thì tính lại. Trả (bảng kỳ, bảng năm dự phóng)."""
     if plan.quarters:
         a, qvals = period_arrays(plan, tpl, resolved, qdefaults)
+        if is_bank:
+            a["loan_growth_cung_ky"] = ky_tinh_tu_cung_ky(plan, resolved["loan_growth"])
     else:
         a = {k: list(v.values) for k, v in resolved.items()}
     a["fixed_cash_dividend"] = cash_dividend_schedule(plan, amounts)

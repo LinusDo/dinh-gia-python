@@ -28,5 +28,5 @@ def test_vcb_0812_tat_va_bat(khoa, monkeypatch, mau5):
     cfg = CFG["update_thuat_toan"]
     monkeypatch.setitem(cfg if khoa == "bat" else cfg[khoa], "bat", False)
     cu = tac_vu.tinh_ma(task)
-    assert cu["fa"] == 2.6509 * 35621.575
-    assert moi == dict(cu, fa=1.5621 * 35621.575)
+    assert cu["fa"] == 2.6509 * 35594.29
+    assert moi == dict(cu, fa=1.5603 * 35594.29)

@@ -142,7 +142,7 @@ def _mot_ma(ma, root):
 
 def test_ngan_hang_khong_doc_cach_nguon_tien(monkeypatch, mau5):
     _doi_cach(monkeypatch, "typo")
-    assert _mot_ma("VCB", mau5)["fa"] == 55644.4623075
+    assert _mot_ma("VCB", mau5)["fa"] == 55537.770687000004
     with pytest.raises(SaiCauHinh, match="Tên hợp lệ: cut_defer_borrow"):
         _mot_ma("HPG", mau5)
 

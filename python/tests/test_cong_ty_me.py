@@ -207,7 +207,7 @@ def test_fa_bvps_12_thang_toi(mau, monkeypatch, cach):
     if cach == "cong_lai_giu_lai":
         # BVPS 12 tháng tới = BVPS hiện tại + EPS 12 tháng tới − cổ tức tiền (MSN: 0).
         assert co_so["pb"] == b0 + co_so["pe"] - 0
-        assert row["fa"] == pytest.approx(132306.143858, abs=1e-6)
+        assert row["fa"] == pytest.approx(132413.4769265, abs=1e-6)
     else:
         assert co_so["pb"] == b0
         assert row["fa"] < 110000
@@ -216,7 +216,7 @@ def test_fa_bvps_12_thang_toi(mau, monkeypatch, cach):
 def test_fa_vic_giu_nhanh_hien_nay(mau):
     proof = json.loads((mau / "xac_minh.json").read_bytes())
     row = tac_vu.tinh_ma(("VIC", NGAY, mau, proof, None, None))
-    assert row["fa"] == 54321.23 and row["lnst_me_du_phong"] == pytest.approx(38026.570673, abs=1e-6)
+    assert row["fa"] == 54321.23 and row["lnst_me_du_phong"] == pytest.approx(38026.344299, abs=1e-6)
 
 
 def test_cau_hinh_sai(monkeypatch):

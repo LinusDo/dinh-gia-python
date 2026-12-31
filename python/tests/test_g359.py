@@ -244,4 +244,4 @@ def test_bigquery_gia_chi_ghi_so_sau_khi_xuat(tmp_path, monkeypatch, mau5):
     assert main(args) == 0
     row, = ghi.call_args.args[-1]
     assert list(row) == list(dich.COT)
-    assert json.loads(tep.read_bytes())["HPG"]["du_phong"]["gia_tri"] == row["fa"] == 31820.88475125
+    assert json.loads(tep.read_bytes())["HPG"]["du_phong"]["gia_tri"] == row["fa"] == 31895.458953750003
