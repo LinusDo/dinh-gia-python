@@ -39,7 +39,7 @@ BAM_TAT = (
      "f740ab27b39a5d720da2a4b32c059db1f27d1dd31a2954894624ad1b0079efd0"))
 # Cấu hình mặc định từ 3.4.6: cả 100 mã trùng từng ô với L1 của nền tảng bật cùng luật và cùng số nhập.
 BAM_BAT = (
-    ("0acd3a612cb8291c5b37ab6851133df171cb2999556f848b1db5e2fd9ef2e827",
+    ("050cb6674ad6e0b4152a9828ae6129bafd347e69f5d7a5198ee29f5d21bbea74",
      "0defdf0e66d8d7e722b40c309d5eb0c3c907d69209e89d8fb08ab8c8c87b7dfc"),
     ("cd6512de9eb6a2a5d0f8f8879008ca22f69b66bc0839f67745d081ffa6cb5bb1",
      "f740ab27b39a5d720da2a4b32c059db1f27d1dd31a2954894624ad1b0079efd0"))

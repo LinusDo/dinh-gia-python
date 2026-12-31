@@ -180,7 +180,7 @@ Bốn ngân hàng dùng thẳng số dự phóng trong báo cáo ACBS đã phát
 | `du_phong` | Chi phí dự phòng cả năm, số dương | tỷ đồng |
 | `thu_dich_vu` | Lãi thuần từ dịch vụ cả năm | tỷ đồng |
 
-Mô hình coi mỗi số là mục tiêu cả năm. Phần chênh so với các quý đã công bố dồn vào các quý còn lại. NIM, dự phòng và thu dịch vụ là kết quả nên gói quy ngược ra giả định rồi chạy lại ba lượt cho khớp ([bao_cao_acbs.py](python/acbs_dinh_gia/du_phong/bao_cao_acbs.py)). Thu ngoài lãi khác và thuế vẫn do L1 tính, nên lợi nhuận có thể lệch báo cáo vài phần trăm.
+Mô hình coi mỗi số là mục tiêu cả năm. Phần chênh so với các quý đã công bố dồn vào các quý còn lại. NIM, dự phòng và thu dịch vụ là kết quả nên gói quy ngược ra giả định rồi chạy lại ba lượt cho khớp ([bao_cao_acbs.py](python/acbs_dinh_gia/du_phong/bao_cao_acbs.py)). Thu ngoài lãi khác và thuế vẫn do L1 tính, nên lợi nhuận có thể lệch báo cáo vài phần trăm. Sau năm cuối của báo cáo, năm dòng này giữ mức của báo cáo thêm một năm rồi nhạt dần về mặc định của L1, cùng trọng số với bước nối năm của mô hình.
 
 **Tự hết hạn, không cần xoá tay:**
 
@@ -300,17 +300,19 @@ So trên dữ liệu ngày 08/12/2026.
 
 **Phần dự phóng, bản 3.4.6:** cả 100 mã có dự phóng trùng từng ô với L1 của nền tảng phân tích, 184.140 ô của bảng năm và bảng quý, xem [Khác biệt với L1](#khác-biệt-với-l1-v278).
 
-**FA:** lần so gần nhất là ở bản 3.4.5, bản 3.4.6 chưa so lại. Số trong phần dưới đây là của bản 3.4.5.
+**FA so với dashboard định giá, bản 3.4.6:** dashboard tính lại ngày 31/12/2026 theo cùng cách tính. Ngày 08/12/2026, FA trùng ở 115/117 mã. Hai mã còn lại lệch vì cách tính BVPS 12 tháng tới:
 
-**Nền tảng phân tích, FA:** so được 30 mã, 27 mã trùng. Ba mã khác có lý do:
+| Mã | Gói | Dashboard | Lệch |
+|---|---:|---:|---:|
+| BID | 34.117 | 34.095 | 0,07% |
+| MSN | 132.413 | 131.504 | 0,7% |
+
+**FA so với nền tảng phân tích:** lần so gần nhất là ngày 22/12/2026, trước bản 3.4.6, so được 30 mã và trùng 27 mã. Từ 23/12/2026 nền tảng dùng P/B lịch sử của NLG như gói. Hai mã còn khác, số dưới đây là của gói 3.4.5:
 
 | Mã | Gói | Nền tảng | Vì sao |
 |---|---:|---:|---|
-| STB | 59.705 | 57.415 | Nền tảng loại một khoản thu hồi nợ bất thường quý IV/2025 trước khi tính ROE. Cả hai số đã gồm 12.374 đồng ở mục [Phần cộng riêng](#phần-cộng-riêng-stb) |
-| NLG | 40.679 | 32.981 | Phạm vi hợp nhất vừa đổi, nền tảng dùng P/B của nhóm so sánh thay cho lịch sử của mã |
+| STB | 59.705 | 57.415 | Nền tảng loại một khoản thu hồi nợ bất thường quý IV/2025 trước khi tính ROE. Cả hai số đã gồm 12.374 đồng ở mục [Phần cộng riêng](#phần-cộng-riêng-stb). Gói 3.4.6 ra 59.156 |
 | VIC | 54.321 | Không đưa giá | Nền tảng chờ dữ liệu định giá từng phần |
-
-**Dashboard định giá, FA:** dashboard tính lại ngày 22/12/2026, riêng STB cập nhật ngày 31/12/2026. FA trùng gói 3.4.5 ở mọi mã, trừ **MSN** và **BID** lệch dưới 1% vì cách tính BVPS 12 tháng tới.
 
 - **HHS** không có FA và LNST mẹ năm sau ở cả gói và dashboard, xem [Mã không đưa dự phóng](#mã-không-đưa-dự-phóng).
 - Khi nghiệm thu, so với `chuan.csv` của gói.

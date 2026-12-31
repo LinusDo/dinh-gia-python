@@ -5,6 +5,7 @@ quá `han_ngay`, báo cáo mới thay báo cáo cũ theo từng năm. `ap_dung` 
 
 Tín dụng và CIR là giả định sẵn có. NIM, dự phòng, thu dịch vụ là kết quả, nên quy ngược ra lợi suất tài sản sinh lãi,
 chi phí tín dụng, thu dịch vụ trên dư nợ rồi chạy lại ba lượt cho khớp, đúng cách của nền tảng phân tích.
+Các năm sau năm cuối của báo cáo đi tiếp từ mức của báo cáo rồi nhạt dần về mặc định của L1 (`_noi_nam_sau`).
 """
 
 from datetime import date
@@ -14,6 +15,7 @@ import math
 
 from .du_lieu import config
 from .nguon_tien import SaiCauHinh
+from .noi_ky import handoff_weight
 
 LOG = logging.getLogger("acbs_dinh_gia")
 DONG = ("tin_dung", "nim", "cir", "du_phong", "thu_dich_vu")
@@ -92,11 +94,28 @@ def _tu_ket_qua(bang, nam, so):
     }
 
 
-def ap_dung(so_nhap, quy_cuoi, cac_nam, chay):
+def _noi_nam_sau(gia_dinh, mac_dinh):
+    """Điền các năm sau năm cuối của báo cáo, cùng trọng số với bước nối năm của L1 (`noi_ky.apply_handoff`).
+
+    L1 bỏ bước nối năm ở dòng nhập tay. Không điền thì năm kế tiếp rơi thẳng về mặc định lịch sử và lợi nhuận gãy.
+    `mac_dinh` là `{giả định: {năm: số}}` của L1. Năm không có mặc định thì bỏ qua.
+    """
+    noi = config("bank")["quarter"]["handoff"]
+    for ten, nam in gia_dinh.items():
+        cuoi = max(nam)
+        for y, goc in mac_dinh[ten].items():
+            if y > cuoi and goc is not None and math.isfinite(goc):
+                w = handoff_weight(int(y) - int(cuoi), noi["hold_years"], noi["fade_years"])
+                nam[y] = round(w * nam[cuoi] + (1 - w) * goc, 10)
+
+
+def ap_dung(so_nhap, quy_cuoi, mac_dinh, chay):
     """Trả (kết quả của lượt chạy cuối, các năm đã dùng). Không có năm nào còn cần dự phóng thì trả (None, []).
 
-    `so_nhap` từ `con_han`, `quy_cuoi` là quý công bố mới nhất, `chay({giả định: {năm: số}})` trả bộ bảng có bảng năm ở đầu.
+    `so_nhap` từ `con_han`, `quy_cuoi` là quý công bố mới nhất, `mac_dinh` là giả định năm của L1 `{tên: {năm: số}}`,
+    `chay({giả định: {năm: số}})` trả bộ bảng có bảng năm ở đầu.
     """
+    cac_nam = set(mac_dinh["loan_growth"])
     # Năm đã đủ bốn quý thực tế thì thôi dùng số nhập.
     nhap = {nam: so for nam, so in so_nhap.items() if nam in cac_nam and quy_cuoi < f"{nam}Q4"}
     if not nhap:
@@ -112,4 +131,5 @@ def ap_dung(so_nhap, quy_cuoi, cac_nam, chay):
                 if not math.isfinite(x):
                     raise ArithmeticError(f"{ten} năm {nam} không tính được")
                 gia_dinh.setdefault(ten, {})[nam] = round(x, 10)
+    _noi_nam_sau(gia_dinh, mac_dinh)
     return chay(gia_dinh), list(nhap)

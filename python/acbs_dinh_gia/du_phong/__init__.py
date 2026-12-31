@@ -143,10 +143,11 @@ class Bang:
     so_acbs: dict | None = None  # Báo cáo ACBS và các năm đã dùng, None khi không dùng.
 
 
-def _so_bao_cao_acbs(ma, so_acbs, plan, chay):
+def _so_bao_cao_acbs(ma, so_acbs, plan, defaults, chay):
     """Chạy lại với số của báo cáo ACBS. Trả (bộ bảng hoặc None, khối ghi nguồn hoặc None). Quy đổi lỗi thì lùi về L1."""
+    mac_dinh = {ten: dict(zip(plan.years, v.values)) for ten, v in defaults.items()}
     try:
-        kq, nam = bao_cao_acbs.ap_dung(so_acbs, plan.q_origin, plan.years, chay)
+        kq, nam = bao_cao_acbs.ap_dung(so_acbs, plan.q_origin, mac_dinh, chay)
     except (ThieuDuLieu, ArithmeticError, KeyError, StopIteration) as loi:
         LOG.warning("Số báo cáo ACBS %s: lùi về L1 vì %s: %s", ma, type(loi).__name__, loi)
         return None, None
@@ -185,7 +186,9 @@ def tinh_bang(folder, ma, requested, years, policy, so_acbs=None):
         ys, qs, publishable, loss = run(_dat_gia_dinh_nam(defaults, rebase_overrides(doc, first), tpl, plan))
     nguon = None
     if so_acbs and family == "bank" and plan.quarters:
-        kq, nguon = _so_bao_cao_acbs(ma, so_acbs, plan, lambda ov: run(_dat_gia_dinh_nam(defaults, ov, tpl, plan)))
+        kq, nguon = _so_bao_cao_acbs(
+            ma, so_acbs, plan, defaults, lambda ov: run(_dat_gia_dinh_nam(defaults, ov, tpl, plan))
+        )
         if kq is not None:
             ys, qs, publishable, loss = kq
     return Bang(ma, family, h, ys, qs, publishable, loss, amounts, bool(first), items, nguon)

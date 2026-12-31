@@ -96,8 +96,42 @@ def test_nam_da_du_so_thi_thoi():
         raise AssertionError("Không được chạy lại")
 
     nhap = {"2026": dict(NAM_DONG, ngay="2026-10-21")}
-    assert bc.ap_dung(nhap, "2026Q4", ["2027", "2028"], cam) == (None, [])
-    assert bc.ap_dung(nhap, "2026Q4", ["2026", "2027"], cam) == (None, [])
+    for cac_nam in (["2027", "2028"], ["2026", "2027"]):
+        assert bc.ap_dung(nhap, "2026Q4", {"loan_growth": dict.fromkeys(cac_nam, 0.15)}, cam) == (None, [])
+
+
+def test_nam_sau_bao_cao_nhat_dan_ve_mac_dinh():
+    # Ngân hàng giữ mức của báo cáo một năm rồi nhạt dần trong bốn năm: trọng số 1; 0,75; 0,5.
+    mac_dinh = {"cir": dict.fromkeys(["2026", "2027", "2028", "2029", "2030"], 0.4)}
+    gia_dinh = {"cir": {"2026": 0.3, "2027": 0.2}}
+    bc._noi_nam_sau(gia_dinh, mac_dinh)
+    assert gia_dinh == {"cir": {"2026": 0.3, "2027": 0.2, "2028": 0.2, "2029": 0.25, "2030": 0.3}}
+    # Báo cáo chỉ nêu 2027 thì không điền ngược 2026.
+    gia_dinh = {"cir": {"2027": 0.2}}
+    bc._noi_nam_sau(gia_dinh, mac_dinh)
+    assert sorted(gia_dinh["cir"]) == ["2027", "2028", "2029", "2030"]
+
+
+@pytest.mark.parametrize("thieu", [None, float("nan")])
+def test_nam_sau_thieu_mac_dinh_thi_bo_qua(thieu):
+    gia_dinh = {"cir": {"2027": 0.2}}
+    bc._noi_nam_sau(gia_dinh, {"cir": {"2026": 0.4, "2027": 0.4, "2028": thieu, "2029": 0.4}})
+    assert gia_dinh == {"cir": {"2027": 0.2, "2029": 0.25}}
+
+
+def test_vpb_2028_khong_gay_va_giu_2026_2027(mau117, monkeypatch):
+    nhap = bc.con_han("VPB", NGAY)
+    moi = chay(mau117, "VPB", nhap)
+    monkeypatch.setattr(bc, "_noi_nam_sau", lambda *a: None)
+    cu = chay(mau117, "VPB", nhap)
+    a, b = bang_nam(cu), bang_nam(moi)
+    assert moi["quarterly"] == cu["quarterly"]
+    assert all(a[k][c] == b[k][c] for k in a for c in cu["annual"]["columns"] if c not in ("2028 F", "2029 F", "2030 F"))
+    # Không nối thì 2028 còn một phần ba 2027.
+    lnst_cu, lnst_moi = a["npat_parent"], b["npat_parent"]
+    assert lnst_cu["2028 F"] < 0.4 * lnst_cu["2027 F"]
+    assert lnst_moi["2027 F"] < lnst_moi["2028 F"] < 1.2 * lnst_moi["2027 F"]
+    assert (b["gross_loans"]["2028 F"] / b["gross_loans"]["2027 F"] - 1) * 100 == pytest.approx(34.6, abs=1e-4)
 
 
 def test_quy_doi_loi_thi_lui_ve_l1(mau117, caplog, monkeypatch):
