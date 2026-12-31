@@ -38,6 +38,18 @@
     "giu_gia_tri": {"bat": true},
     "ngan_hang_tran_roe": {"bat": true, "ma": ["STB", "TCB", "MBB", "VCB", "CTG", "VIB", "BID", "VPB", "HDB"]}
   },
+  "cong_rieng": {
+    "STB": {
+      "bat": true,
+      "dong_mot_cp": 12374,
+      "so_cp_goc": 1885200000,
+      "tu_ngay": "2025-11-21",
+      "den_ngay": null,
+      "ten": "Phần lợi nhuận có thể thu về từ khoản nợ được bảo đảm bằng 32,1% cổ phần STB, đã trích lập đủ",
+      "nguon": "https://acbs.com.vn/acbsmedia/2025/11/STB_cap-nhat_ACBS_21.11.2025-VN-1.pdf",
+      "khi_nao_bo": "Khi đã thu xong khoản nợ này hoặc khoản này đã vào vốn chủ"
+    }
+  },
   "von_gop_moi": {
     "bat": true,
     "dung_sai_co_phieu": 0.001,

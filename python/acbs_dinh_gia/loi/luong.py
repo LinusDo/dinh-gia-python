@@ -6,7 +6,7 @@ Gói `du_phong` tính bảng dự phóng L1. Tệp `fa_thay_the` tính FA khi kh
 from ..cau_hinh import NGOAI_LE
 from ..du_phong import route, ThieuDuLieu
 from ..du_phong.du_lieu import ThieuSoLieu
-from . import co_phieu, mo_hinh, on_dinh, so_lieu as dg, fa_thay_the, so_sach, ky_thuat, dinh_gia
+from . import co_phieu, cong_rieng, mo_hinh, on_dinh, so_lieu as dg, fa_thay_the, so_sach, ky_thuat, dinh_gia
 
 # Lỗi từ định giá theo sổ sách -> bước tương ứng của FA thay thế.
 BUOC_THEO_LOI = {"NGOAI_KHOANG": 5, "THIEU_LICH_SU": 2, "THIEU_BCTC": 3}
@@ -89,4 +89,4 @@ def tinh(snap, query, proof=None):
                 proof=[ma, *proof] if proof else None,
                 basis=dict(million=n / 1e6, source=f"share_basis post ({stamp})"))
     fa, lnst = co_ban(snap, query)
-    return fa, ta, lnst
+    return cong_rieng.cong(fa, ma, day, n), ta, lnst

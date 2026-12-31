@@ -124,6 +124,7 @@ def chup_ma(task):
     with (
         _doi_cach(os.environ.get(CACH)),
         patch.dict(CFG["update_thuat_toan"], bat=False) if os.environ.get(TAT_LUAT) else nullcontext(),
+        patch.dict(CFG["cong_rieng"], clear=True) if os.environ.get(TAT_LUAT) else nullcontext(),  # mốc trước 3.4.0 chưa có
         patch.object(cong_ty_me, "khai_bao", lambda ma: None) if os.environ.get(TAT_ME) else nullcontext(),
         patch.object(mo_hinh, "tinh", lay_mo_hinh),
         patch.object(du_phong, "tinh_bang", lay_bang),

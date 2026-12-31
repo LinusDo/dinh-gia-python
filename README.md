@@ -1,6 +1,6 @@
 # FA, TA và dự phóng năm sau
 
-**Bản 3.4.3 · 22/12/2026.** Đây là bản để IT triển khai. Công thức theo bản đang chạy trên nền tảng phân tích, xem [Đối chiếu với nền tảng và dashboard](#đối-chiếu-với-nền-tảng-và-dashboard).
+**Bản 3.4.4 · 31/12/2026.** Đây là bản để IT triển khai. Công thức theo bản đang chạy trên nền tảng phân tích, xem [Đối chiếu với nền tảng và dashboard](#đối-chiếu-với-nền-tảng-và-dashboard).
 
 ## Bắt đầu nhanh
 
@@ -157,6 +157,16 @@ python -m acbs_dinh_gia chay --ngay 2026-12-09 --nguon csv --dich csv --trang-th
 - **Thiếu dữ liệu:** chỉ có một phiên thì vẫn tính và ghi log `BETA_TRAN_PB_1P`. Không có beta thì bỏ trần và ghi `THIEU_BETA_TRAN_PB`. Bảy cột đầu ra không đổi, nên IT cần theo dõi hai mã log này.
 - Ngày 08/12/2026, trần có tác dụng ở ba mã: VCB 1,5621 lần, BID 1,3670 lần, STB 1,2308 lần.
 
+## Phần cộng riêng (STB)
+
+Một khoản thu hồi nợ của STB đã trích lập đủ nên chưa nằm trong vốn chủ, định giá bằng P/B sẽ bỏ sót. Gói cộng thẳng **12.374 đồng một cổ phiếu** vào FA của STB, không nhân bội số. Đây là phần lợi nhuận có thể thu về từ khoản nợ được bảo đảm bằng 32,1% cổ phần STB, theo [báo cáo ACBS ngày 21/11/2025](https://acbs.com.vn/acbsmedia/2025/11/STB_cap-nhat_ACBS_21.11.2025-VN-1.pdf).
+
+- **Cấu hình:** khối `cong_rieng` trong [tham_so.json](python/acbs_dinh_gia/loi/tham_so.json). Mã nằm trong [cong_rieng.py](python/acbs_dinh_gia/loi/cong_rieng.py). Mã không khai thì không đổi.
+- **Thời hạn:** áp dụng từ ngày 21/11/2025. Khi STB thu xong khoản nợ hoặc khoản này đã vào vốn chủ, điền `den_ngay` hoặc đặt `bat` là `false`.
+- **Số cổ phiếu đổi:** tổng giá trị khoản thu hồi giữ nguyên, nên số đồng mỗi cổ phiếu tính lại khi số cổ phiếu lệch quá 0,1% so với `so_cp_goc`.
+- Trần P/B ở mục trên tính trước, phần cộng này tính sau cùng. TA và LNST mẹ năm sau không đổi.
+- Ngày 08/12/2026: FA của STB từ 47.331 lên 59.705 đồng.
+
 ## Công ty mẹ (VIC, MSN)
 
 VIC và MSN có công ty con niêm yết chiếm phần lớn lợi nhuận. Dự phóng thẳng trên BCTC hợp nhất không tách được các mảng có biên khác nhau, nên gói dùng cách công ty mẹ của L1 v2.7.8 (`quick_model/holding.py`, holding v1.0), cùng cách với nền tảng phân tích. Mã nằm trong [cong_ty_me.py](python/acbs_dinh_gia/du_phong/cong_ty_me.py), cấu hình trong [holdings.json](python/acbs_dinh_gia/du_phong/cau_hinh/holdings.json).
@@ -214,11 +224,11 @@ So trên dữ liệu ngày 08/12/2026.
 
 | Mã | Gói | Nền tảng | Vì sao |
 |---|---:|---:|---|
-| STB | 47.331 | 45.041 | Nền tảng loại một khoản thu hồi nợ bất thường quý IV/2025 trước khi tính ROE |
+| STB | 59.705 | 57.415 | Nền tảng loại một khoản thu hồi nợ bất thường quý IV/2025 trước khi tính ROE. Cả hai số đã gồm 12.374 đồng ở mục [Phần cộng riêng](#phần-cộng-riêng-stb) |
 | NLG | 40.679 | 32.981 | Phạm vi hợp nhất vừa đổi, nền tảng dùng P/B của nhóm so sánh thay cho lịch sử của mã |
 | VIC | 54.321 | Không đưa giá | Nền tảng chờ dữ liệu định giá từng phần |
 
-**Dashboard định giá** đã tính lại ngày 22/12/2026 theo cùng công thức. FA trùng gói ở mọi mã, trừ **MSN** và **BID** lệch dưới 1% vì cách tính BVPS 12 tháng tới.
+**Dashboard định giá** đã tính lại ngày 22/12/2026 theo cùng công thức, riêng STB cập nhật ngày 31/12/2026. FA trùng gói ở mọi mã, trừ **MSN** và **BID** lệch dưới 1% vì cách tính BVPS 12 tháng tới.
 
 - **HHS** không có FA và LNST mẹ năm sau ở cả gói và dashboard, xem [Mã không đưa dự phóng](#mã-không-đưa-dự-phóng).
 - Khi nghiệm thu, so với `chuan.csv` của gói.
@@ -309,6 +319,7 @@ Mẫu 08/12/2026 chỉ có **HHS** rơi vào trường hợp này. Tồn kho c�
 
 | Bản | Ngày | Thay đổi |
 |---|---|---|
+| 3.4.4 | 31/12/2026 | STB cộng thêm 12.374 đồng mỗi cổ phiếu cho khoản thu hồi nợ chưa nằm trong vốn chủ, FA 47.331 → 59.705. 116 mã còn lại không đổi |
 | 3.4.3 | 22/12/2026 | SBT chọn P/E như dashboard: chuỗi ngày thiếu hai phiên cuối tháng 04/2023 và 04/2024, nay đọc từ `loi/boi-thang.json`, FA 17.460 → 13.417. HHS không đưa FA và LNST mẹ năm sau. 115 mã còn lại không đổi |
 | 3.4.2 | 22/12/2026 | Không đổi công thức. Mẫu đối chiếu có beta 5 phiên: VCB 55.644, BID 34.037, STB 47.331. Script Cloud Run gắn được kho lưu trạng thái. Viết lại hướng dẫn |
 | 3.4.1 | 21/12/2026 | Trần P/B theo ROE dự phóng cho chín ngân hàng, beta bình quân 5 phiên |
